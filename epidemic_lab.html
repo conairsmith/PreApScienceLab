@@ -1,0 +1,3680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Outbreak &amp; Epidemiology Lab — Pre-AP Science</title>
+<style>
+:root{
+  --bg:#06131a;
+  --bg-2:#0b1f29;
+  --panel:#102935;
+  --panel-2:#143544;
+  --border:#235065;
+  --text:#ecf8fc;
+  --muted:#9bc2d2;
+  --teal:#2dd4bf;
+  --teal-dark:#0d9488;
+  --amber:#fbbf24;
+  --coral:#fb7185;
+  --green:#34d399;
+  --purple:#c084fc;
+  --blue:#60a5fa;
+  --red:#ef4444;
+  --shadow:0 12px 30px rgba(0,0,0,.42);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:radial-gradient(circle at 18% 0%,#0f303e 0%,#06131a 56%);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.45}
+button,select,input{font-family:inherit}
+button{cursor:pointer;border:none;border-radius:10px;padding:8px 13px;font-weight:700;font-size:.9rem;transition:transform .12s ease,filter .15s ease,box-shadow .15s ease;background:var(--panel-2);color:var(--text);border:1px solid var(--border)}
+button:hover:not(:disabled){filter:brightness(1.14);transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(0)}
+button:disabled{opacity:.48;cursor:not-allowed}
+.btn-primary{background:linear-gradient(135deg,#14b8a6,#0ea5e9);color:#04161c;border:none}
+.btn-warn{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#180904;border:none}
+.btn-gold{background:linear-gradient(135deg,#fde047,#f59e0b);color:#1d1202;border:none}
+.btn-next-ready{animation:pulseGlow 1.1s infinite ease-in-out;box-shadow:0 0 18px rgba(45,212,191,.75)}
+@keyframes pulseGlow{0%,100%{transform:scale(1);box-shadow:0 0 10px rgba(45,212,191,.5)}50%{transform:scale(1.04);box-shadow:0 0 22px rgba(45,212,191,.95)}}
+
+/* Sticky Top HUD */
+.hud{
+  position:sticky;top:0;z-index:80;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 16px;background:rgba(7,22,29,.95);backdrop-filter:blur(8px);
+  border-bottom:2px solid var(--border);box-shadow:0 6px 20px rgba(0,0,0,.45);
+}
+.hud-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand-title{font-weight:800;font-size:1.05rem;color:var(--teal);letter-spacing:.2px}
+.score-pill{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);padding:5px 10px;border-radius:999px;font-size:.82rem;font-weight:700}
+.score-track{width:96px;height:9px;background:#071820;border-radius:999px;overflow:hidden;border:1px solid #1e4252}
+.score-fill{height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#34d399,#2dd4bf);transition:width .35s ease}
+.status-badge{padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:800;background:#163847;border:1px solid var(--teal);color:var(--teal)}
+.hud-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.badge-chip{
+  width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:.9rem;background:#0a1c24;border:1px solid #204557;color:#547888;opacity:.5;transition:.25s;position:relative;
+}
+.badge-chip.earned{opacity:1;background:linear-gradient(135deg,#134e4a,#1d4ed8);border-color:var(--amber);color:#fff;box-shadow:0 0 10px rgba(251,191,36,.35)}
+.hud-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.hud-btn{padding:6px 11px;font-size:.82rem}
+
+/* Tabs */
+.wrap{max-width:1260px;margin:0 auto;padding:14px 16px 40px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab-btn{flex:1;min-width:210px;padding:10px 14px;border-radius:12px;background:var(--panel);color:var(--muted);border:1px solid var(--border);font-size:.93rem;text-align:center}
+.tab-btn.active{background:linear-gradient(135deg,#0f766e,#0369a1);color:#fff;border-color:var(--teal);box-shadow:0 6px 18px rgba(20,184,166,.26)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* Cards & Grids */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:15px;box-shadow:var(--shadow);margin-bottom:16px;scroll-margin-top:86px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.card-title{margin:0;font-size:1.15rem;color:var(--teal);display:flex;align-items:center;gap:8px}
+.subtitle{margin:2px 0 0;color:var(--muted);font-size:.87rem}
+.grid-2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:start}
+.grid-arch{display:grid;grid-template-columns:1.42fr 1fr;gap:14px;align-items:start}
+@media(max-width:980px){.grid-2,.grid-arch{grid-template-columns:1fr}}
+
+canvas{display:block;max-width:100%;height:auto;border-radius:12px;background:#07151c;border:1px solid #245064}
+.ctrl-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.pill-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#0a1d26;border:1px solid var(--border);font-size:.8rem;color:var(--muted)}
+
+/* Passport & Tables */
+.passport-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.stamp{padding:9px 10px;border-radius:10px;background:#081921;border:1px dashed #2b596f;color:#7ca1b2;font-size:.82rem;text-align:center;font-weight:700}
+.stamp.unlocked{background:rgba(16,185,129,.14);border:1px solid var(--green);color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:8px}
+th,td{padding:7px 9px;border-bottom:1px solid #1e4658;text-align:left}
+th{color:var(--teal);background:#0b202a;font-size:.8rem;text-transform:uppercase;letter-spacing:.3px}
+
+/* Pathogen Architect Controls */
+.bar-graph-box{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:#081921;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:10px}
+.bcol{display:flex;flex-direction:column;align-items:center;gap:4px}
+.btrack{width:100%;max-width:54px;height:86px;background:#0e2632;border-radius:8px;border:1px solid #1e4658;display:flex;align-items:flex-end;overflow:hidden;padding:2px}
+.bfill{width:100%;border-radius:6px;transition:height .25s ease}
+.bval{font-weight:800;font-size:.9rem}
+.blbl{font-size:.73rem;color:var(--muted);text-align:center;line-height:1.15}
+
+.trait-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px;margin-top:8px}
+.trait-btn{
+  display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 10px;border-radius:10px;
+  background:#0a202b;border:1px solid #245064;text-align:left;font-size:.81rem;
+}
+.trait-btn.active{background:rgba(45,212,191,.16);border-color:var(--teal);box-shadow:0 0 12px rgba(45,212,191,.22)}
+.trait-btn.danger.active{background:rgba(251,113,133,.18);border-color:var(--coral)}
+.trait-top{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.84rem}
+.cost-tag{font-size:.73rem;padding:2px 6px;border-radius:6px;background:#133342;color:var(--amber)}
+.trait-desc{font-size:.75rem;color:var(--muted);font-weight:500}
+
+.domino-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.domino-card{padding:9px 11px;border-radius:10px;background:#0a1e27;border:1px solid #244f63;font-size:.82rem}
+.domino-card.done{border-color:var(--green);background:rgba(52,211,153,.1)}
+.domino-title{font-weight:800;display:flex;justify-content:space-between;gap:6px}
+.feed-box{max-height:145px;overflow-y:auto;background:#07161e;border:1px solid #1f485b;border-radius:10px;padding:8px 10px;font-size:.8rem;color:var(--muted)}
+.feed-item{padding:3px 0;border-bottom:1px solid rgba(35,80,101,.4)}
+
+/* Outbreak Chain Mapper */
+.chain-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+@media(max-width:760px){.chain-slots{grid-template-columns:1fr 1fr}}
+.chain-slot{min-height:74px;padding:9px;border-radius:10px;background:#081a22;border:2px dashed #2d5d73;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;font-size:.82rem}
+.chain-slot.filled{border-style:solid;border-color:var(--teal);background:#0f2d3b}
+.bank-chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chip-btn{padding:7px 11px;border-radius:999px;background:#123241;border:1px solid #2b6077;font-size:.82rem}
+.chip-btn.used{opacity:.38}
+
+/* Command & Detective */
+.metrics-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+@media(max-width:760px){.metrics-4{grid-template-columns:1fr 1fr}}
+.mbox{background:#091c25;border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.mval{font-size:1.1rem;font-weight:800;margin:2px 0}
+.mlbl{font-size:.74rem;color:var(--muted)}
+.mbar{height:6px;border-radius:999px;background:#0e2a36;overflow:hidden;margin-top:4px}
+.mbar>div{height:100%;transition:width .25s}
+
+.lever-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:7px 10px;background:#091d26;border:1px solid #20485a;border-radius:10px;margin-bottom:6px}
+.lever-row input[type=range]{width:100%}
+.dilemma-box{padding:11px 13px;border-radius:12px;background:linear-gradient(135deg,#2a1806,#1a2634);border:2px solid var(--amber);margin-top:10px;display:none}
+.dilemma-box.open{display:block}
+.advisor-note{padding:9px 11px;border-radius:10px;background:#0b232e;border-left:4px solid var(--teal);font-size:.83rem;color:var(--text);margin-top:8px}
+
+/* Modals (Intro & Guide) */
+.overlay{
+  position:fixed;inset:0;z-index:200;background:rgba(3,10,15,.85);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:12px;
+}
+.overlay.open{display:flex}
+.theater{
+  width:min(900px,97vw);max-height:95vh;overflow-y:auto;
+  background:linear-gradient(180deg,#0e2733,#081922);border:2px solid var(--teal);
+  border-radius:18px;padding:14px 16px;box-shadow:0 24px 60px rgba(0,0,0,.7);
+}
+.chapter-row{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;margin:6px 0}
+.chap-pill{padding:4px 9px;border-radius:999px;font-size:.75rem;white-space:nowrap;background:#0a1f29;border:1px solid #255368;color:var(--muted)}
+.chap-pill.active{background:var(--teal);color:#04191d;border-color:var(--teal);font-weight:800}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:700px){.report-grid{grid-template-columns:1fr}}
+.report-item{background:#091e28;border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:.83rem}
+.prog-track{height:7px;border-radius:999px;background:#07171f;border:1px solid #1d4456;overflow:hidden;margin:8px 0}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--teal),var(--amber));transition:width .1s linear}
+.read-along{
+  margin-top:8px;padding:10px 13px;border-radius:12px;background:#071a22;
+  border:2px solid var(--teal);font-size:.93rem;color:#eaf9fc;
+}
+.read-along-lbl{font-size:.73rem;font-weight:800;text-transform:uppercase;color:var(--teal);letter-spacing:.6px;margin-bottom:3px}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+.guide-card{background:#091e28;border:1px solid var(--border);border-radius:12px;padding:11px;font-size:.85rem}
+.guide-card h4{margin:0 0 5px;color:var(--amber);font-size:.95rem}
+
+.toast{
+  position:fixed;bottom:18px;right:18px;z-index:250;background:#0c2d38;border:2px solid var(--amber);
+  color:#fff;padding:10px 15px;border-radius:12px;font-weight:700;font-size:.9rem;box-shadow:var(--shadow);
+  transform:translateY(90px);opacity:0;transition:.3s ease;pointer-events:none;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.feedback{margin-top:8px;padding:9px 12px;border-radius:10px;font-size:.85rem;font-weight:600;display:none}
+.feedback.ok{display:block;background:rgba(52,211,153,.14);border:1px solid var(--green);color:#d1fae5}
+.feedback.bad{display:block;background:rgba(251,113,133,.15);border:1px solid var(--coral);color:#ffe4e6}
+.feedback.info{display:block;background:rgba(96,165,250,.14);border:1px solid var(--blue);color:#dbeafe}
+
+/* Guided Step Roadmap & Unlockable Takeaway Cards */
+.step-roadmap{
+  display:flex;gap:7px;flex-wrap:wrap;align-items:center;
+  background:#091e28;border:1px solid var(--border);border-radius:12px;
+  padding:8px 11px;margin-bottom:13px;
+}
+.roadmap-lbl{font-size:.76rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-right:4px}
+.step-pill{
+  padding:5px 10px;border-radius:999px;font-size:.78rem;font-weight:700;
+  background:#0c2734;border:1px solid #245064;color:var(--muted);transition:.2s;
+}
+.step-pill.current{border-color:var(--teal);color:#fff;background:rgba(45,212,191,.16);box-shadow:0 0 12px rgba(45,212,191,.28)}
+.step-pill.done{border-color:var(--green);color:#d1fae5;background:rgba(52,211,153,.15)}
+
+.takeaway-box{
+  margin-top:12px;padding:11px 14px;border-radius:12px;
+  background:linear-gradient(135deg,#081d27,#0c2834);border:1px solid #255266;font-size:.85rem;
+}
+.takeaway-box.unlocked{border-color:var(--green);box-shadow:0 0 16px rgba(52,211,153,.12)}
+.takeaway-quiz{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:8px}
+.ap-bar{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+  background:#081c25;border:1px solid var(--border);border-radius:12px;padding:8px 11px;margin-bottom:9px;
+}
+.tool-btn{padding:6px 10px;font-size:.81rem;border-radius:9px;background:#0f2a37;border:1px solid #27586f}
+.tool-btn.active{background:linear-gradient(135deg,#14b8a6,#0284c7);color:#04161c;border-color:var(--teal)}
+</style>
+</head>
+<body>
+
+<header class="hud">
+  <div class="hud-left">
+    <div class="brand-title">🧬 Outbreak &amp; Epidemiology Lab</div>
+    <div class="score-pill">
+      <span>Public Health:</span>
+      <div class="score-track"><div class="score-fill" id="scoreFill"></div></div>
+      <span id="scoreText">0%</span>
+    </div>
+    <span class="status-badge" id="statusBadge">Trainee Epidemiologist</span>
+  </div>
+  <div class="hud-badges" title="8 Epidemiologist Badges">
+    <div class="badge-chip" id="badge-0" title="Vector Sprinter (Microbe Rush Complete)">🦠</div>
+    <div class="badge-chip" id="badge-1" title="Burnout Trap Spotter (Too Loud Too Fast)">🔥</div>
+    <div class="badge-chip" id="badge-2" title="Climate Barrier Breaker">🌍</div>
+    <div class="badge-chip" id="badge-3" title="Silent Spreader Master">🕶️</div>
+    <div class="badge-chip" id="badge-4" title="Chain Reaction Analyst">🔗</div>
+    <div class="badge-chip" id="badge-5" title="Broad Street Detective">🕵️</div>
+    <div class="badge-chip" id="badge-6" title="Curve Flattener &amp; Herd Shield">📈</div>
+    <div class="badge-chip" id="badge-7" title="Pandemic Commander">🏆</div>
+  </div>
+  <div class="hud-actions">
+    <button class="hud-btn btn-primary" onclick="openIntroMovie()">🎬 Intro</button>
+    <button class="hud-btn" onclick="openGuideModal()">📖 Concept Guide</button>
+    <button class="hud-btn btn-gold" onclick="openReportModal()">📋 Report Card</button>
+    <button class="hud-btn" onclick="resetAllProgress()" title="Clear saved progress for next student">🔄 Reset</button>
+    <button class="hud-btn" id="soundBtn" onclick="toggleSound()">🔊 ON</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs">
+    <button class="tab-btn active" id="tab-btn-1" onclick="switchTab(1)">🧪 Day 1: Microbe Rush &amp; Pathogen Architect</button>
+    <button class="tab-btn" id="tab-btn-2" onclick="switchTab(2)">🔍 Day 2A: Outbreak Detective &amp; SIR Grapher</button>
+    <button class="tab-btn" id="tab-btn-3" onclick="switchTab(3)">🏥 Day 2B: Pandemic Command &amp; C-E-R</button>
+  </nav>
+
+  <!-- ==================== TAB 1 ==================== -->
+  <section class="tab-pane active" id="tab-1">
+    <div class="step-roadmap" id="roadmap-tab-1"></div>
+
+    <!-- Mission 1 -->
+    <div class="card" id="card-m1">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">🦠 Mission 1: Microbe Rush — How Pathogens Jump Hosts</h2>
+          <p class="subtitle">Move with <strong>Mouse</strong> or <strong>WASD / Arrows</strong> and press <strong>SPACE</strong> or <strong>Click</strong> for your special ability! Beat Wave A &amp; Wave B in all 3 modes.</p>
+        </div>
+        <div class="ctrl-row" style="margin:0">
+          <button class="btn-primary" id="m1PlayBtn" onclick="startMicrobeRush()">🎮 Play Microbe Rush!</button>
+          <button id="m1ResetBtn" onclick="resetMicrobeRush()">🔄 Reset</button>
+        </div>
+      </div>
+
+      <div class="ctrl-row" id="m1StageBtns" style="margin-top:0">
+        <button class="btn-primary" id="m1Pick-0" onclick="selectM1Stage(0)">1. Direct Contact</button>
+        <button id="m1Pick-1" onclick="selectM1Stage(1)" disabled>🔒 2. Airborne Droplets</button>
+        <button id="m1Pick-2" onclick="selectM1Stage(2)" disabled>🔒 3. Mosquito Vector</button>
+        <span class="pill-tag" id="m1WaveTag">🌊 Wave A: Baseline Spread (1/2)</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <canvas id="microbeCanvas" width="700" height="420"></canvas>
+          <div class="passport-row">
+            <div class="stamp" id="stamp-0">⬜ Stage 1: Direct Contact</div>
+            <div class="stamp" id="stamp-1">⬜ Stage 2: Airborne Droplets</div>
+            <div class="stamp" id="stamp-2">⬜ Stage 3: Mosquito Vector</div>
+          </div>
+        </div>
+        <div>
+          <div class="pill-tag" style="margin-bottom:8px">📊 Live Outbreak &amp; R₀ Observation Table</div>
+          <table>
+            <thead>
+              <tr><th>Stage &amp; Mode</th><th>Est. R₀</th><th>Reach &amp; Countermeasure</th><th>Status</th></tr>
+            </thead>
+            <tbody id="m1TableBody">
+              <tr><td>1. Direct Contact</td><td>~1.2</td><td>Close bump + Hand-Wash Shields</td><td id="m1Row0">Locked — Press Play</td></tr>
+              <tr><td>2. Airborne Droplets</td><td>~3.2</td><td>Sneeze Cloud vs. Masks &amp; HEPA</td><td id="m1Row1">Complete Stage 1</td></tr>
+              <tr><td>3. Mosquito Vector</td><td>~2.5</td><td>Puddle Charge vs. Drain Patrol</td><td id="m1Row2">Complete Stage 2</td></tr>
+            </tbody>
+          </table>
+          <div class="advisor-note" id="m1HintBox">
+            <strong>Field Objective:</strong> Click <em>Play Microbe Rush!</em> to start Stage 1 Wave A. Watch secondary contact jumps, then beat Wave B when humans fight back!
+          </div>
+          <div class="takeaway-box" id="takeaway-m1"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mission 2 -->
+    <div class="card" id="card-m2">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">🧬 Mission 2: Pathogen Architect — Evolve &amp; Test Your Microbe</h2>
+          <p class="subtitle">Spend <strong>18 Base DNA</strong> across 12 traits. Pop orange <strong>🧬 +3 DNA</strong> bio-bubbles and blue <strong>🧪 -8% Cure</strong> bubbles on the transit map!</p>
+        </div>
+        <div class="ctrl-row" style="margin:0">
+          <button class="btn-warn" onclick="applyTooLoudPreset()">🚨 Preset 1: "Too Loud" Trap</button>
+          <button onclick="resetPathogenLab()">🧬 Reset Lab (18 DNA)</button>
+          <button class="btn-primary" id="m2RunBtn" onclick="togglePathogenSim()">▶️ Run / Restart Outbreak</button>
+          <button id="m2PauseBtn" onclick="pausePathogenSim()">⏸️ Pause</button>
+          <button id="m2SpeedBtn" onclick="toggleM2Speed()">⏩ Speed: 1×</button>
+        </div>
+      </div>
+
+      <div class="ctrl-row" style="margin-top:0">
+        <span class="pill-tag">🧬 Available DNA: <strong id="m2DnaText" style="color:var(--amber)">18</strong></span>
+        <span class="pill-tag">📅 Day: <strong id="m2DayText">0</strong> / 120</span>
+        <span class="pill-tag">📈 Peak / Total Cases: <strong id="m2TotalText" style="color:var(--coral)">0</strong></span>
+        <span class="pill-tag">⚖️ R₀ Power: <strong id="m2R0Text" style="color:var(--teal)">1.2</strong></span>
+      </div>
+
+      <!-- 5-Column Live Bar Graph -->
+      <div class="bar-graph-box" id="m2BarGraph">
+        <div class="bcol"><div class="btrack"><div class="bfill" id="barHealthy" style="height:98%;background:#60a5fa"></div></div><div class="bval" id="valHealthy">594</div><div class="blbl">🟦 Healthy (0–600)</div></div>
+        <div class="bcol"><div class="btrack"><div class="bfill" id="barInfected" style="height:2%;background:#fb7185"></div></div><div class="bval" id="valInfected">6</div><div class="blbl">🟥 Infected (0–600)</div></div>
+        <div class="bcol"><div class="btrack"><div class="bfill" id="barRecovered" style="height:0%;background:#34d399"></div></div><div class="bval" id="valRecovered">0</div><div class="blbl">🟩 Recovered (0–600)</div></div>
+        <div class="bcol"><div class="btrack"><div class="bfill" id="barRegions" style="height:17%;background:#fbbf24"></div></div><div class="bval" id="valRegions">1/6</div><div class="blbl">🗺️ Regions Hit (1–6)</div></div>
+        <div class="bcol"><div class="btrack"><div class="bfill" id="barCure" style="height:0%;background:#c084fc"></div></div><div class="bval" id="valCure">0%</div><div class="blbl">🧪 Cure Progress</div></div>
+      </div>
+
+      <div class="grid-arch">
+        <div>
+          <canvas id="regionMapCanvas" width="720" height="370"></canvas>
+          <div class="advisor-note" id="m2RegionInspector" style="margin-top:8px;padding:7px 11px">
+            <strong>🗺️ Region Inspector:</strong> Click any region circle on the map above to inspect its climate barrier, active cases, and adaptation tips!
+          </div>
+          <div class="pill-tag" style="margin-top:8px">🔧 Refundable DNA Trait Builder (12 Traits — Click to evolve or refund)</div>
+          <div class="trait-grid" id="m2TraitGrid"></div>
+        </div>
+        <div>
+          <div class="pill-tag" style="margin-bottom:6px">🕸️ Live Trait Tradeoff Web (Spread vs. Stealth vs. Cure Pressure)</div>
+          <canvas id="traitWebCanvas" width="460" height="205"></canvas>
+
+          <div class="domino-list">
+            <div class="domino-card" id="domino-0">
+              <div class="domino-title"><span>1. "Too Loud Too Fast" Burnout</span><span id="domBadge-0">⬜ Pending</span></div>
+              <div style="color:var(--muted)">Trigger High Fever + Sneeze Reflex early so Airport Screening &amp; Cure 100% stop the outbreak before 4 regions.</div>
+            </div>
+            <div class="domino-card" id="domino-1">
+              <div class="domino-title"><span>2. Climate Barrier Breaker</span><span id="domBadge-1">⬜ Pending</span></div>
+              <div style="color:var(--muted)">Evolve Cold Coat &amp; Heat Shield to infect BOTH Frost Peak and Sun Tropics simultaneously.</div>
+            </div>
+            <div class="domino-card" id="domino-2">
+              <div class="domino-title"><span>3. Silent Spreader Mastery</span><span id="domBadge-2">⬜ Pending</span></div>
+              <div style="color:var(--muted)">Reach all 6/6 regions AND ≥300 cumulative cases before Cure hits 100%.</div>
+            </div>
+          </div>
+
+          <div class="pill-tag" style="margin:10px 0 5px">📡 Live Epidemiologist Feed</div>
+          <div class="feed-box" id="m2Feed"></div>
+          <div class="takeaway-box" id="takeaway-m2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Part 4: Chain Mapper -->
+    <div class="card" id="card-chain">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">🔗 Part 4: Outbreak Chain Mapper</h2>
+          <p class="subtitle">Place the 4 events in exact cause-and-effect order for <strong>both</strong> disease strategies (<span id="chainProgressText" style="color:var(--amber);font-weight:700">0/2 Verified</span>) to unlock Badge 4.</p>
+        </div>
+        <div class="ctrl-row" style="margin:0">
+          <button class="btn-primary" id="chainMode0" onclick="setChainMode(0)">Mode 1: Silent Pandemic Chain</button>
+          <button id="chainMode1" onclick="setChainMode(1)">Mode 2: High-Severity Burnout Chain</button>
+        </div>
+      </div>
+      <div class="chain-slots" id="chainSlots"></div>
+      <div class="bank-chips" id="chainBank"></div>
+      <div class="ctrl-row">
+        <button class="btn-primary" onclick="checkChainMapper()">✅ Check Causal Chain</button>
+        <button onclick="resetChainMapper()">🔄 Clear Slots</button>
+      </div>
+      <div class="feedback" id="chainFeedback"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2 ==================== -->
+  <section class="tab-pane" id="tab-2">
+    <div class="step-roadmap" id="roadmap-tab-2"></div>
+
+    <!-- Mission 3A -->
+    <div class="card" id="card-det">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">🕵️ Mission 3A: Broad Street Outbreak Detective</h2>
+          <p class="subtitle">Interview 12 citizens (6 sick coral, 6 healthy blue — watch out for realistic outliers!). Compare exposures in the Evidence Table, then act!</p>
+        </div>
+        <div class="ctrl-row" style="margin:0">
+          <button class="btn-primary" id="caseBtn-0" onclick="loadDetectiveCase(0)">Case 1: Golden Square Pump</button>
+          <button id="caseBtn-1" onclick="loadDetectiveCase(1)">Case 2: School Picnic</button>
+          <button id="caseBtn-2" onclick="loadDetectiveCase(2)">Case 3: Harbor Marsh</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <canvas id="detectiveCanvas" width="700" height="350"></canvas>
+          <div class="ctrl-row">
+            <select id="deduceRoute" style="padding:8px;border-radius:8px;background:#081a22;color:var(--text);border:1px solid var(--border)">
+              <option value="">-- 1. Transmission Route --</option>
+              <option value="Waterborne">Waterborne</option>
+              <option value="Foodborne / Direct">Foodborne / Direct Contact</option>
+              <option value="Vector-Borne (Mosquito)">Vector-Borne (Mosquito)</option>
+              <option value="Airborne">Airborne</option>
+            </select>
+            <select id="deduceSource" style="padding:8px;border-radius:8px;background:#081a22;color:var(--text);border:1px solid var(--border)"></select>
+            <select id="deduceAction" style="padding:8px;border-radius:8px;background:#081a22;color:var(--text);border:1px solid var(--border)">
+              <option value="">-- 3. Public Health Action --</option>
+              <option value="Remove Pump Handle & Boil Water">Remove Pump Handle &amp; Boil Advisory</option>
+              <option value="Discard Warm Food & Cold Storage">Discard Unchilled Food &amp; Cold Storage</option>
+              <option value="Drain Tires & Bed Nets">Drain Stagnant Water &amp; Bed Nets</option>
+              <option value="Close Library Shelves">Close Town Library Bookshelves</option>
+            </select>
+            <button class="btn-warn" id="shutDownBtn" onclick="checkDetective()" disabled>🔍 Interview ≥3 Sick &amp; ≥2 Healthy (0/6)</button>
+          </div>
+          <div class="feedback" id="detectiveFeedback"></div>
+          <div class="takeaway-box" id="takeaway-m3"></div>
+        </div>
+        <div>
+          <div class="pill-tag" style="margin-bottom:6px">📊 Auto-Tallied Case-Control Exposure Table (<span id="casesSolvedText">0/3</span> Solved | <span id="detInterviewCount" style="color:var(--teal)">0/6</span> Clues)</div>
+          <table style="margin-top:0;margin-bottom:8px">
+            <thead><tr><th>Landmark / Exposure</th><th>🟥 Sick Exposed</th><th>🟦 Healthy Exposed</th></tr></thead>
+            <tbody id="detExposureTable"></tbody>
+          </table>
+          <div class="feed-box" id="clueLog" style="max-height:205px">Click citizen figures on the map to interview them!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Part 6: SIR & Herd Immunity -->
+    <div class="card" id="card-sir">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">📈 Part 6: 60-Day SIR Curve &amp; Herd Immunity Grapher + 3-Wave Clinic Patrol</h2>
+          <p class="subtitle">Hover the graph to inspect any day, combine <strong>Masks + Vaccination %</strong> below the 30-bed line, and beat all 3 waves of Mobile Clinic Patrol!</p>
+        </div>
+        <div class="ctrl-row" style="margin:0">
+          <button class="btn-primary" id="sirBtnA" onclick="setSirScenario('A')">Scenario A: No Action (Peak 68)</button>
+          <button id="sirBtnB" onclick="setSirScenario('B')">Scenario B: Flatten Curve (Peak 24)</button>
+          <button id="sirBtnC" onclick="setSirScenario('C')">Scenario C: Herd Immunity (80% Vax)</button>
+          <button id="sirBtnAB" onclick="setSirScenario('AB')">Overlay A + B</button>
+          <button id="sirMaskBtn" onclick="toggleSirMasks()">😷 Masks &amp; Distancing: OFF</button>
+          <button id="sirSRBtn" onclick="toggleSirSR()">Show S &amp; R Lines: OFF</button>
+          <button id="sirPtsBtn" onclick="toggleSirPoints()">Show Point Numbers: ON</button>
+        </div>
+      </div>
+
+      <div class="ctrl-row">
+        <label for="vaxSlider" class="pill-tag" style="color:var(--text)">💉 Custom Vaccination %: <strong id="vaxVal" style="color:var(--teal)">0%</strong></label>
+        <input type="range" id="vaxSlider" min="0" max="90" step="5" value="0" oninput="onVaxSlider(this.value)" style="width:220px">
+        <span class="pill-tag" id="sirPeakPill">Peak Active Cases: <strong style="color:var(--coral)">68</strong></span>
+        <button class="btn-gold" id="clinicToggleBtn" onclick="toggleClinicPatrol()">🚑 Play 3-Wave Clinic Patrol!</button>
+      </div>
+
+      <canvas id="sirGraphCanvas" width="1240" height="380"></canvas>
+
+      <div id="clinicPanel" style="display:none;margin-top:12px;padding:12px;border-radius:14px;background:#081a23;border:1px solid var(--teal)">
+        <div class="card-head" style="margin-bottom:6px">
+          <div>
+            <strong style="color:var(--teal)">🚑 Mobile Clinic Patrol (3 Waves) — Mouse or WASD to drive, SPACE / Click drops a 😷 Mask Slow-Zone!</strong>
+            <div style="font-size:.82rem;color:var(--muted)">Refill doses inside the green <strong>🏥 Vaccine Supply Depot</strong> (left), build Gold Herd Shields, and protect every 💜 Vulnerable resident across 3 waves!</div>
+          </div>
+          <button onclick="resetClinicPatrol(true)">🔄 Restart Wave 1</button>
+        </div>
+        <canvas id="clinicCanvas" width="760" height="350"></canvas>
+      </div>
+      <div class="takeaway-box" id="takeaway-sir"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3 ==================== -->
+  <section class="tab-pane" id="tab-3">
+    <div class="step-roadmap" id="roadmap-tab-3"></div>
+
+    <!-- Mission 4: Pandemic Command -->
+    <div class="card" id="card-cmd">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">🏥 Mission 4: Pandemic Command — 6-City Defense</h2>
+          <p class="subtitle">Balance <strong>100 Policy Points</strong>, preview a 30-day forecast, then lead an active <strong>60-Day Command</strong> using Field Team Action Points (AP) &amp; Mayor Dilemmas!</p>
+        </div>
+        <div class="ctrl-row" style="margin:0">
+          <button class="btn-warn" onclick="applyHarshLockdownTrap()">🚨 Step 1 Test: "Harsh Lockdown" Trap</button>
+          <button class="btn-gold" onclick="runInstantCommandSim()">📊 Quick 30-Day Policy Forecast</button>
+          <button class="btn-primary" id="cmdPlayBtn" onclick="startCommandDefense()">🎮 Play 60-Day Command!</button>
+          <button id="cmdPauseBtn" onclick="pauseCommandDefense()">⏸️ Pause</button>
+          <button id="cmdSpeedBtn" onclick="toggleCommandSpeed()">⏩ Speed: 1×</button>
+        </div>
+      </div>
+
+      <div class="advisor-note" id="cmdBriefingCard" style="margin-top:0;margin-bottom:10px;border-left-color:var(--amber)">
+        <strong>🎙️ Command Briefing:</strong> Keep every city's daily hospital load <strong>≤30 beds</strong>, prevent collapses (<strong>0 collapses</strong>), and protect Public Trust (<strong>≥60%</strong>).
+        <div class="ctrl-row" style="margin-top:6px;margin-bottom:0">
+          <span class="pill-tag" id="cmdChip-0">1. Test Harsh Lockdown Trap</span>
+          <span class="pill-tag" id="cmdChip-1">2. Balance Budget (≥20 Beds &amp; ≥20 Trust)</span>
+          <span class="pill-tag" id="cmdChip-2">3. Win 60-Day Active Command</span>
+        </div>
+      </div>
+
+      <div class="metrics-4">
+        <div class="mbox">
+          <div class="mlbl">Peak Hospital Load (Target ≤30)</div>
+          <div class="mval" id="cmdPeakVal">0 / 30</div>
+          <div class="mbar"><div id="cmdPeakBar" style="width:0%;background:var(--coral)"></div></div>
+        </div>
+        <div class="mbox">
+          <div class="mlbl">City Collapses (Target 0)</div>
+          <div class="mval" id="cmdCollapseVal">0</div>
+          <div class="mbar"><div id="cmdCollapseBar" style="width:0%;background:var(--red)"></div></div>
+        </div>
+        <div class="mbox">
+          <div class="mlbl">Public Trust (Target ≥60%)</div>
+          <div class="mval" id="cmdTrustVal">63%</div>
+          <div class="mbar"><div id="cmdTrustBar" style="width:63%;background:var(--teal)"></div></div>
+        </div>
+        <div class="mbox">
+          <div class="mlbl">Active Twist &amp; Day</div>
+          <div class="mval" id="cmdTwistVal">Day 0 — Calm</div>
+          <div class="mbar"><div id="cmdDayBar" style="width:0%;background:var(--amber)"></div></div>
+        </div>
+      </div>
+
+      <div class="grid-arch">
+        <div>
+          <div class="ap-bar">
+            <span class="pill-tag" style="color:var(--amber);border-color:var(--amber)">⚡ Command AP: <strong id="cmdApText">2</strong> / 4</span>
+            <div class="ctrl-row" style="margin:0">
+              <button class="tool-btn active" id="cmdTool-0" onclick="selectCmdTool(0)">🚑 Medics (1 AP: -8 Cases)</button>
+              <button class="tool-btn" id="cmdTool-1" onclick="selectCmdTool(1)">🔍 Trace Ring (1 AP: 12d Halved)</button>
+              <button class="tool-btn" id="cmdTool-2" onclick="selectCmdTool(2)">💉 Vax Drive (2 AP: Shield +4% Trust)</button>
+            </div>
+          </div>
+          <canvas id="commandCanvas" width="720" height="370"></canvas>
+          <div class="dilemma-box" id="cmdDilemmaBox">
+            <div style="font-weight:800;color:var(--amber);margin-bottom:4px" id="cmdDilemmaTitle">⚖️ Mayor's Desk Dilemma</div>
+            <div id="cmdDilemmaText" style="font-size:.86rem;margin-bottom:8px"></div>
+            <div class="ctrl-row" style="margin:0">
+              <button class="btn-primary" id="cmdDilOptA" onclick="resolveCommandDilemma(0)">Option A</button>
+              <button id="cmdDilOptB" onclick="resolveCommandDilemma(1)">Option B</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="pill-tag" style="margin-bottom:8px">💼 Policy Budget: <strong id="cmdBudgetUsed" style="color:var(--teal)">100</strong> / 100 pts</div>
+          <div class="lever-row">
+            <div><strong>🧪 Cure &amp; Vaccine Lab</strong><div style="font-size:.75rem;color:var(--muted)">Speeds final eradication</div></div>
+            <div style="display:flex;align-items:center;gap:6px"><input type="range" id="levCure" min="0" max="50" value="40" oninput="updateBudgetLevers('levCure')"><strong id="valCurePts">40</strong></div>
+          </div>
+          <div class="lever-row">
+            <div><strong>😷 Rapid Testing &amp; Masks</strong><div style="font-size:.75rem;color:var(--muted)">Cuts silent transmission</div></div>
+            <div style="display:flex;align-items:center;gap:6px"><input type="range" id="levTest" min="0" max="50" value="35" oninput="updateBudgetLevers('levTest')"><strong id="valTestPts">35</strong></div>
+          </div>
+          <div class="lever-row">
+            <div><strong>🏥 Hospital Beds &amp; Field Medics</strong><div style="font-size:.75rem;color:var(--muted)">Raises surge capacity</div></div>
+            <div style="display:flex;align-items:center;gap:6px"><input type="range" id="levBeds" min="0" max="50" value="10" oninput="updateBudgetLevers('levBeds')"><strong id="valBedsPts">10</strong></div>
+          </div>
+          <div class="lever-row">
+            <div><strong>🤝 Community Trust &amp; Support</strong><div style="font-size:.75rem;color:var(--muted)">Prevents misinformation collapse</div></div>
+            <div style="display:flex;align-items:center;gap:6px"><input type="range" id="levTrust" min="0" max="50" value="15" oninput="updateBudgetLevers('levTrust')"><strong id="valTrustPts">15</strong></div>
+          </div>
+
+          <div class="advisor-note" id="cmdAdvisorNote">
+            <strong>Advisor:</strong> Balance your 100 points, preview with 30-Day Forecast, then lead the 60-Day Command and dispatch Field Teams onto hot cities!
+          </div>
+          <div class="feedback" id="cmdResultBanner"></div>
+          <div class="takeaway-box" id="takeaway-m4"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Part 8: C-E-R Builder -->
+    <div class="card" id="card-cer">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">📝 Part 8: Pre-AP C-E-R Self-Check Builder</h2>
+          <p class="subtitle">Connect <strong>R₀</strong>, <strong>incubation period</strong>, <strong>hospital capacity</strong>, and <strong>herd immunity</strong> using evidence from today's simulations.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label style="display:block;font-weight:700;font-size:.86rem;margin-bottom:4px">1. Claim — Why can a stealthy pathogen with moderate R₀ cause a larger outbreak than a severe pathogen?</label>
+          <select id="cerClaim" style="width:100%;padding:8px;border-radius:8px;background:#081a22;color:var(--text);border:1px solid var(--border);margin-bottom:10px">
+            <option value="">-- Choose best scientific Claim --</option>
+            <option value="ok">Silent incubation lets infected hosts travel across regions before symptoms trigger a cure response.</option>
+            <option value="no1">Severe high-fever symptoms always make viruses travel faster on airplanes.</option>
+            <option value="no2">Lower R₀ numbers always infect 100% of a city immediately.</option>
+          </select>
+
+          <label style="display:block;font-weight:700;font-size:.86rem;margin-bottom:4px">2. Evidence — Which lab simulation observation proves flattening the curve protects hospitals?</label>
+          <select id="cerEvidence" style="width:100%;padding:8px;border-radius:8px;background:#081a22;color:var(--text);border:1px solid var(--border);margin-bottom:10px">
+            <option value="">-- Choose best lab Evidence --</option>
+            <option value="ok">In Part 6, Scenario A spiked to 68 cases (over the 30-bed capacity), while Scenario B peaked at 24 cases within capacity.</option>
+            <option value="no1">In Mission 1, direct contact was faster than mosquito bites.</option>
+            <option value="no2">Setting Community Trust to 0% eliminated every disease in 5 days.</option>
+          </select>
+
+          <label style="display:block;font-weight:700;font-size:.86rem;margin-bottom:4px">3. Reasoning — How does Herd Immunity protect vulnerable citizens who cannot be vaccinated?</label>
+          <select id="cerReasoning" style="width:100%;padding:8px;border-radius:8px;background:#081a22;color:var(--text);border:1px solid var(--border);margin-bottom:10px">
+            <option value="">-- Choose best Reasoning --</option>
+            <option value="ok">High immunity breaks transmission chains so the effective R₀ drops below 1, starving the pathogen of new susceptible hosts.</option>
+            <option value="no1">Vaccines give immunity only if everyone stays inside Frost Peak.</option>
+            <option value="no2">Hospital beds directly cure mosquitoes in harbor water.</option>
+          </select>
+
+          <button class="btn-primary" onclick="checkCER()">✅ Verify C-E-R Argument</button>
+          <div class="feedback" id="cerFeedback"></div>
+        </div>
+        <div class="guide-card">
+          <h4>💡 Pre-AP Vocabulary Bank</h4>
+          <p><strong>R₀ (Basic Reproduction Number):</strong> Average number of new cases caused by one infected host in a susceptible population.</p>
+          <p><strong>Incubation Period:</strong> Delay between infection and visible symptoms — long silent incubation hides spread.</p>
+          <p><strong>Hospital Capacity:</strong> Maximum patients (30 beds per zone) hospitals can treat safely before overflow &amp; collapse.</p>
+          <p><strong>Herd Immunity:</strong> Population-wide resistance threshold where pathogens cannot sustain transmission chains.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== INTRO MOVIE MODAL ==================== -->
+<div class="overlay open" id="introOverlay">
+  <div class="theater">
+    <div class="card-head" style="margin-bottom:4px">
+      <div>
+        <h3 style="margin:0;color:var(--teal)" id="introTitle">Scene 1: How Pathogens Spread</h3>
+        <div style="font-size:.84rem;color:var(--muted)" id="introCaption">Direct contact, airborne droplets, and mosquito vectors each change R₀.</div>
+      </div>
+      <div class="ctrl-row" style="margin:0">
+        <button id="introVoiceBtn" onclick="toggleIntroVoice()">🔊 Voice: ON</button>
+        <button id="introCloseBtn" onclick="closeIntroMovie()">✕ Close</button>
+      </div>
+    </div>
+
+    <div class="chapter-row" id="introChapters"></div>
+    <canvas id="introCanvas" width="840" height="295"></canvas>
+    <div class="prog-track"><div class="prog-fill" id="introProgressFill"></div></div>
+
+    <div class="read-along">
+      <div class="read-along-lbl">🎙️ Voiceover Script (Read Along)</div>
+      <div id="introSpeechText"></div>
+    </div>
+
+    <div class="ctrl-row" style="justify-content:space-between;margin-top:10px">
+      <div class="ctrl-row" style="margin:0">
+        <button id="introPlayBtn" onclick="toggleIntroPlay()">⏸️ Pause</button>
+        <button class="btn-primary" id="introNextBtn" onclick="nextIntroScene()">Next Scene ▶</button>
+      </div>
+      <div class="ctrl-row" style="margin:0">
+        <button onclick="jumpIntroToDay2()">🏥 Jump to Day 2</button>
+        <button class="btn-gold" onclick="closeIntroMovie()">🚀 Start Day 1 Lab</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== GUIDE MODAL ==================== -->
+<div class="overlay" id="guideOverlay">
+  <div class="theater">
+    <div class="card-head">
+      <h3 style="margin:0;color:var(--teal)">📖 Part 1 Concept Guide — Epidemiology Core Concepts</h3>
+      <button onclick="closeGuideModal()">✕ Close</button>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-card"><h4>1. Transmission Vectors &amp; R₀</h4>Direct contact stays local (low R₀). Airborne droplets jump across rooms fast, while waterborne &amp; mosquito vectors create distinct geographic clusters.</div>
+      <div class="guide-card"><h4>2. Incubation Period &amp; Stealth</h4>A silent incubation window lets infected travelers board planes and trains before doctors detect the outbreak.</div>
+      <div class="guide-card"><h4>3. Severity vs. Cure Pressure</h4>Severe fevers sound scary, but they alert scientists early, triple cure research speed, and prevent sick hosts from traveling far.</div>
+      <div class="guide-card"><h4>4. Climate Barriers</h4>Cold Coat lets a microbe survive Frost Peak; Heat Shield lets it thrive in Sun Tropics. Without adaptations, extreme climates slow transmission.</div>
+      <div class="guide-card"><h4>5. Flattening the Curve</h4>Even without erasing every case instantly, distancing, testing, and masks stretch cases out so daily demand stays below 30 hospital beds.</div>
+      <div class="guide-card"><h4>6. Herd Immunity &amp; Trust</h4>Vaccinating 75–80%+ blocks chains of infection, protecting vulnerable neighbors — but policy success also depends on keeping Public Trust ≥60%.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SHOW YOUR TEACHER REPORT CARD MODAL ==================== -->
+<div class="overlay" id="reportOverlay">
+  <div class="theater" style="max-width:760px">
+    <div class="card-head">
+      <div>
+        <h3 style="margin:0;color:var(--amber)">📋 Student Epidemiologist Lab Report Card</h3>
+        <div style="font-size:.82rem;color:var(--muted)">Show this screen or take a screenshot for your teacher! Progress saves automatically on this device.</div>
+      </div>
+      <button onclick="closeReportModal()">✕ Close</button>
+    </div>
+    <div class="ctrl-row">
+      <label class="pill-tag" style="color:var(--text)">👤 Student Name:
+        <input type="text" id="studentNameInput" placeholder="Type full name..." oninput="saveLabProgress()" style="background:#071820;color:#fff;border:1px solid var(--border);border-radius:6px;padding:4px 8px">
+      </label>
+      <label class="pill-tag" style="color:var(--text)">🏫 Class Period:
+        <input type="text" id="studentPeriodInput" placeholder="e.g. Period 3" oninput="saveLabProgress()" style="width:105px;background:#071820;color:#fff;border:1px solid var(--border);border-radius:6px;padding:4px 8px">
+      </label>
+    </div>
+    <div class="report-grid" id="reportCardBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastBanner">🏆 Badge Unlocked!</div>
+
+<script>
+// ===================== AUDIO & BADGE SYSTEM =====================
+let soundOn = true;
+let audioCtx = null;
+function ensureAudio(){
+  if(!soundOn) return null;
+  if(!audioCtx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(AC) audioCtx = new AC();
+  }
+  if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+  return audioCtx;
+}
+function playTone(freq, dur=0.11, type='sine', vol=0.08){
+  const ctx = ensureAudio();
+  if(!ctx) return;
+  try{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, ctx.currentTime);
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + dur);
+  }catch(e){}
+}
+function toggleSound(){
+  soundOn = !soundOn;
+  document.getElementById('soundBtn').textContent = soundOn ? '🔊 ON' : '🔇 OFF';
+  if(soundOn) playTone(520,0.08);
+}
+
+const badges = new Array(8).fill(false);
+const badgeNames = [
+  'Vector Sprinter (Microbe Rush Complete)',
+  'Burnout Trap Spotter',
+  'Climate Barrier Breaker',
+  'Silent Spreader Master',
+  'Chain Reaction Analyst',
+  'Broad Street Detective',
+  'Curve Flattener & Herd Shield',
+  'Pandemic Commander'
+];
+function awardBadge(idx, silentLoad=false){
+  if(idx < 0 || idx > 7) return;
+  if(!badges[idx]){
+    badges[idx] = true;
+    const el = document.getElementById('badge-' + idx);
+    if(el) el.classList.add('earned');
+    if(!silentLoad){
+      playTone(660,0.1,'triangle',0.1);
+      setTimeout(()=>playTone(880,0.16,'triangle',0.1),110);
+      showToast('🏆 Badge Unlocked: ' + badgeNames[idx]);
+      saveLabProgress();
+    }
+    updatePublicHealthScore();
+  }
+}
+function showToast(msg){
+  const t = document.getElementById('toastBanner');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3200);
+}
+function updatePublicHealthScore(){
+  const earned = badges.filter(Boolean).length;
+  const pct = Math.round((earned / 8) * 100);
+  document.getElementById('scoreFill').style.width = pct + '%';
+  document.getElementById('scoreText').textContent = pct + '%';
+  const ranks = ['Trainee Epidemiologist','Field Investigator','Outbreak Analyst','Lead Virologist','Chief Public Health Director'];
+  const r = earned >= 8 ? ranks[4] : earned >= 6 ? ranks[3] : earned >= 4 ? ranks[2] : earned >= 2 ? ranks[1] : ranks[0];
+  document.getElementById('statusBadge').textContent = r;
+}
+
+function switchTab(n){
+  for(let i=1;i<=3;i++){
+    document.getElementById('tab-'+i).classList.toggle('active', i===n);
+    document.getElementById('tab-btn-'+i).classList.toggle('active', i===n);
+  }
+  playTone(440,0.06);
+  if(n===2){ drawDetectiveMap(); drawSirGraph(); }
+  if(n===3){ drawCommandCanvas(); }
+}
+function openGuideModal(){ document.getElementById('guideOverlay').classList.add('open'); }
+function closeGuideModal(){ document.getElementById('guideOverlay').classList.remove('open'); }
+
+// ===================== ANIMATED INTRO MOVIE (MANUAL ADVANCE + VOICE ON) =====================
+const introScenes = [
+  {
+    short:'How Pathogens Spread',
+    title:'Scene 1: How Pathogens Spread (R₀ & Vectors)',
+    caption:'Direct contact, airborne droplets, and mosquito vectors each reshape how fast an outbreak grows.',
+    dur:13,
+    speech:'Welcome to the Epidemiology Lab. Pathogens jump from host to host using different transmission routes. Direct contact stays close, while airborne sneezes and mosquito vectors raise R naught — the average number of people one sick host infects.'
+  },
+  {
+    short:'Stealth vs. Severity',
+    title:'Scene 2: The Stealth vs. Severity Tradeoff',
+    caption:'Severe symptoms trigger rapid cure research and ground travelers; stealthy incubation spreads quietly.',
+    dur:13,
+    speech:'In Pathogen Architect, louder is not stronger. High fever and heavy symptoms force hosts to stay home and alert doctors, speeding up cure research. Silent incubation lets a microbe cross airports before anyone notices.'
+  },
+  {
+    short:'Flatten the Curve',
+    title:'Scene 3: Flattening the Curve & Herd Immunity',
+    caption:'Stretching cases below the 30-bed hospital limit and reaching ~80% vaccination protects everyone.',
+    dur:13,
+    speech:'Hospitals have a hard capacity limit of thirty beds. If active cases spike above that gold line, patients overflow. Testing, masks, and vaccination flatten the curve and build herd immunity so vulnerable neighbors stay safe.'
+  },
+  {
+    short:'Your 4 Lab Missions',
+    title:'Scene 4: Your 4 Lab Missions',
+    caption:'Master Day 1 pathogen mechanics, then lead Day 2 outbreak detective work and 6-city defense.',
+    dur:11,
+    speech:'Today on Day 1, beat Microbe Rush and test strategies in Pathogen Architect. On Day 2, solve three Broad Street mysteries, steer the Mobile Clinic, and defend six cities in Pandemic Command. Click Next or Start Day 1 Lab when ready!'
+  }
+];
+const introMovie = { open:true, scene:0, elapsed:0, playing:true, sceneDone:false, voiceOn:true, lastTime:0, unlockedAudio:false };
+
+function renderIntroChapters(){
+  const row = document.getElementById('introChapters');
+  row.innerHTML = '';
+  introScenes.forEach((sc, idx)=>{
+    const b = document.createElement('button');
+    b.className = 'chap-pill' + (idx===introMovie.scene ? ' active' : '');
+    b.textContent = (idx+1) + '. ' + sc.short;
+    b.onclick = ()=>selectIntroScene(idx);
+    row.appendChild(b);
+  });
+}
+function speakIntroScene(idx){
+  if(!('speechSynthesis' in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    if(!introMovie.voiceOn || !introMovie.open) return;
+    const u = new SpeechSynthesisUtterance(introScenes[idx].speech);
+    u.rate = 0.92;
+    u.pitch = 1.0;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function selectIntroScene(idx){
+  introMovie.scene = Math.max(0, Math.min(introScenes.length-1, idx));
+  introMovie.elapsed = 0;
+  introMovie.playing = true;
+  introMovie.sceneDone = false;
+  syncIntroUI();
+  speakIntroScene(introMovie.scene);
+}
+function syncIntroUI(){
+  const sc = introScenes[introMovie.scene];
+  document.getElementById('introTitle').textContent = sc.title;
+  document.getElementById('introCaption').textContent = sc.caption;
+  document.getElementById('introSpeechText').textContent = sc.speech;
+  document.getElementById('introVoiceBtn').textContent = introMovie.voiceOn ? '🔊 Voice: ON' : '🔇 Voice: OFF';
+  const playBtn = document.getElementById('introPlayBtn');
+  const nextBtn = document.getElementById('introNextBtn');
+  if(introMovie.sceneDone){
+    playBtn.textContent = '🔁 Replay Scene';
+    nextBtn.textContent = introMovie.scene < introScenes.length-1 ? 'Next Scene ▶' : '🚀 Start Day 1 Lab';
+    nextBtn.classList.add('btn-next-ready');
+  } else {
+    playBtn.textContent = introMovie.playing ? '⏸️ Pause' : '▶️ Play';
+    nextBtn.textContent = introMovie.scene < introScenes.length-1 ? 'Next Scene ▶' : '🚀 Start Day 1 Lab';
+    nextBtn.classList.remove('btn-next-ready');
+  }
+  const pct = Math.min(100, (introMovie.elapsed / sc.dur) * 100);
+  document.getElementById('introProgressFill').style.width = pct + '%';
+  renderIntroChapters();
+}
+function toggleIntroVoice(){
+  introMovie.voiceOn = !introMovie.voiceOn;
+  if(!introMovie.voiceOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  else speakIntroScene(introMovie.scene);
+  syncIntroUI();
+}
+function toggleIntroPlay(){
+  if(introMovie.sceneDone){
+    selectIntroScene(introMovie.scene);
+    return;
+  }
+  introMovie.playing = !introMovie.playing;
+  if(!introMovie.playing && 'speechSynthesis' in window) window.speechSynthesis.pause();
+  if(introMovie.playing && 'speechSynthesis' in window) window.speechSynthesis.resume();
+  syncIntroUI();
+}
+function nextIntroScene(){
+  if(introMovie.scene < introScenes.length - 1){
+    selectIntroScene(introMovie.scene + 1);
+  } else {
+    closeIntroMovie();
+  }
+}
+function openIntroMovie(){
+  introMovie.open = true;
+  document.getElementById('introOverlay').classList.add('open');
+  selectIntroScene(0);
+}
+function closeIntroMovie(){
+  introMovie.open = false;
+  introMovie.playing = false;
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  document.getElementById('introOverlay').classList.remove('open');
+}
+function jumpIntroToDay2(){
+  closeIntroMovie();
+  switchTab(2);
+}
+
+// One-time autoplay-unlock fallback if browser blocks initial speechSynthesis
+function unlockIntroSpeechOnce(){
+  if(introMovie.unlockedAudio) return;
+  introMovie.unlockedAudio = true;
+  if(introMovie.open && introMovie.voiceOn && 'speechSynthesis' in window && !window.speechSynthesis.speaking){
+    speakIntroScene(introMovie.scene);
+  }
+}
+window.addEventListener('pointerdown', unlockIntroSpeechOnce, {once:true});
+window.addEventListener('keydown', unlockIntroSpeechOnce, {once:true});
+
+function drawIntroCanvas(tSec){
+  const c = document.getElementById('introCanvas');
+  if(!c || !introMovie.open) return;
+  const ctx = c.getContext('2d'), W = c.width, H = c.height;
+  ctx.clearRect(0,0,W,H);
+  const g = ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#081d27'); g.addColorStop(1,'#0c2a36');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+  const scIdx = introMovie.scene;
+  const pulse = 0.5 + 0.5*Math.sin(tSec*3);
+
+  if(scIdx === 0){
+    const boxes = [
+      {x:40,w:235,title:'Direct Contact (R₀ ≈ 1.2)',col:'#60a5fa',sub:'Requires close physical touch'},
+      {x:302,w:235,title:'Airborne Droplets (R₀ ≈ 3.2)',col:'#fbbf24',sub:'Sneeze cloud reaches neighbors'},
+      {x:564,w:235,title:'Mosquito Vector (R₀ ≈ 2.5)',col:'#c084fc',sub:'Puddle breeds biting carriers'}
+    ];
+    boxes.forEach((b,i)=>{
+      ctx.fillStyle='#0a222d'; ctx.strokeStyle=b.col; ctx.lineWidth=2;
+      roundRect(ctx,b.x,26,b.w,238,14,true,true);
+      ctx.fillStyle=b.col; ctx.font='bold 15px Segoe UI'; ctx.textAlign='center';
+      ctx.fillText(b.title, b.x+b.w/2, 54);
+      ctx.fillStyle='#9bc2d2'; ctx.font='12px Segoe UI';
+      ctx.fillText(b.sub, b.x+b.w/2, 246);
+      const cx = b.x+b.w/2, cy = 148;
+      if(i===0){
+        const dx = Math.sin(tSec*2)*32;
+        drawPersonSprite(ctx, cx-26+dx*0.3, cy, '#fb7185', true);
+        drawPersonSprite(ctx, cx+28-dx*0.3, cy, dx>0.4?'#fb7185':'#60a5fa', dx>0.4);
+      } else if(i===1){
+        const r = 18 + ((tSec*35)%58);
+        ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+        ctx.strokeStyle='rgba(251,191,36,'+(1-r/78)+')'; ctx.lineWidth=3; ctx.stroke();
+        drawMicrobeSprite(ctx,cx,cy,14,'#fbbf24');
+        drawPersonSprite(ctx,cx-58,cy-32,'#fbbf24',true);
+        drawPersonSprite(ctx,cx+58,cy+30,'#fbbf24',true);
+      } else {
+        ctx.fillStyle='#0ea5e9'; ctx.beginPath(); ctx.ellipse(cx-40,cy+38,34,14,0,0,Math.PI*2); ctx.fill();
+        const mx = cx + Math.cos(tSec*2.5)*46, my = cy + Math.sin(tSec*3)*30;
+        drawMosquitoSprite(ctx,mx,my,13,'#c084fc');
+        drawPersonSprite(ctx,cx+56,cy-22,'#c084fc',true);
+      }
+    });
+  } else if(scIdx === 1){
+    // Stealth vs Severity split
+    ctx.fillStyle='#0b2430'; ctx.strokeStyle='#fb7185'; ctx.lineWidth=2;
+    roundRect(ctx,35,28,365,238,14,true,true);
+    ctx.fillStyle='#0b2430'; ctx.strokeStyle='#2dd4bf';
+    roundRect(ctx,440,28,365,238,14,true,true);
+    ctx.textAlign='center';
+    ctx.fillStyle='#fb7185'; ctx.font='bold 16px Segoe UI';
+    ctx.fillText('TRAP: High Fever Too Soon', 217, 56);
+    ctx.fillStyle='#2dd4bf';
+    ctx.fillText('STRATEGY: Silent Incubation', 622, 56);
+
+    // Left: cured bar shooting up
+    const cw = Math.min(280, 90 + ((tSec*32)%190));
+    ctx.fillStyle='#13303d'; ctx.fillRect(75,185,280,22);
+    ctx.fillStyle='#ef4444'; ctx.fillRect(75,185,cw,22);
+    ctx.fillStyle='#ecf8fc'; ctx.font='13px Segoe UI';
+    ctx.fillText('Cure Meter races to 100% -> BURNOUT', 217, 232);
+    drawMicrobeSprite(ctx,217,122,22,'#fb7185');
+
+    // Right: plane flying silently between nodes
+    const px = 490 + ((tSec*65)%260);
+    ctx.strokeStyle='#2dd4bf'; ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.moveTo(495,130); ctx.lineTo(750,130); ctx.stroke();
+    ctx.setLineDash([]);
+    drawNodeDot(ctx,495,130,22,'#2dd4bf','Port');
+    drawNodeDot(ctx,622,130,22,'#2dd4bf','Metro');
+    drawNodeDot(ctx,750,130,22,'#fbbf24','Frost');
+    ctx.fillStyle='#fde047'; ctx.font='18px Segoe UI';
+    ctx.fillText('✈', px, 108);
+    ctx.fillStyle='#ecf8fc'; ctx.font='13px Segoe UI';
+    ctx.fillText('6/6 Regions Infected Before Cure Alert', 622, 232);
+  } else if(scIdx === 2){
+    // Curve & 30-bed line
+    ctx.strokeStyle='#29596e'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(75,245); ctx.lineTo(780,245); ctx.moveTo(75,40); ctx.lineTo(75,245); ctx.stroke();
+    // 30-bed gold dashed line
+    const capY = 152;
+    ctx.strokeStyle='#fbbf24'; ctx.setLineDash([8,6]);
+    ctx.beginPath(); ctx.moveTo(75,capY); ctx.lineTo(780,capY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#fbbf24'; ctx.font='bold 13px Segoe UI'; ctx.textAlign='left';
+    ctx.fillText('⚠️ Hospital Capacity = 30 Beds', 88, capY-8);
+
+    // Unflattened Spike
+    ctx.strokeStyle='#fb7185'; ctx.lineWidth=3.5; ctx.beginPath();
+    for(let x=0;x<=680;x+=10){
+      const u = (x-180)/75;
+      const y = 245 - 188*Math.exp(-u*u);
+      if(x===0) ctx.moveTo(75+x,y); else ctx.lineTo(75+x,y);
+    }
+    ctx.stroke();
+
+    // Flattened Curve
+    ctx.strokeStyle='#2dd4bf'; ctx.lineWidth=3.5; ctx.beginPath();
+    for(let x=0;x<=680;x+=10){
+      const u = (x-340)/195;
+      const y = 245 - 76*Math.exp(-u*u);
+      if(x===0) ctx.moveTo(75+x,y); else ctx.lineTo(75+x,y);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle='#fb7185'; ctx.font='bold 13px Segoe UI';
+    ctx.fillText('No Action: Peak 68 (Overflow!)', 290, 62);
+    ctx.fillStyle='#2dd4bf';
+    ctx.fillText('Masks + 80% Vax: Stays Safe Under 30 Beds', 435, 190);
+  } else {
+    const missions = [
+      {n:'1. Microbe Rush', d:'Feel Contact, Airborne & Mosquito R₀', c:'#2dd4bf'},
+      {n:'2. Pathogen Architect', d:'Balance DNA, Stealth & Climate', c:'#fbbf24'},
+      {n:'3. Broad St. & SIR', d:'Solve 3 cases & shield herd immunity', c:'#60a5fa'},
+      {n:'4. Pandemic Command', d:'Defend 6 cities across 60 days', c:'#c084fc'}
+    ];
+    missions.forEach((m,i)=>{
+      const x = 35 + i*197;
+      ctx.fillStyle='#0a222d'; ctx.strokeStyle=m.c; ctx.lineWidth=2;
+      roundRect(ctx,x,60,180,175,14,true,true);
+      ctx.fillStyle=m.c; ctx.font='bold 15px Segoe UI'; ctx.textAlign='center';
+      ctx.fillText(m.n, x+90, 108);
+      ctx.fillStyle='#ecf8fc'; ctx.font='12px Segoe UI';
+      ctx.fillText(m.d.slice(0,22), x+90, 148);
+      ctx.fillText(m.d.slice(22), x+90, 166);
+      drawMicrobeSprite(ctx,x+90,202,12+pulse*2,m.c);
+    });
+  }
+}
+
+// Canvas helper sprites (zero broken-glyph issues)
+function roundRect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+  if(fill) ctx.fill();
+  if(stroke) ctx.stroke();
+}
+function drawMicrobeSprite(ctx,x,y,r,color){
+  ctx.save(); ctx.translate(x,y);
+  ctx.strokeStyle=color; ctx.lineWidth=2.4;
+  for(let a=0;a<8;a++){
+    const ang=a*Math.PI/4;
+    ctx.beginPath(); ctx.moveTo(Math.cos(ang)*(r*0.7),Math.sin(ang)*(r*0.7));
+    ctx.lineTo(Math.cos(ang)*(r*1.32),Math.sin(ang)*(r*1.32)); ctx.stroke();
+    ctx.beginPath(); ctx.arc(Math.cos(ang)*(r*1.36),Math.sin(ang)*(r*1.36),2.5,0,Math.PI*2);
+    ctx.fillStyle=color; ctx.fill();
+  }
+  ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2);
+  ctx.fillStyle=color; ctx.fill();
+  ctx.fillStyle='#06131a';
+  ctx.beginPath(); ctx.arc(-r*0.3,-r*0.15,r*0.2,0,Math.PI*2); ctx.arc(r*0.3,-r*0.15,r*0.2,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+function drawMosquitoSprite(ctx,x,y,r,color){
+  ctx.save(); ctx.translate(x,y);
+  ctx.fillStyle='rgba(236,248,252,0.75)';
+  ctx.beginPath(); ctx.ellipse(-r*0.4,-r*0.5,r*0.65,r*0.28,-0.5,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(r*0.4,-r*0.5,r*0.65,r*0.28,0.5,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=color;
+  ctx.beginPath(); ctx.ellipse(0,0,r*0.8,r*0.36,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#fde047'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(r*0.75,0); ctx.lineTo(r*1.35,0); ctx.stroke();
+  ctx.restore();
+}
+function drawPersonSprite(ctx,x,y,color,infected){
+  ctx.save(); ctx.translate(x,y);
+  ctx.fillStyle=color;
+  ctx.beginPath(); ctx.arc(0,-8,6.5,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-7,0,14,15,5) : ctx.rect(-7,0,14,15);
+  ctx.fill();
+  if(infected){
+    ctx.strokeStyle='#fef08a'; ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.arc(0,1,13,0,Math.PI*2); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawNodeDot(ctx,x,y,r,color,label){
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle='#0b2430'; ctx.fill();
+  ctx.lineWidth=3; ctx.strokeStyle=color; ctx.stroke();
+  if(label){
+    ctx.fillStyle='#ecf8fc'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText(label,x,y+4);
+  }
+}
+
+// ===================== INPUT HELPERS & ACTION TRIGGERS =====================
+const keysDown = {};
+function triggerActiveMiniAbility(){
+  if(m1.running && !document.getElementById('introOverlay').classList.contains('open')){
+    if(m1.intermission > 0){ advanceM1AfterIntermission(); return; }
+    triggerM1Ability();
+  }
+  if(clinic.open && clinic.running){
+    triggerClinicMaskZone();
+  }
+}
+window.addEventListener('keydown', e=>{
+  const k = e.key.toLowerCase();
+  keysDown[k] = true;
+  if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k) && (m1.running || clinic.running)){
+    e.preventDefault();
+  }
+  if(k === ' ' && (m1.running || (clinic.open && clinic.running))){
+    e.preventDefault();
+    triggerActiveMiniAbility();
+  }
+  if(k === 'enter' && m1.running && m1.intermission > 0){
+    e.preventDefault();
+    advanceM1AfterIntermission();
+  }
+});
+window.addEventListener('keyup', e=>{ keysDown[e.key.toLowerCase()] = false; });
+
+function stepPlayerPos(obj, targetMouse, maxSpeed, capMouse, W, H, topMargin=58){
+  let dx = 0, dy = 0;
+  if(keysDown['w'] || keysDown['arrowup']) dy -= 1;
+  if(keysDown['s'] || keysDown['arrowdown']) dy += 1;
+  if(keysDown['a'] || keysDown['arrowleft']) dx -= 1;
+  if(keysDown['d'] || keysDown['arrowright']) dx += 1;
+  if(dx !== 0 || dy !== 0){
+    const len = Math.hypot(dx,dy);
+    obj.x += (dx/len)*maxSpeed;
+    obj.y += (dy/len)*maxSpeed;
+  } else if(targetMouse && targetMouse.active){
+    const mx = targetMouse.x - obj.x, my = targetMouse.y - obj.y;
+    const dist = Math.hypot(mx,my);
+    if(dist > 2){
+      const step = capMouse ? Math.min(dist, maxSpeed) : dist;
+      obj.x += (mx/dist)*step;
+      obj.y += (my/dist)*step;
+    }
+  }
+  obj.x = Math.max(20, Math.min(W-20, obj.x));
+  obj.y = Math.max(topMargin, Math.min(H-20, obj.y));
+}
+
+// ===================== MISSION 1: MICROBE RUSH (3 STAGES × 2 WAVES) =====================
+const m1Stages = [
+  {
+    name:'Direct Contact', r0:'~1.2', ability:'Dash Burst', abilCd:2.2,
+    waves:[
+      { label:'Wave A: Baseline Contact', target:7, count:14, speed:2.6, hostSpeed:1.3, time:35, reach:25, desc:'Bump blue hosts! Newly sick hosts can pass 1 chain jump.' },
+      { label:'Wave B: Hand-Wash Stations', target:9, count:16, speed:2.75, hostSpeed:1.45, time:40, reach:25, desc:'🧼 Hand-Wash Zones grant 4s Clean Shields! Catch unshielded hosts.' }
+    ]
+  },
+  {
+    name:'Airborne Droplets', r0:'~3.2', ability:'Sneeze Ring', abilCd:1.6,
+    waves:[
+      { label:'Wave A: Baseline Aerosol', target:10, count:16, speed:3.0, hostSpeed:1.55, time:35, reach:28, desc:'Press SPACE or CLICK to unleash an expanding Sneeze Ring!' },
+      { label:'Wave B: Masks & HEPA Fans', target:12, count:18, speed:3.1, hostSpeed:1.65, time:42, reach:28, desc:'😷 Masks absorb 1 sneeze hit & 🌀 HEPA Fans shrink clouds 45%!' }
+    ]
+  },
+  {
+    name:'Mosquito Vector', r0:'~2.5', ability:'Wing Dart', abilCd:2.0,
+    waves:[
+      { label:'Wave A: Puddle Breeding', target:10, count:15, speed:3.3, hostSpeed:1.8, time:38, reach:30, desc:'Dip in 💧 Water Puddles (3 bites), then press SPACE/CLICK to dart!' },
+      { label:'Wave B: Drain Patrol & Bed Nets', target:12, count:17, speed:3.45, hostSpeed:1.9, time:45, reach:30, desc:'🚜 Drain Worker dries a puddle for 7s; avoid 🛡️ Bed-Net Safe Corner!' }
+    ]
+  }
+];
+const m1 = {
+  running:false, stage:0, wave:0, intermission:0, interText:'', completed:[false,false,false],
+  timer:35, score:0, player:{x:90,y:225}, hosts:[], sneezeCd:0, charge:0,
+  abilTimer:0, dashTimer:0, sneezeRings:[], chainFx:[],
+  puddles:[{x:120,y:310,r:44,drained:0},{x:585,y:320,r:42,drained:0}],
+  drainWorker:{x:350,y:315,dir:1,nextIdx:1},
+  washZones:[{x:230,y:175,r:34},{x:500,y:285,r:34}],
+  hepaZones:[{x:240,y:180,r:46},{x:515,y:265,r:46}],
+  bedNet:{x:555,y:90,w:115,h:85},
+  mouse:{x:90,y:225,active:false}
+};
+
+function renderM1StageButtons(){
+  for(let i=0;i<3;i++){
+    const b = document.getElementById('m1Pick-'+i);
+    if(!b) continue;
+    const unlocked = (i===0) || m1.completed[i-1] || m1.completed[i];
+    b.disabled = !unlocked;
+    const prefix = m1.completed[i] ? '✅ ' : (unlocked ? '' : '🔒 ');
+    b.textContent = prefix + (i+1) + '. ' + m1Stages[i].name;
+    b.classList.toggle('btn-primary', m1.stage === i);
+  }
+  const wTag = document.getElementById('m1WaveTag');
+  if(wTag){
+    const wCfg = m1Stages[m1.stage].waves[m1.wave];
+    wTag.textContent = '🌊 ' + wCfg.label + ' (' + (m1.wave+1) + '/2)';
+  }
+}
+function selectM1Stage(stIdx){
+  m1.running = true;
+  m1.intermission = 0;
+  loadM1Stage(stIdx, 0);
+  playTone(500,0.09);
+}
+
+function spawnM1Hosts(stIdx, waveIdx){
+  m1.hosts = [];
+  const wCfg = m1Stages[stIdx].waves[waveIdx];
+  for(let i=0;i<wCfg.count;i++){
+    const a = Math.random()*Math.PI*2;
+    const isMasked = (stIdx === 1 && waveIdx === 1 && i < 8);
+    m1.hosts.push({
+      x: 150 + Math.random()*510,
+      y: 85 + Math.random()*305,
+      vx: Math.cos(a)*wCfg.hostSpeed,
+      vy: Math.sin(a)*wCfg.hostSpeed,
+      infected:false,
+      secondaryUsed:false,
+      cleanTimer:0,
+      hp: isMasked ? 2 : 1,
+      masked: isMasked
+    });
+  }
+}
+function loadM1Stage(stIdx, waveIdx=0){
+  m1.stage = stIdx;
+  m1.wave = waveIdx;
+  const wCfg = m1Stages[stIdx].waves[waveIdx];
+  m1.timer = wCfg.time;
+  m1.score = 0;
+  m1.sneezeCd = 0;
+  m1.abilTimer = 0;
+  m1.dashTimer = 0;
+  m1.sneezeRings = [];
+  m1.chainFx = [];
+  m1.charge = stIdx === 2 ? 0 : 1;
+  m1.puddles.forEach(p=>p.drained = 0);
+  m1.drainWorker = {x:350,y:315,dir:1,nextIdx:1};
+  m1.player = {x:85, y:225};
+  m1.mouse.active = false;
+  spawnM1Hosts(stIdx, waveIdx);
+  renderM1StageButtons();
+  if(m1.running && !m1.completed[stIdx]){
+    const rEl = document.getElementById('m1Row'+stIdx);
+    if(rEl) rEl.textContent = '▶ Wave '+(waveIdx===0?'A':'B')+' Active...';
+  }
+}
+function startMicrobeRush(){
+  m1.running = true;
+  m1.intermission = 0;
+  const firstUnfinished = m1.completed.findIndex(v=>!v);
+  const targetStage = firstUnfinished >= 0 ? firstUnfinished : 0;
+  loadM1Stage(targetStage, 0);
+  playTone(540,0.12);
+}
+function resetMicrobeRush(){
+  m1.running = false;
+  m1.intermission = 0;
+  m1.completed = [false,false,false];
+  for(let i=0;i<3;i++){
+    document.getElementById('stamp-'+i).classList.remove('unlocked');
+    document.getElementById('stamp-'+i).textContent = '⬜ Stage '+(i+1)+': '+m1Stages[i].name;
+    document.getElementById('m1Row'+i).textContent = i===0 ? 'Locked — Press Play' : 'Complete Stage '+i;
+  }
+  loadM1Stage(0, 0);
+  renderTakeaways();
+  updateStepRoadmaps();
+  drawMicrobeCanvas();
+}
+
+function triggerM1Ability(){
+  if(!m1.running || m1.intermission > 0 || m1.abilTimer > 0) return;
+  const st = m1Stages[m1.stage];
+  m1.abilTimer = st.abilCd;
+  if(m1.stage === 0 || m1.stage === 2){
+    m1.dashTimer = 0.45;
+    playTone(680,0.09,'triangle');
+  } else if(m1.stage === 1){
+    const nearHepa = m1.wave === 1 && m1.hepaZones.some(z=>Math.hypot(m1.player.x-z.x, m1.player.y-z.y) < z.r + 35);
+    const maxR = nearHepa ? 45 : 82;
+    m1.sneezeRings.push({x:m1.player.x, y:m1.player.y, r:12, maxR, hit:new Set()});
+    m1.sneezeCd = 0.4;
+    playTone(510,0.14,'sine');
+  }
+}
+
+function advanceM1AfterIntermission(){
+  m1.intermission = 0;
+  if(m1.wave === 0){
+    loadM1Stage(m1.stage, 1);
+  } else if(m1.stage < 2){
+    loadM1Stage(m1.stage + 1, 0);
+  } else {
+    m1.running = false;
+  }
+}
+
+const m1Canvas = document.getElementById('microbeCanvas');
+m1Canvas.addEventListener('mousemove', e=>{
+  const r = m1Canvas.getBoundingClientRect();
+  m1.mouse.x = (e.clientX - r.left) * (m1Canvas.width / r.width);
+  m1.mouse.y = (e.clientY - r.top) * (m1Canvas.height / r.height);
+  m1.mouse.active = true;
+});
+m1Canvas.addEventListener('mouseleave', ()=>{ m1.mouse.active = false; });
+m1Canvas.addEventListener('click', ()=>{
+  if(!m1.running) return;
+  if(m1.intermission > 0){ advanceM1AfterIntermission(); return; }
+  triggerM1Ability();
+});
+
+function tickMicrobeRush(dt){
+  if(!m1.running) return;
+  if(m1.intermission > 0){
+    m1.intermission -= dt;
+    if(m1.intermission <= 0) advanceM1AfterIntermission();
+    return;
+  }
+  const st = m1Stages[m1.stage];
+  const wCfg = st.waves[m1.wave];
+  m1.timer -= dt;
+  if(m1.timer <= 0){
+    playTone(220,0.18,'sawtooth');
+    document.getElementById('m1HintBox').innerHTML = '<strong>⏱️ Time up on '+wCfg.label+'!</strong> Try again — use SPACE or CLICK for your '+st.ability+'!';
+    loadM1Stage(m1.stage, m1.wave);
+    return;
+  }
+
+  if(m1.abilTimer > 0) m1.abilTimer = Math.max(0, m1.abilTimer - dt);
+  if(m1.dashTimer > 0) m1.dashTimer = Math.max(0, m1.dashTimer - dt);
+  if(m1.sneezeCd > 0) m1.sneezeCd = Math.max(0, m1.sneezeCd - dt);
+
+  const curSpeed = m1.dashTimer > 0 ? wCfg.speed * 1.85 : wCfg.speed;
+  stepPlayerPos(m1.player, m1.mouse, curSpeed, true, 700, 420, 70);
+
+  // Stage 3 puddles + Wave B Drain Worker
+  if(m1.stage === 2){
+    m1.puddles.forEach((p,idx)=>{
+      if(p.drained > 0) p.drained = Math.max(0, p.drained - dt);
+      if(p.drained <= 0 && Math.hypot(m1.player.x - p.x, m1.player.y - p.y) <= p.r + 8){
+        if(m1.charge < 3) playTone(620,0.07);
+        m1.charge = 3;
+      }
+    });
+    if(m1.wave === 1){
+      const targetP = m1.puddles[m1.drainWorker.nextIdx];
+      const dx = targetP.x - m1.drainWorker.x, dy = targetP.y - m1.drainWorker.y;
+      const dist = Math.hypot(dx,dy);
+      if(dist < 8){
+        targetP.drained = 7.0;
+        m1.drainWorker.nextIdx = 1 - m1.drainWorker.nextIdx;
+      } else {
+        m1.drainWorker.x += (dx/dist) * 82 * dt;
+        m1.drainWorker.y += (dy/dist) * 82 * dt;
+      }
+    }
+  }
+
+  // Update visual chain FX
+  m1.chainFx.forEach(fx=>{ fx.life -= dt; });
+  m1.chainFx = m1.chainFx.filter(fx=>fx.life > 0);
+
+  // Expanding Sneeze Rings (Stage 2 active ability)
+  m1.sneezeRings.forEach(ring=>{
+    ring.r += dt * 195;
+    m1.hosts.forEach((h,idx)=>{
+      if(ring.hit.has(idx) || h.infected) return;
+      if(Math.hypot(h.x - ring.x, h.y - ring.y) <= ring.r){
+        ring.hit.add(idx);
+        h.hp--;
+        if(h.hp <= 0){
+          h.infected = true;
+          m1.score++;
+          playTone(490 + m1.score*30, 0.08);
+        } else {
+          h.masked = false; // First sneeze strips mask protection
+          playTone(340, 0.06);
+        }
+      }
+    });
+  });
+  m1.sneezeRings = m1.sneezeRings.filter(r=>r.r <= r.maxR);
+
+  // Update hosts & countermeasures
+  m1.hosts.forEach(h=>{
+    h.x += h.vx; h.y += h.vy;
+    if(h.x < 24 || h.x > 676) h.vx *= -1;
+    if(h.y < 76 || h.y > 398) h.vy *= -1;
+    if(h.cleanTimer > 0) h.cleanTimer = Math.max(0, h.cleanTimer - dt);
+
+    // Stage 1 Wave B Hand-Wash Shields
+    if(m1.stage === 0 && m1.wave === 1 && !h.infected){
+      if(m1.washZones.some(z=>Math.hypot(h.x-z.x, h.y-z.y) < z.r)){
+        h.cleanTimer = 4.0;
+      }
+    }
+
+    // Stage 1 secondary chain jump (shows R₀ chain reaction)
+    if(m1.stage === 0 && h.infected && !h.secondaryUsed){
+      for(const other of m1.hosts){
+        if(!other.infected && other.cleanTimer <= 0 && Math.hypot(h.x-other.x, h.y-other.y) < 22){
+          other.infected = true;
+          h.secondaryUsed = true;
+          m1.score++;
+          m1.chainFx.push({x1:h.x,y1:h.y,x2:other.x,y2:other.y,life:0.9});
+          playTone(580,0.07);
+          break;
+        }
+      }
+    }
+
+    // Stage 3 host evasion + Wave B Bed-Net check
+    if(m1.stage === 2 && !h.infected && Math.hypot(h.x-m1.player.x,h.y-m1.player.y) < 105){
+      const a = Math.atan2(h.y-m1.player.y, h.x-m1.player.x);
+      h.x += Math.cos(a)*0.85; h.y += Math.sin(a)*0.85;
+    }
+    const inBedNet = (m1.stage === 2 && m1.wave === 1 &&
+      h.x >= m1.bedNet.x && h.x <= m1.bedNet.x + m1.bedNet.w &&
+      h.y >= m1.bedNet.y && h.y <= m1.bedNet.y + m1.bedNet.h);
+
+    if(!h.infected && h.cleanTimer <= 0 && !inBedNet){
+      const d = Math.hypot(h.x - m1.player.x, h.y - m1.player.y);
+      const canInfect = m1.stage === 0 ? d < wCfg.reach
+                      : m1.stage === 1 ? d < wCfg.reach
+                      : (d < wCfg.reach && m1.charge > 0);
+      if(canInfect){
+        if(m1.stage === 1 && h.hp > 1){
+          h.hp = 1; h.masked = false;
+          // Push host slightly back after breaking mask
+          h.vx *= -1; h.vy *= -1;
+        } else {
+          h.infected = true;
+          m1.score++;
+          if(m1.stage === 1) m1.sneezeCd = 0.35;
+          if(m1.stage === 2) m1.charge = Math.max(0, m1.charge - 1);
+          playTone(480 + m1.score*30, 0.08);
+        }
+      }
+    }
+  });
+
+  if(m1.score >= wCfg.target){
+    playTone(740,0.16,'triangle');
+    if(m1.wave === 0){
+      const nextW = st.waves[1];
+      m1.interText = '✅ Wave A Complete! Next — ' + nextW.label + ': ' + nextW.desc;
+      document.getElementById('m1HintBox').innerHTML = '<strong>✅ Wave A Clear!</strong> Get ready for Wave B: ' + nextW.desc;
+      m1.intermission = 3.0;
+    } else {
+      m1.completed[m1.stage] = true;
+      const stEl = document.getElementById('stamp-'+m1.stage);
+      stEl.classList.add('unlocked');
+      stEl.textContent = '✅ Stage '+(m1.stage+1)+': '+st.name;
+      document.getElementById('m1Row'+m1.stage).textContent = '✅ Wave A & B Clear (R₀ '+st.r0+')';
+      renderM1StageButtons();
+      saveLabProgress();
+      renderTakeaways();
+      updateStepRoadmaps();
+      if(m1.completed.every(Boolean)){
+        awardBadge(0);
+        m1.interText = '🏆 All 3 Stages & 6 Waves Complete! Check the Key Science Takeaway below!';
+        document.getElementById('m1HintBox').innerHTML = '<strong>🎉 All 3 Passport Stamps Earned!</strong> You experienced why Airborne R₀ (~3.2) jumps fastest — and how soap, masks, HEPA fans, and draining water stop spread!';
+      } else {
+        m1.interText = '✅ Stage '+(m1.stage+1)+' Mastered! Unlocking Stage '+(m1.stage+2)+'...';
+        document.getElementById('m1HintBox').innerHTML = '<strong>✅ Stage '+(m1.stage+1)+' Clear!</strong> Advancing to Stage '+(m1.stage+2)+'...';
+      }
+      m1.intermission = 3.0;
+    }
+  }
+}
+
+function drawMicrobeCanvas(){
+  const ctx = m1Canvas.getContext('2d'), W = 700, H = 420;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#071720'; ctx.fillRect(0,0,W,H);
+
+  ctx.strokeStyle='rgba(35,80,101,0.32)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ ctx.beginPath(); ctx.moveTo(x,64); ctx.lineTo(x,H); ctx.stroke(); }
+  for(let y=64;y<H;y+=40){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  const st = m1Stages[m1.stage], wCfg = st.waves[m1.wave];
+
+  // Wave countermeasures on map
+  if(m1.stage === 0 && m1.wave === 1){
+    m1.washZones.forEach(z=>{
+      ctx.fillStyle='rgba(56,189,248,0.18)'; ctx.strokeStyle='#38bdf8'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(z.x,z.y,z.r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#bae6fd'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='center';
+      ctx.fillText('🧼 Wash Zone', z.x, z.y+4);
+    });
+  }
+  if(m1.stage === 1 && m1.wave === 1){
+    m1.hepaZones.forEach(z=>{
+      ctx.fillStyle='rgba(45,212,191,0.13)'; ctx.strokeStyle='#2dd4bf'; ctx.lineWidth=2; ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.arc(z.x,z.y,z.r,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle='#99f6e4'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='center';
+      ctx.fillText('🌀 HEPA Filter', z.x, z.y+4);
+    });
+  }
+  if(m1.stage === 2){
+    m1.puddles.forEach(p=>{
+      const dry = p.drained > 0;
+      ctx.fillStyle = dry ? 'rgba(148,163,184,0.2)' : (m1.charge > 0 ? 'rgba(14,165,233,0.36)' : 'rgba(56,189,248,0.62)');
+      ctx.strokeStyle = dry ? '#94a3b8' : '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r*0.66, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#e0f2fe'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='center';
+      ctx.fillText(dry ? '🏜️ Drained ('+Math.ceil(p.drained)+'s)' : '💧 Water Puddle', p.x, p.y - 3);
+      ctx.fillText(dry ? 'Use Other Puddle!' : (m1.charge > 0 ? 'Charge: '+m1.charge : 'Dip to Charge!'), p.x, p.y + 12);
+    });
+    if(m1.wave === 1){
+      // Bed-Net Safe Corner
+      ctx.fillStyle='rgba(52,211,153,0.14)'; ctx.strokeStyle='#34d399'; ctx.lineWidth=2;
+      roundRect(ctx, m1.bedNet.x, m1.bedNet.y, m1.bedNet.w, m1.bedNet.h, 12, true, true);
+      ctx.fillStyle='#a7f3d0'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='center';
+      ctx.fillText('🛡️ Bed-Net Zone', m1.bedNet.x + m1.bedNet.w/2, m1.bedNet.y + 18);
+      // Drain worker
+      ctx.fillStyle='#f59e0b'; roundRect(ctx, m1.drainWorker.x-12, m1.drainWorker.y-9, 24, 18, 5, true, false);
+      ctx.fillStyle='#fef08a'; ctx.font='bold 10px Segoe UI';
+      ctx.fillText('🚜 Drain Patrol', m1.drainWorker.x, m1.drainWorker.y-14);
+    }
+  }
+
+  // Secondary chain jump lines + expanding sneeze rings
+  m1.chainFx.forEach(fx=>{
+    ctx.strokeStyle='rgba(251,113,133,'+fx.life+')'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(fx.x1,fx.y1); ctx.lineTo(fx.x2,fx.y2); ctx.stroke();
+  });
+  m1.sneezeRings.forEach(ring=>{
+    ctx.beginPath(); ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI*2);
+    ctx.fillStyle='rgba(251,191,36,0.14)'; ctx.fill();
+    ctx.strokeStyle='#fde047'; ctx.lineWidth=2.5; ctx.stroke();
+  });
+
+  if(m1.stage === 1 && m1.running){
+    ctx.beginPath(); ctx.arc(m1.player.x, m1.player.y, wCfg.reach, 0, Math.PI*2);
+    ctx.strokeStyle='rgba(251,191,36,0.55)'; ctx.setLineDash([5,4]); ctx.lineWidth=1.5; ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // Hosts with shields or masks
+  m1.hosts.forEach(h=>{
+    drawPersonSprite(ctx, h.x, h.y, h.infected ? '#fb7185' : (h.cleanTimer>0 ? '#38bdf8' : '#60a5fa'), h.infected);
+    if(h.cleanTimer > 0 && !h.infected){
+      ctx.strokeStyle='#38bdf8'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(h.x,h.y,13,0,Math.PI*2); ctx.stroke();
+    } else if(h.masked && !h.infected){
+      ctx.fillStyle='#fef08a'; ctx.font='11px Segoe UI'; ctx.textAlign='center';
+      ctx.fillText('😷', h.x, h.y-15);
+    }
+  });
+
+  // Player
+  if(m1.stage === 2){
+    drawMosquitoSprite(ctx, m1.player.x, m1.player.y, 14, m1.charge > 0 ? '#c084fc' : '#94a3b8');
+  } else {
+    drawMicrobeSprite(ctx, m1.player.x, m1.player.y, 14, m1.dashTimer>0 ? '#fde047' : (m1.stage === 1 ? '#fbbf24' : '#2dd4bf'));
+  }
+
+  // 2-Row Top HUD
+  ctx.fillStyle='rgba(8,24,33,0.94)'; ctx.fillRect(0,0,W,62);
+  ctx.strokeStyle='#235065'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(0,62); ctx.lineTo(W,62); ctx.stroke();
+
+  ctx.textAlign='left'; ctx.fillStyle='#2dd4bf'; ctx.font='bold 14.5px Segoe UI';
+  ctx.fillText('Stage '+(m1.stage+1)+': '+st.name+' — Wave '+(m1.wave===0?'A':'B')+' (R₀ '+st.r0+')', 14, 23);
+  ctx.fillStyle='#9bc2d2'; ctx.font='12px Segoe UI';
+  ctx.fillText(wCfg.desc, 14, 45);
+
+  ctx.textAlign='right'; ctx.fillStyle='#fde047'; ctx.font='bold 14.5px Segoe UI';
+  ctx.fillText('Infected: '+m1.score+' / '+wCfg.target+'   |   Time: '+Math.max(0,Math.ceil(m1.timer))+'s', W-14, 23);
+  const cdTxt = m1.abilTimer > 0 ? (st.ability+' CD: '+m1.abilTimer.toFixed(1)+'s') : ('SPACE/Click: '+st.ability+' READY!');
+  ctx.fillStyle= m1.stage===2 ? (m1.charge>0 ? '#34d399':'#fb7185') : (m1.abilTimer>0?'#9bc2d2':'#34d399');
+  ctx.font='bold 12px Segoe UI';
+  ctx.fillText(m1.stage===2 ? ('Bites: '+m1.charge+'  |  '+cdTxt) : cdTxt, W-14, 45);
+
+  if(!m1.running){
+    ctx.fillStyle='rgba(4,14,20,0.74)'; ctx.fillRect(0,62,W,H-62);
+    ctx.fillStyle='#ecf8fc'; ctx.textAlign='center'; ctx.font='bold 20px Segoe UI';
+    ctx.fillText(m1.completed.every(Boolean) ? '🏆 All 3 Modes & 6 Waves Completed!' : 'Press "🎮 Play Microbe Rush!" above to begin Wave A', W/2, 235);
+  } else if(m1.intermission > 0){
+    ctx.fillStyle='rgba(6,24,30,0.88)'; ctx.fillRect(55,145,590,135);
+    ctx.strokeStyle='#34d399'; ctx.lineWidth=2.5; roundRect(ctx,55,145,590,135,14,false,true);
+    ctx.fillStyle='#34d399'; ctx.textAlign='center'; ctx.font='bold 20px Segoe UI';
+    ctx.fillText('Stage '+(m1.stage+1)+' Update', W/2, 185);
+    ctx.fillStyle='#ecf8fc'; ctx.font='13.5px Segoe UI';
+    ctx.fillText(m1.interText.slice(0,72), W/2, 218);
+    if(m1.interText.length > 72) ctx.fillText(m1.interText.slice(72), W/2, 238);
+    ctx.fillStyle='#9bc2d2'; ctx.font='12px Segoe UI';
+    ctx.fillText('(Click canvas or press ENTER to continue immediately)', W/2, 265);
+  }
+}
+
+// ===================== MISSION 2: PATHOGEN ARCHITECT (PLAGUE INC. STYLE) =====================
+const traitsCatalog = [
+  { id:'contact', cat:'Vector', name:'Direct Contact', cost:0, locked:true, r0:1.2, stealth:0.2, cure:0.0, desc:'Base human-to-human contact' },
+  { id:'airborne', cat:'Vector', name:'Airborne Aerosol', cost:4, r0:1.4, stealth:-0.05, cure:0.15, desc:'Boosts airport & train spread' },
+  { id:'waterborne', cat:'Vector', name:'Waterborne', cost:4, r0:0.9, stealth:0.05, cure:0.1, desc:'Boosts harbor & river ship spread' },
+  { id:'mosquito', cat:'Vector', name:'Mosquito Vector', cost:4, r0:1.1, stealth:0.05, cure:0.1, desc:'Dominates warm tropics & river valley' },
+  { id:'rodents', cat:'Vector', name:'Urban Rodents', cost:3, r0:0.85, stealth:0.05, cure:0.08, desc:'Boosts Central Metro & Farm Belt rail spread' },
+  { id:'silent', cat:'Stealth', name:'Silent Incubation', cost:3, r0:0.2, stealth:0.55, cure:-0.35, desc:'Hides symptoms & delays Cure detection' },
+  { id:'mildCough', cat:'Symptom', name:'Mild Cough', cost:2, r0:0.45, stealth:-0.08, cure:0.12, desc:'Moderate R₀ boost with low Cure alert' },
+  { id:'sneeze', cat:'Symptom', name:'Sneeze Reflex', cost:3, r0:0.8, stealth:-0.28, cure:0.5, danger:true, desc:'Jumps R₀, alerts hospitals earlier' },
+  { id:'fever', cat:'Symptom', name:'High Fever', cost:2, r0:-0.5, stealth:-0.55, cure:1.6, danger:true, desc:'2.6× Cure speed + triggers Airport Screening!' },
+  { id:'coldCoat', cat:'Resistance', name:'Cold Coat', cost:3, r0:0.15, stealth:0.05, cure:0.05, desc:'Unlocks Frost Peak (Cold) transmission' },
+  { id:'heatShield', cat:'Resistance', name:'Heat Shield', cost:3, r0:0.15, stealth:0.05, cure:0.05, desc:'Unlocks Sun Tropics (Hot) survival' },
+  { id:'drugShield', cat:'Resistance', name:'Drug Shield', cost:4, r0:0.1, stealth:0.2, cure:-0.45, desc:'Resists antivirals & slows Cure progress' },
+  { id:'reshuffle', cat:'Mutation', name:'Genetic Reshuffle', cost:4, r0:0.05, stealth:0.15, cure:-0.3, desc:'Instantly drops Cure -15% on evolve & slows Cure!' }
+];
+
+const regionsInit = [
+  { id:0, name:'Harbor Port', climate:'Temperate', x:115, y:190, pop:100 },
+  { id:1, name:'Central Metro', climate:'Urban', x:300, y:165, pop:100 },
+  { id:2, name:'Farm Belt', climate:'Temperate', x:295, y:295, pop:100 },
+  { id:3, name:'Frost Peak', climate:'Cold', x:485, y:78, pop:100 },
+  { id:4, name:'Sun Tropics', climate:'Hot', x:595, y:275, pop:100 },
+  { id:5, name:'River Valley', climate:'Humid', x:490, y:205, pop:100 }
+];
+const transitRoutes = [
+  {a:0,b:1,type:'🚆'}, {a:1,b:2,type:'🚆'}, {a:1,b:3,type:'✈️'},
+  {a:1,b:5,type:'🚆'}, {a:0,b:4,type:'🚢'}, {a:5,b:4,type:'🚢'}, {a:2,b:5,type:'🚆'}
+];
+
+const m2 = {
+  dna:18, active:{contact:true}, running:false, paused:false, speed:1, day:0, acc:0,
+  cure:0, totalCases:6, regions:[], bubbles:[], packets:[], popups:[],
+  selectedRegion:null, maxRegionsBest:1, bestCases:6,
+  airportScreened:false, cureBubbleCd:0, domino:[false,false,false], simEnded:false
+};
+
+function getSpentTraitCost(){
+  return traitsCatalog.reduce((s,t)=>s + (m2.active[t.id] && !t.locked ? t.cost : 0), 0);
+}
+function enforceBase18DnaBudget(){
+  const removable = traitsCatalog.filter(t=>!t.locked && m2.active[t.id]).reverse();
+  let spent = getSpentTraitCost();
+  let refundedAny = false;
+  for(const t of removable){
+    if(spent <= 18) break;
+    delete m2.active[t.id];
+    spent -= t.cost;
+    refundedAny = true;
+  }
+  m2.dna = 18 - spent;
+  return refundedAny;
+}
+
+function initM2Regions(){
+  m2.regions = regionsInit.map((r,idx)=>({
+    ...r,
+    healthy: idx===0 ? 94 : 100,
+    infected: idx===0 ? 6 : 0,
+    recovered: 0,
+    everInfected: idx===0,
+    highBubbleGiven: false
+  }));
+  m2.bubbles = [];
+  m2.packets = [];
+  m2.popups = [];
+  m2.day = 0; m2.cure = 0; m2.totalCases = 6; m2.simEnded = false;
+  m2.airportScreened = false; m2.cureBubbleCd = 0;
+  updateRegionInspector();
+}
+function toggleM2Speed(){
+  m2.speed = m2.speed === 1 ? 2 : 1;
+  document.getElementById('m2SpeedBtn').textContent = '⏩ Speed: ' + m2.speed + '×';
+  playTone(520,0.06);
+}
+function updateRegionInspector(){
+  const box = document.getElementById('m2RegionInspector');
+  if(!box) return;
+  if(m2.selectedRegion === null || !m2.regions[m2.selectedRegion]){
+    box.innerHTML = '<strong>🗺️ Region Inspector:</strong> Click any region circle on the map above to inspect its climate barrier, active cases, and adaptation tips!';
+    return;
+  }
+  const r = m2.regions[m2.selectedRegion];
+  let tip = 'Normal temperate spread — Airborne, Waterborne & Silent Incubation help transit jumps.';
+  if(r.climate === 'Cold'){
+    tip = m2.active.coldCoat ? '✅ Cold Coat active — full winter transmission unlocked!' : '❄️ Freezing climate slows spread by 78%! Evolve Cold Coat (3 DNA) to thrive here.';
+  } else if(r.climate === 'Hot'){
+    tip = m2.active.heatShield ? '✅ Heat Shield active'+(m2.active.mosquito?' + Mosquito Vector boost!':' — heat barrier broken!') : '☀️ Extreme heat slows spread by 75%! Evolve Heat Shield (3 DNA) + Mosquito Vector.';
+  } else if(r.climate === 'Humid'){
+    tip = (m2.active.mosquito || m2.active.waterborne) ? '✅ Humid waterways accelerating Mosquito/Waterborne spread!' : '💧 Humid river basin — Waterborne or Mosquito Vector boosts spread +30%.';
+  } else if(r.id === 1 || r.id === 2){
+    tip = m2.active.rodents ? '✅ Urban Rodents accelerating Metro & Farm land spread!' : '🚆 Rail hub — Airborne Aerosol or Urban Rodents speeds land spread.';
+  }
+  box.innerHTML = '<strong>📍 '+r.name+' ('+r.climate+'):</strong> 🟦 '+Math.round(r.healthy)+' Healthy | 🟥 '+Math.round(r.infected)+' Sick | 🟩 '+Math.round(r.recovered)+' Recovered — <em>'+tip+'</em>';
+}
+function computeTraitStats(){
+  let r0 = 0, stealth = 0, cureRate = 0.25;
+  traitsCatalog.forEach(t=>{
+    if(m2.active[t.id]){
+      r0 += t.r0;
+      stealth += t.stealth;
+      cureRate += t.cure;
+    }
+  });
+  return {
+    r0: Math.max(0.4, +r0.toFixed(2)),
+    stealth: Math.max(0, Math.min(1, 0.35 + stealth)),
+    cureSpeed: Math.max(0.14, cureRate)
+  };
+}
+function renderTraitGrid(){
+  const grid = document.getElementById('m2TraitGrid');
+  grid.innerHTML = '';
+  traitsCatalog.forEach(t=>{
+    const active = !!m2.active[t.id];
+    const btn = document.createElement('button');
+    btn.className = 'trait-btn' + (active ? ' active' : '') + (t.danger ? ' danger' : '');
+    btn.innerHTML = '<div class="trait-top"><span>'+(active?'✅ ':'')+t.name+'</span><span class="cost-tag">'+(t.locked?'BASE':t.cost+' DNA')+'</span></div><div class="trait-desc">'+t.cat+': '+t.desc+'</div>';
+    btn.onclick = ()=>toggleTrait(t);
+    grid.appendChild(btn);
+  });
+  const st = computeTraitStats();
+  document.getElementById('m2DnaText').textContent = m2.dna;
+  document.getElementById('m2R0Text').textContent = st.r0.toFixed(1);
+  drawTraitWebCanvas();
+}
+function toggleTrait(t){
+  if(t.locked) return;
+  if(m2.active[t.id]){
+    delete m2.active[t.id];
+    m2.dna += t.cost;
+    playTone(340,0.08);
+  } else {
+    if(m2.dna < t.cost){
+      playTone(190,0.12,'sawtooth');
+      addFeed('⚠️ Need '+t.cost+' DNA for '+t.name+'. Refund a trait or pop orange 🧬 / blue 🧪 bubbles on the map!');
+      return;
+    }
+    m2.dna -= t.cost;
+    m2.active[t.id] = true;
+    playTone(580,0.1);
+    if(t.id === 'reshuffle' && m2.running && m2.cure > 0){
+      m2.cure = Math.max(0, m2.cure - 15);
+      addFeed('🧬 Genetic Reshuffle mutated surface proteins! Cure dropped by -15%!');
+      updateM2BarGraph();
+    } else {
+      addFeed('🧬 Evolved '+t.name+' ('+t.cost+' DNA).');
+    }
+  }
+  renderTraitGrid();
+}
+function addFeed(msg){
+  const box = document.getElementById('m2Feed');
+  const d = document.createElement('div');
+  d.className = 'feed-item';
+  d.textContent = 'Day '+Math.floor(m2.day)+': '+msg;
+  box.prepend(d);
+  while(box.children.length > 24) box.removeChild(box.lastChild);
+}
+function applyTooLoudPreset(){
+  m2.active = {contact:true, sneeze:true, fever:true};
+  m2.dna = 13;
+  initM2Regions();
+  m2.running = true; m2.paused = false;
+  document.getElementById('m2PauseBtn').textContent = '⏸️ Pause';
+  document.getElementById('m2Feed').innerHTML = '';
+  addFeed('🚨 Preset 1 Loaded: High Fever + Sneeze Reflex evolved on Day 0! Watch Airport Screening & Cure speed shut it down.');
+  renderTraitGrid();
+  updateM2BarGraph();
+  playTone(420,0.12);
+}
+function resetPathogenLab(){
+  m2.running = false; m2.paused = false;
+  m2.dna = 18;
+  m2.active = {contact:true};
+  initM2Regions();
+  document.getElementById('m2Feed').innerHTML = '<div class="feed-item">Lab reset to 18 Base DNA. Evolve traits and press Run Outbreak!</div>';
+  renderTraitGrid();
+  updateM2BarGraph();
+  drawRegionMapCanvas();
+}
+function togglePathogenSim(){
+  const trimmed = enforceBase18DnaBudget();
+  initM2Regions();
+  renderTraitGrid();
+  m2.running = true;
+  m2.paused = false;
+  document.getElementById('m2PauseBtn').textContent = '⏸️ Pause';
+  document.getElementById('m2Feed').innerHTML = '';
+  if(trimmed) addFeed('🔄 Bonus bubble DNA from last run reset to base 18 DNA budget for a fair trial.');
+  addFeed('🦠 Outbreak released in Harbor Port! Pop orange 🧬 (+3 DNA) & blue 🧪 (-8% Cure) bubbles!');
+  playTone(500,0.12);
+  updateM2BarGraph();
+}
+function pausePathogenSim(){
+  if(!m2.running) return;
+  m2.paused = !m2.paused;
+  document.getElementById('m2PauseBtn').textContent = m2.paused ? '▶️ Resume' : '⏸️ Pause';
+}
+
+const regionCanvas = document.getElementById('regionMapCanvas');
+regionCanvas.addEventListener('click', e=>{
+  const r = regionCanvas.getBoundingClientRect();
+  const mx = (e.clientX - r.left) * (regionCanvas.width / r.width);
+  const my = (e.clientY - r.top) * (regionCanvas.height / r.height);
+  for(let i=m2.bubbles.length-1;i>=0;i--){
+    const b = m2.bubbles[i];
+    if(Math.hypot(mx - b.x, my - b.y) <= 24){
+      if(b.kind === 'cure'){
+        m2.cure = Math.max(0, m2.cure - 8);
+        m2.dna += 1;
+        m2.popups.push({x:b.x, y:b.y-8, text:'-8% Cure & +1 DNA!', col:'#60a5fa', life:1.5});
+        addFeed('🧪 Sabotaged Cure Lab! Global Cure dropped -8% (+1 DNA).');
+        updateM2BarGraph();
+      } else {
+        m2.dna += 3;
+        m2.popups.push({x:b.x, y:b.y-8, text:'+3 DNA!', col:'#fde047', life:1.3});
+        addFeed('🧬 Popped Bio-Bubble (+3 DNA)! Available: '+m2.dna);
+      }
+      m2.bubbles.splice(i,1);
+      playTone(760,0.12,'triangle');
+      renderTraitGrid();
+      return;
+    }
+  }
+  for(let i=0;i<m2.regions.length;i++){
+    const reg = m2.regions[i];
+    if(Math.hypot(mx - reg.x, my - reg.y) <= 35){
+      m2.selectedRegion = i;
+      playTone(460,0.05);
+      updateRegionInspector();
+      drawRegionMapCanvas();
+      return;
+    }
+  }
+});
+
+function tickPathogenSim(dt){
+  m2.popups.forEach(p=>{ p.y -= dt*24; p.life -= dt; });
+  m2.popups = m2.popups.filter(p=>p.life > 0);
+
+  if(!m2.running || m2.paused || m2.simEnded) return;
+  const effDt = dt * m2.speed;
+  m2.acc += effDt;
+  m2.packets.forEach(p=>{ p.t += effDt * 0.85; });
+  m2.packets = m2.packets.filter(p=>p.t < 1);
+  m2.bubbles.forEach(b=>{ if(b.ttl !== undefined) b.ttl -= effDt; });
+  m2.bubbles = m2.bubbles.filter(b=>b.ttl === undefined || b.ttl > 0);
+
+  if(m2.acc < 0.52) return;
+  m2.acc = 0;
+  m2.day += 1;
+
+  const st = computeTraitStats();
+  const feverActive = !!m2.active.fever;
+  const mobilityFactor = feverActive ? 0.35 : 1.0;
+
+  // Regional SEIR-lite updates
+  m2.regions.forEach((reg,idx)=>{
+    if(reg.infected <= 0) return;
+    let climateMod = 1.0;
+    if(reg.climate === 'Cold' && !m2.active.coldCoat) climateMod = 0.22;
+    if(reg.climate === 'Hot' && !m2.active.heatShield) climateMod = 0.25;
+    if(reg.climate === 'Hot' && m2.active.mosquito) climateMod += 0.35;
+    if(reg.climate === 'Humid' && (m2.active.mosquito || m2.active.waterborne)) climateMod += 0.3;
+    if((idx===1 || idx===2) && m2.active.rodents) climateMod += 0.25;
+
+    const beta = (st.r0 * 0.088) * climateMod * (1 - m2.cure/150);
+    const newInf = Math.min(reg.healthy, reg.infected * beta * (reg.healthy/100) + (reg.healthy > 0 && reg.infected > 1 ? 0.36 * climateMod : 0));
+    const recovRate = feverActive ? 0.14 : 0.068;
+    const newRec = Math.min(reg.infected, reg.infected * recovRate + (m2.cure >= 100 ? reg.infected * 0.25 : 0));
+
+    reg.healthy = Math.max(0, reg.healthy - newInf);
+    reg.infected = Math.max(0, reg.infected + newInf - newRec);
+    reg.recovered = Math.min(100, 100 - reg.healthy - reg.infected);
+    m2.totalCases += newInf;
+
+    if(!reg.highBubbleGiven && reg.infected >= 40){
+      reg.highBubbleGiven = true;
+      m2.bubbles.push({x:reg.x-26, y:reg.y-28, kind:'dna'});
+    }
+  });
+
+  // Dynamic Airport Screening when High Fever is loud without Silent Incubation
+  const totalInfNow = m2.regions.reduce((s,r)=>s+r.infected,0);
+  if(feverActive && totalInfNow > 45 && !m2.active.silent){
+    if(!m2.airportScreened){
+      m2.airportScreened = true;
+      addFeed('🔒 Airport Screening Activated! High Fever travelers stopped on flights to Frost Peak (-80% air spread).');
+    }
+  } else {
+    m2.airportScreened = false;
+  }
+
+  // Periodic Blue Cure-Sabotage Bubbles
+  m2.cureBubbleCd += 1;
+  if(m2.cure > 15 && m2.cureBubbleCd >= 14){
+    m2.cureBubbleCd = 0;
+    const infRegs = m2.regions.filter(r=>r.everInfected);
+    const pick = infRegs[Math.floor(Math.random()*infRegs.length)] || m2.regions[0];
+    m2.bubbles.push({x:pick.x+28, y:pick.y+22, kind:'cure', ttl:9});
+  }
+
+  // Cross-region transit jumps
+  transitRoutes.forEach(rt=>{
+    const rA = m2.regions[rt.a], rB = m2.regions[rt.b];
+    const tryJump = (src, dst)=>{
+      if(src.infected < 7 || dst.everInfected) return;
+      let jumpProb = 0.068 * st.r0 * mobilityFactor;
+      if(rt.type === '✈️'){
+        if(m2.active.airborne) jumpProb *= 2.0;
+        if(m2.airportScreened) jumpProb *= 0.2;
+      }
+      if(rt.type === '🚆' && m2.active.rodents) jumpProb *= 1.55;
+      if(rt.type === '🚢' && m2.active.waterborne) jumpProb *= 2.1;
+      if(dst.climate === 'Cold' && !m2.active.coldCoat) jumpProb *= 0.12;
+      if(dst.climate === 'Hot' && !m2.active.heatShield) jumpProb *= 0.14;
+      if(Math.random() < jumpProb){
+        dst.everInfected = true;
+        dst.infected = 3; dst.healthy = 97;
+        m2.totalCases += 3;
+        m2.packets.push({x1:src.x,y1:src.y,x2:dst.x,y2:dst.y,t:0,icon:rt.type});
+        m2.bubbles.push({x:dst.x+24,y:dst.y-28, kind:'dna'});
+        m2.popups.push({x:dst.x, y:dst.y-36, text:rt.type+' '+dst.name+'!', col:'#fb7185', life:1.7});
+        playTone(600,0.09);
+        addFeed(rt.type+' Pathogen reached '+dst.name+'! Click the orange 🧬 +3 DNA bubble!');
+      }
+    };
+    tryJump(rA, rB);
+    tryJump(rB, rA);
+  });
+
+  // Cure progress
+  const activeRegions = m2.regions.filter(r=>r.everInfected).length;
+  if(activeRegions > m2.maxRegionsBest) m2.maxRegionsBest = activeRegions;
+  if(Math.round(m2.totalCases) > m2.bestCases) m2.bestCases = Math.round(m2.totalCases);
+  updateRegionInspector();
+  const visibility = (1.15 - st.stealth) * (feverActive ? 2.6 : 1.0);
+  if(m2.totalCases > 14 || feverActive || m2.active.sneeze){
+    m2.cure = Math.min(100, m2.cure + st.cureSpeed * visibility * (0.58 + activeRegions*0.16));
+  }
+
+  // Evaluate 3 Challenge Dominoes
+  const bothClimates = m2.regions[3].everInfected && m2.regions[4].everInfected && !!m2.active.coldCoat && !!m2.active.heatShield;
+  if(bothClimates && !m2.domino[1]){
+    m2.domino[1] = true;
+    document.getElementById('domino-1').classList.add('done');
+    document.getElementById('domBadge-1').textContent = '✅ Unlocked';
+    awardBadge(2);
+    renderTakeaways();
+    updateStepRoadmaps();
+    addFeed('🌍 Domino 2 Complete: Both Frost Peak & Sun Tropics infected!');
+  }
+
+  if(activeRegions === 6 && m2.totalCases >= 300 && m2.cure < 100 && !m2.domino[2]){
+    m2.domino[2] = true;
+    document.getElementById('domino-2').classList.add('done');
+    document.getElementById('domBadge-2').textContent = '✅ Unlocked';
+    awardBadge(3);
+    renderTakeaways();
+    updateStepRoadmaps();
+    addFeed('🕶️ Domino 3 Complete: Silent Spreader Mastery (6/6 regions & ≥300 cases before Cure 100%)!');
+  }
+
+  if(m2.cure >= 100 || totalInfNow < 0.6 || m2.day >= 120){
+    m2.simEnded = true;
+    m2.running = false;
+    saveLabProgress();
+    renderTakeaways();
+    updateStepRoadmaps();
+    if(activeRegions <= 4 && (feverActive || m2.active.sneeze) && !m2.domino[0]){
+      m2.domino[0] = true;
+      document.getElementById('domino-0').classList.add('done');
+      document.getElementById('domBadge-0').textContent = '✅ Unlocked';
+      awardBadge(1);
+      addFeed('🔥 Domino 1 Complete: "Too Loud Too Fast" Burnout observed! Cure shut it down after hitting '+activeRegions+'/6 regions.');
+    } else {
+      addFeed('🏁 Simulation finished at Day '+m2.day+'. Regions hit: '+activeRegions+'/6, Total Cases: '+Math.round(m2.totalCases)+'.');
+    }
+  }
+  updateM2BarGraph();
+}
+
+function updateM2BarGraph(){
+  const h = Math.round(m2.regions.reduce((s,r)=>s+r.healthy,0));
+  const inf = Math.round(m2.regions.reduce((s,r)=>s+r.infected,0));
+  const rec = Math.max(0, 600 - h - inf);
+  const regs = m2.regions.filter(r=>r.everInfected).length;
+  const cure = Math.round(m2.cure);
+
+  document.getElementById('m2DayText').textContent = Math.floor(m2.day);
+  document.getElementById('m2TotalText').textContent = Math.round(m2.totalCases);
+
+  document.getElementById('valHealthy').textContent = h;
+  document.getElementById('barHealthy').style.height = (h/600*100)+'%';
+  document.getElementById('valInfected').textContent = inf;
+  document.getElementById('barInfected').style.height = Math.max(2, inf/600*100)+'%';
+  document.getElementById('valRecovered').textContent = rec;
+  document.getElementById('barRecovered').style.height = (rec/600*100)+'%';
+  document.getElementById('valRegions').textContent = regs+'/6';
+  document.getElementById('barRegions').style.height = (regs/6*100)+'%';
+  document.getElementById('valCure').textContent = cure+'%';
+  document.getElementById('barCure').style.height = cure+'%';
+}
+
+function drawRegionMapCanvas(){
+  const ctx = regionCanvas.getContext('2d'), W = 720, H = 370;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#06161e'; ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle='rgba(96,165,250,0.10)'; roundRect(ctx,395,18,225,112,18,true,false);
+  ctx.fillStyle='rgba(251,191,36,0.10)'; roundRect(ctx,495,215,205,125,18,true,false);
+
+  // Transit routes
+  transitRoutes.forEach(rt=>{
+    const A = m2.regions[rt.a], B = m2.regions[rt.b];
+    const screened = (rt.type === '✈️' && m2.airportScreened);
+    ctx.strokeStyle = screened ? '#ef4444' : ((A.everInfected && B.everInfected) ? '#fb7185' : '#265368');
+    ctx.lineWidth = (A.everInfected && B.everInfected) ? 3 : 2;
+    ctx.setLineDash([7,5]);
+    ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle= screened ? '#fca5a5' : '#9bc2d2'; ctx.font='13px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText(screened ? '🔒 Screened' : rt.type, (A.x+B.x)/2, (A.y+B.y)/2 - 4);
+  });
+
+  // Moving infection packets
+  m2.packets.forEach(p=>{
+    const px = p.x1 + (p.x2-p.x1)*p.t, py = p.y1 + (p.y2-p.y1)*p.t;
+    ctx.beginPath(); ctx.arc(px,py,7,0,Math.PI*2); ctx.fillStyle='#fde047'; ctx.fill();
+  });
+
+  // Regions + 3-color stacked population bars
+  m2.regions.forEach((r,idx)=>{
+    const infPct = r.infected / 100;
+    if(m2.selectedRegion === idx){
+      ctx.beginPath(); ctx.arc(r.x, r.y, 38, 0, Math.PI*2);
+      ctx.strokeStyle='#2dd4bf'; ctx.lineWidth=2; ctx.setLineDash([4,3]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.beginPath(); ctx.arc(r.x, r.y, 32, 0, Math.PI*2);
+    ctx.fillStyle='#0b232e'; ctx.fill();
+    ctx.lineWidth=3.5; ctx.strokeStyle = r.infected > 1 ? '#fb7185' : (r.everInfected ? '#34d399' : '#2c627a');
+    ctx.stroke();
+
+    if(infPct > 0){
+      ctx.beginPath(); ctx.arc(r.x, r.y, 26*Math.min(1,0.25+infPct*0.9), 0, Math.PI*2);
+      ctx.fillStyle='rgba(251,113,133,0.45)'; ctx.fill();
+    }
+    ctx.fillStyle='#ecf8fc'; ctx.font='bold 12px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText(r.name, r.x, r.y - 4);
+    ctx.fillStyle='#9bc2d2'; ctx.font='11px Segoe UI';
+    const climIcon = r.climate==='Cold'?'❄️ Cold':r.climate==='Hot'?'☀️ Hot':r.climate;
+    ctx.fillText(climIcon+' | '+Math.round(r.infected)+' sick', r.x, r.y + 13);
+
+    // 54x7 stacked Healthy / Infected / Recovered bar
+    const bw = 54, bh = 7, bx = r.x - bw/2, by = r.y + 36;
+    const hw = (r.healthy/100)*bw, iw = (r.infected/100)*bw, rw = Math.max(0, bw - hw - iw);
+    ctx.fillStyle='#60a5fa'; ctx.fillRect(bx, by, hw, bh);
+    ctx.fillStyle='#fb7185'; ctx.fillRect(bx+hw, by, iw, bh);
+    ctx.fillStyle='#34d399'; ctx.fillRect(bx+hw+iw, by, rw, bh);
+  });
+
+  // Clickable Orange Bio-Bubbles & Blue Cure-Sabotage Bubbles
+  m2.bubbles.forEach(b=>{
+    const isCure = b.kind === 'cure';
+    ctx.beginPath(); ctx.arc(b.x, b.y, 20, 0, Math.PI*2);
+    ctx.fillStyle = isCure ? '#0284c7' : '#f59e0b'; ctx.fill();
+    ctx.lineWidth=2.5; ctx.strokeStyle = isCure ? '#bae6fd' : '#fef08a'; ctx.stroke();
+    ctx.fillStyle = isCure ? '#fff' : '#190e02'; ctx.font='bold 10.5px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText(isCure ? '-8% Cure' : '+3 DNA', b.x, b.y+4);
+  });
+
+  m2.popups.forEach(p=>{
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+    ctx.fillStyle = p.col; ctx.font = 'bold 13px Segoe UI'; ctx.textAlign = 'center';
+    ctx.fillText(p.text, p.x, p.y);
+    ctx.restore();
+  });
+}
+
+function drawTraitWebCanvas(){
+  const c = document.getElementById('traitWebCanvas');
+  const ctx = c.getContext('2d'), W = c.width, H = c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#071720'; ctx.fillRect(0,0,W,H);
+
+  const st = computeTraitStats();
+  const axes = [
+    {lbl:'Spread (R₀)', val:Math.min(1, st.r0/4.5), col:'#2dd4bf'},
+    {lbl:'Stealth', val:st.stealth, col:'#60a5fa'},
+    {lbl:'Cure Danger', val:Math.min(1, st.cureSpeed/2.5), col:'#fb7185'},
+    {lbl:'Climate Res.', val:((m2.active.coldCoat?0.45:0.1)+(m2.active.heatShield?0.45:0.1)), col:'#fbbf24'}
+  ];
+  axes.forEach((ax,i)=>{
+    const y = 16 + i*38;
+    ctx.fillStyle='#9bc2d2'; ctx.font='bold 12px Segoe UI'; ctx.textAlign='left';
+    ctx.fillText(ax.lbl, 14, y+13);
+    ctx.fillStyle='#0e2733'; roundRect(ctx,125,y,275,16,8,true,false);
+    ctx.fillStyle=ax.col; roundRect(ctx,125,y,Math.max(12, 275*ax.val),16,8,true,false);
+    ctx.fillStyle='#ecf8fc'; ctx.font='bold 12px Segoe UI'; ctx.textAlign='right';
+    ctx.fillText(Math.round(ax.val*100)+'%', W-14, y+13);
+  });
+  ctx.fillStyle='#0b2430'; roundRect(ctx,12,171,W-24,26,8,true,false);
+  ctx.font='bold 11.5px Segoe UI'; ctx.textAlign='center';
+  if(m2.active.fever){
+    ctx.fillStyle='#fb7185';
+    ctx.fillText('⚠️ HIGH FEVER ACTIVE: Cure Speed 2.6× & Air/Rail Travel Grounded!', W/2, 188);
+  } else if(m2.active.silent){
+    ctx.fillStyle='#34d399';
+    ctx.fillText('🕶️ SILENT INCUBATION: Low Visibility — Ideal for Airport Jumps!', W/2, 188);
+  } else {
+    ctx.fillStyle='#9bc2d2';
+    ctx.fillText('💡 Tip: Combine Silent Incubation + Vectors + Climate Coats to hit 6/6!', W/2, 188);
+  }
+}
+
+// ===================== PART 4: OUTBREAK CHAIN MAPPER =====================
+const chainModes = [
+  {
+    name:'Silent Pandemic Chain',
+    correct:[
+      'Pathogen evolves Silent Incubation with mild initial symptoms',
+      'Infected hosts feel fine and board airplanes & trains',
+      'Multiple distant regions ignite before hospitals detect a cluster',
+      'Global cases surge past 250 before Cure research finishes'
+    ]
+  },
+  {
+    name:'High-Severity Burnout Chain',
+    correct:[
+      'Pathogen evolves severe High Fever right on Day 0',
+      'Bedridden symptoms ground travelers and alert emergency wards',
+      'Global scientists accelerate Cure progress at nearly 3× speed',
+      'Outbreak burns out locally before reaching 4 regions'
+    ]
+  }
+];
+let curChainMode = 0, chainSlots = [null,null,null,null], chainShuffled = [], chainsSolved = [false,false];
+function updateChainProgressUI(){
+  const n = chainsSolved.filter(Boolean).length;
+  const el = document.getElementById('chainProgressText');
+  if(el) el.textContent = n + '/2 Verified' + (n===2 ? ' ✅' : '');
+  document.getElementById('chainMode0').textContent = (chainsSolved[0]?'✅ ':'') + 'Mode 1: Silent Pandemic Chain';
+  document.getElementById('chainMode1').textContent = (chainsSolved[1]?'✅ ':'') + 'Mode 2: High-Severity Burnout Chain';
+}
+function setChainMode(m){
+  curChainMode = m;
+  document.getElementById('chainMode0').classList.toggle('btn-primary', m===0);
+  document.getElementById('chainMode1').classList.toggle('btn-primary', m===1);
+  resetChainMapper();
+}
+function resetChainMapper(){
+  chainSlots = [null,null,null,null];
+  chainShuffled = [...chainModes[curChainMode].correct];
+  // Guarantee non-trivial shuffle so chips aren't already in exact order
+  for(let tries=0; tries<6; tries++){
+    chainShuffled.sort(()=>Math.random()-0.5);
+    if(!chainShuffled.every((v,i)=>v===chainModes[curChainMode].correct[i])) break;
+  }
+  document.getElementById('chainFeedback').className='feedback';
+  updateChainProgressUI();
+  renderChainUI();
+}
+function renderChainUI(){
+  const sEl = document.getElementById('chainSlots');
+  sEl.innerHTML = '';
+  for(let i=0;i<4;i++){
+    const d = document.createElement('div');
+    d.className = 'chain-slot' + (chainSlots[i] ? ' filled' : '');
+    d.innerHTML = '<strong style="color:var(--amber)">Step '+(i+1)+'</strong><span>'+(chainSlots[i] || 'Click chip below to place')+'</span>';
+    d.onclick = ()=>{ if(chainSlots[i]){ chainSlots[i]=null; renderChainUI(); } };
+    sEl.appendChild(d);
+  }
+  const bEl = document.getElementById('chainBank');
+  bEl.innerHTML = '';
+  chainShuffled.forEach(txt=>{
+    const used = chainSlots.includes(txt);
+    const btn = document.createElement('button');
+    btn.className = 'chip-btn' + (used ? ' used' : '');
+    btn.textContent = txt;
+    btn.disabled = used;
+    btn.onclick = ()=>{
+      const empty = chainSlots.findIndex(v=>v===null);
+      if(empty >= 0){ chainSlots[empty] = txt; playTone(500,0.06); renderChainUI(); }
+    };
+    bEl.appendChild(btn);
+  });
+}
+function checkChainMapper(){
+  const fb = document.getElementById('chainFeedback');
+  if(chainSlots.includes(null)){
+    fb.className='feedback bad'; fb.textContent='Fill all 4 cause-and-effect steps first!';
+    return;
+  }
+  const corr = chainModes[curChainMode].correct;
+  const ok = chainSlots.every((v,i)=>v===corr[i]);
+  if(ok){
+    chainsSolved[curChainMode] = true;
+    updateChainProgressUI();
+    saveLabProgress();
+    renderTakeaways();
+    updateStepRoadmaps();
+    if(chainsSolved.every(Boolean)){
+      fb.className='feedback ok'; fb.textContent='✅ Both causal chains verified (2/2)! Badge 4 earned!';
+      awardBadge(4);
+    } else {
+      const other = curChainMode === 0 ? 'Mode 2: High-Severity Burnout Chain' : 'Mode 1: Silent Pandemic Chain';
+      fb.className='feedback info'; fb.textContent='✅ '+chainModes[curChainMode].name+' verified (1/2)! Now switch to '+other+' above to earn Badge 4.';
+      playTone(620,0.1);
+    }
+  } else {
+    fb.className='feedback bad'; fb.textContent='❌ Not quite in order — ask: what trait evolves first, how do hosts/doctors react, and what is the final global outcome?';
+    playTone(210,0.12,'sawtooth');
+  }
+}
+
+// ===================== TAB 2 MISSION 3A: BROAD STREET DETECTIVE =====================
+const detectiveCases = [
+  {
+    title:'Case 1: Golden Square Pump',
+    route:'Waterborne',
+    source:'Broad Street Water Pump',
+    action:'Remove Pump Handle & Boil Water',
+    sources:['Broad Street Water Pump','Main Bakery Oven','North Bus Stop'],
+    landmarks:[
+      {x:265,y:175,lbl:'🚰 Broad St. Pump',hot:true,key:'Broad Street Water Pump'},
+      {x:555,y:95,lbl:'🥖 Bakery',key:'Main Bakery Oven'},
+      {x:545,y:270,lbl:'🚌 Bus Stop',key:'North Bus Stop'}
+    ],
+    citizens:[
+      {x:210,y:135,sick:true,exp:'Broad Street Water Pump',clue:'Drank two cold cups from Broad St. Pump yesterday morning.'},
+      {x:315,y:140,sick:true,exp:'Broad Street Water Pump',clue:'Used Broad St. Pump water for iced tea without boiling.'},
+      {x:235,y:230,sick:true,exp:'Broad Street Water Pump',clue:'Works next to the pump; also rides Bus Stop, drank cold pump water.'},
+      {x:315,y:215,sick:true,exp:'Broad Street Water Pump',clue:'Filled family water pitcher at Broad St. Pump.'},
+      {x:175,y:195,sick:true,exp:'Broad Street Water Pump',clue:'Ate Bakery bread & sipped unboiled Broad St. Pump water.'},
+      {x:560,y:195,sick:true,exp:'Broad Street Water Pump',clue:'Outlier! Lives far east by Bus Stop, but niece delivered bottles of Broad St. Pump water!'},
+      {x:285,y:125,sick:false,exp:'Main Bakery Oven',clue:'Outlier! Works right across from the pump, but ONLY drinks boiled coffee made with well water.'},
+      {x:545,y:140,sick:false,exp:'Main Bakery Oven',clue:'Ate pastries from Main Bakery, drinks bottled spring water.'},
+      {x:595,y:115,sick:false,exp:'Main Bakery Oven',clue:'Bought bread at Bakery; uses private deep well.'},
+      {x:510,y:255,sick:false,exp:'North Bus Stop',clue:'Takes North Bus Stop daily; never visits Broad St.'},
+      {x:595,y:250,sick:false,exp:'North Bus Stop',clue:'Rides Bus Stop & eats at Bakery; boils all water at home.'},
+      {x:100,y:95,sick:false,exp:'Main Bakery Oven',clue:'Buys muffins at Bakery, drinks tea from North Well — 100% fine.'}
+    ]
+  },
+  {
+    title:'Case 2: School Picnic',
+    route:'Foodborne / Direct',
+    source:'Unrefrigerated Potato Salad',
+    action:'Discard Warm Food & Cold Storage',
+    sources:['Unrefrigerated Potato Salad','Soccer Field Water','Library Bookshelves'],
+    landmarks:[
+      {x:470,y:160,lbl:'🥗 Picnic Table (Potato Salad)',hot:true,key:'Unrefrigerated Potato Salad'},
+      {x:165,y:115,lbl:'⚽ Soccer Field',key:'Soccer Field Water'},
+      {x:175,y:260,lbl:'📚 Library',key:'Library Bookshelves'}
+    ],
+    citizens:[
+      {x:420,y:125,sick:true,exp:'Unrefrigerated Potato Salad',clue:'Had double scoops of warm potato salad at the picnic table.'},
+      {x:525,y:130,sick:true,exp:'Unrefrigerated Potato Salad',clue:'Skipped soccer, ate warm potato salad before leaving.'},
+      {x:450,y:215,sick:true,exp:'Unrefrigerated Potato Salad',clue:'Visited Library first, then ate sun-warmed potato salad.'},
+      {x:535,y:210,sick:true,exp:'Unrefrigerated Potato Salad',clue:'Ate sandwich + potato salad from the unchilled picnic bowl.'},
+      {x:395,y:175,sick:true,exp:'Unrefrigerated Potato Salad',clue:'Played quick soccer game, then ate a scoop of potato salad.'},
+      {x:195,y:215,sick:true,exp:'Unrefrigerated Potato Salad',clue:'Outlier! Sat inside Library all hour, but a friend brought her a plate of warm potato salad!'},
+      {x:480,y:255,sick:false,exp:'Soccer Field Water',clue:'Outlier! Sat at the Picnic Table all lunch, but skipped potato salad due to mayo allergy!'},
+      {x:150,y:150,sick:false,exp:'Soccer Field Water',clue:'Played soccer all afternoon; only ate granola bars.'},
+      {x:215,y:135,sick:false,exp:'Soccer Field Water',clue:'Drank cold water on Soccer Field; avoided potato salad.'},
+      {x:155,y:225,sick:false,exp:'Library Bookshelves',clue:'Read in Library; brought lunch from home.'},
+      {x:230,y:265,sick:false,exp:'Library Bookshelves',clue:'Only ate sealed chips while browsing Library shelves.'},
+      {x:95,y:190,sick:false,exp:'Soccer Field Water',clue:'Cheered at Soccer Field & visited Library; skipped mayo dishes!'}
+    ]
+  },
+  {
+    title:'Case 3: Harbor Marsh',
+    route:'Vector-Borne (Mosquito)',
+    source:'Flooded Tire Marsh',
+    action:'Drain Tires & Bed Nets',
+    sources:['Flooded Tire Marsh','Harbor Coffee Cart','Downtown Subway'],
+    landmarks:[
+      {x:520,y:235,lbl:'🦟 Flooded Tire Marsh',hot:true,key:'Flooded Tire Marsh'},
+      {x:195,y:105,lbl:'☕ Coffee Cart',key:'Harbor Coffee Cart'},
+      {x:210,y:270,lbl:'🚇 Subway',key:'Downtown Subway'}
+    ],
+    citizens:[
+      {x:465,y:205,sick:true,exp:'Flooded Tire Marsh',clue:'Works dusk shifts beside the flooded tires; covered in mosquito bites!'},
+      {x:565,y:205,sick:true,exp:'Flooded Tire Marsh',clue:'Jogged past Flooded Tire Marsh at sunset; bitten 6 times.'},
+      {x:500,y:285,sick:true,exp:'Flooded Tire Marsh',clue:'Lives next to the marsh tires; broken window screen.'},
+      {x:580,y:265,sick:true,exp:'Flooded Tire Marsh',clue:'Bought espresso at Cart, then lingered by the tire marsh at dusk.'},
+      {x:445,y:260,sick:true,exp:'Flooded Tire Marsh',clue:'Checked boats near flooded tires yesterday evening; high fever today.'},
+      {x:225,y:175,sick:true,exp:'Flooded Tire Marsh',clue:'Outlier! Works near Coffee Cart, but hiked through Harbor Marsh tires at dusk without repellent!'},
+      {x:525,y:165,sick:false,exp:'Harbor Coffee Cart',clue:'Outlier! Lives uphill bordering the marsh, but always wears bug spray & uses tight bed nets!'},
+      {x:165,y:140,sick:false,exp:'Harbor Coffee Cart',clue:'Bought coffee at Cart, works indoors with zero bites.'},
+      {x:240,y:130,sick:false,exp:'Harbor Coffee Cart',clue:'Works inside Subway & stops by Coffee Cart in morning; zero bites.'},
+      {x:175,y:235,sick:false,exp:'Downtown Subway',clue:'Commutes via Subway daily, never near stagnant water.'},
+      {x:260,y:250,sick:false,exp:'Downtown Subway',clue:'Takes Subway evening train; stays indoors at dusk.'},
+      {x:100,y:175,sick:false,exp:'Downtown Subway',clue:'Lives uphill away from harbor tires; feels completely healthy.'}
+    ]
+  }
+];
+let curDetCase = 0, solvedDetCases = [false,false,false], clickedCitizens = new Set();
+const detCanvas = document.getElementById('detectiveCanvas');
+
+function updateDetExposureTable(){
+  const tb = document.getElementById('detExposureTable');
+  if(!tb) return;
+  const c = detectiveCases[curDetCase];
+  tb.innerHTML = '';
+  c.sources.forEach(srcName=>{
+    let sickCnt = 0, healthyCnt = 0;
+    clickedCitizens.forEach(idx=>{
+      const p = c.citizens[idx];
+      if(p && p.exp === srcName){
+        if(p.sick) sickCnt++; else healthyCnt++;
+      }
+    });
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>'+srcName+'</td><td style="color:'+(sickCnt>0?'var(--coral)':'var(--muted)')+';font-weight:700">'+sickCnt+'</td><td style="color:#60a5fa;font-weight:700">'+healthyCnt+'</td>';
+    tb.appendChild(tr);
+  });
+}
+
+function updateDetectiveGate(){
+  const c = detectiveCases[curDetCase];
+  const n = clickedCitizens.size;
+  let sCount = 0, hCount = 0;
+  clickedCitizens.forEach(idx=>{
+    if(c.citizens[idx] && c.citizens[idx].sick) sCount++;
+    else hCount++;
+  });
+  const already = solvedDetCases[curDetCase];
+  const cntEl = document.getElementById('detInterviewCount');
+  if(cntEl) cntEl.textContent = n + '/6 ('+sCount+' Sick, '+hCount+' Healthy)';
+  const ready = already || (n >= 6 && sCount >= 3 && hCount >= 2);
+  const btn = document.getElementById('shutDownBtn');
+  if(btn){
+    btn.disabled = !ready;
+    btn.textContent = ready ? '🛑 Shut Down Source!' : '🔍 Interview ≥3 Sick & ≥2 Healthy ('+n+'/6)';
+  }
+  updateDetExposureTable();
+}
+function loadDetectiveCase(idx){
+  curDetCase = idx;
+  clickedCitizens.clear();
+  for(let i=0;i<3;i++){
+    const b = document.getElementById('caseBtn-'+i);
+    b.classList.toggle('btn-primary', i===idx);
+    const baseTitles = ['Case 1: Golden Square Pump','Case 2: School Picnic','Case 3: Harbor Marsh'];
+    b.textContent = (solvedDetCases[i] ? '✅ ' : '') + baseTitles[i];
+  }
+  const c = detectiveCases[idx];
+  const sel = document.getElementById('deduceSource');
+  sel.innerHTML = '<option value="">-- 2. Suspected Source --</option>';
+  c.sources.forEach(s=>{
+    const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o);
+  });
+  document.getElementById('deduceRoute').value = '';
+  document.getElementById('deduceAction').value = '';
+  document.getElementById('detectiveFeedback').className = 'feedback';
+  document.getElementById('clueLog').innerHTML = '<div class="feed-item"><strong>'+c.title+':</strong> Interview at least 6 citizens (≥3 Sick coral &amp; ≥2 Healthy blue) to populate the Case-Control Table!</div>';
+  updateDetectiveGate();
+  drawDetectiveMap();
+}
+detCanvas.addEventListener('click', e=>{
+  const r = detCanvas.getBoundingClientRect();
+  const mx = (e.clientX - r.left) * (detCanvas.width / r.width);
+  const my = (e.clientY - r.top) * (detCanvas.height / r.height);
+  const c = detectiveCases[curDetCase];
+  c.citizens.forEach((p,idx)=>{
+    if(Math.hypot(mx-p.x, my-p.y) <= 18){
+      const isNew = !clickedCitizens.has(idx);
+      clickedCitizens.add(idx);
+      if(isNew){
+        const log = document.getElementById('clueLog');
+        const div = document.createElement('div');
+        div.className = 'feed-item';
+        div.innerHTML = (p.sick?'<strong style="color:#fb7185">🟥 Sick #'+(idx+1)+':</strong> ':'<strong style="color:#60a5fa">🟦 Healthy #'+(idx+1)+':</strong> ') + p.clue;
+        log.prepend(div);
+      }
+      playTone(p.sick?420:600, 0.08);
+      updateDetectiveGate();
+      drawDetectiveMap();
+    }
+  });
+});
+function drawDetectiveMap(){
+  const ctx = detCanvas.getContext('2d'), W = 700, H = 350;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#071821'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#15394a'; ctx.lineWidth=8;
+  [115,240].forEach(y=>{ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); });
+  [185,375,535].forEach(x=>{ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); });
+
+  const c = detectiveCases[curDetCase];
+  c.landmarks.forEach(l=>{
+    if(l.hot && solvedDetCases[curDetCase]){
+      ctx.beginPath(); ctx.arc(l.x, l.y, 92, 0, Math.PI*2);
+      ctx.fillStyle='rgba(52,211,153,0.12)'; ctx.fill();
+      ctx.strokeStyle='#34d399'; ctx.lineWidth=2; ctx.setLineDash([6,4]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.fillStyle='#0c2b38'; ctx.strokeStyle=l.hot && solvedDetCases[curDetCase] ? '#34d399':'#fbbf24';
+    ctx.lineWidth=2; roundRect(ctx,l.x-86,l.y-17,172,34,10,true,true);
+    ctx.fillStyle='#fef08a'; ctx.font='bold 12px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText((l.hot && solvedDetCases[curDetCase] ? '✅ Contained: ' : '') + l.lbl, l.x, l.y+4);
+  });
+
+  c.citizens.forEach((p,idx)=>{
+    const interviewed = clickedCitizens.has(idx);
+    drawPersonSprite(ctx, p.x, p.y, p.sick?'#fb7185':'#60a5fa', p.sick);
+    if(interviewed){
+      ctx.beginPath(); ctx.arc(p.x+10,p.y-12,5,0,Math.PI*2); ctx.fillStyle='#34d399'; ctx.fill();
+    }
+  });
+}
+function checkDetective(){
+  const c = detectiveCases[curDetCase];
+  const rVal = document.getElementById('deduceRoute').value;
+  const sVal = document.getElementById('deduceSource').value;
+  const aVal = document.getElementById('deduceAction').value;
+  const fb = document.getElementById('detectiveFeedback');
+  if(!rVal || !sVal || !aVal){
+    fb.className='feedback bad'; fb.textContent='Choose all three: Transmission Route, Suspected Source, and Public Health Action!'; return;
+  }
+  if(rVal === c.route && sVal === c.source && aVal === c.action){
+    solvedDetCases[curDetCase] = true;
+    const n = solvedDetCases.filter(Boolean).length;
+    document.getElementById('casesSolvedText').textContent = n + '/3';
+    for(let i=0;i<3;i++){
+      const baseTitles = ['Case 1: Golden Square Pump','Case 2: School Picnic','Case 3: Harbor Marsh'];
+      document.getElementById('caseBtn-'+i).textContent = (solvedDetCases[i] ? '✅ ' : '') + baseTitles[i];
+    }
+    fb.className='feedback ok'; fb.textContent='✅ Case Solved & Contained! Exposure table + outlier evidence proved '+c.source+' ('+c.route+'). ('+n+'/3 solved)';
+    playTone(720,0.14,'triangle');
+    saveLabProgress();
+    renderTakeaways();
+    updateStepRoadmaps();
+    drawDetectiveMap();
+    if(n === 3) awardBadge(5);
+  } else {
+    fb.className='feedback bad'; fb.textContent='❌ Double-check your Case-Control Exposure Table and Action! Even with outliers, one source clearly explains all 6 Sick cases.';
+    playTone(210,0.12,'sawtooth');
+  }
+}
+
+// ===================== PART 6: 60-DAY SIR & 3-WAVE CLINIC PATROL =====================
+let sirMode = 'A', sirShowPts = true, sirShowSR = false, sirMasks = false, sirVaxPct = 0, sirHoverDay = null;
+function setSirScenario(mode){
+  sirMode = mode;
+  if(mode==='A'){ sirVaxPct = 0; sirMasks = false; }
+  if(mode==='B'){ sirVaxPct = 15; sirMasks = true; }
+  if(mode==='C'){ sirVaxPct = 80; sirMasks = false; }
+  document.getElementById('vaxSlider').value = sirVaxPct;
+  document.getElementById('vaxVal').textContent = sirVaxPct + '%';
+  document.getElementById('sirMaskBtn').textContent = '😷 Masks & Distancing: ' + (sirMasks ? 'ON' : 'OFF');
+  document.getElementById('sirMaskBtn').classList.toggle('btn-primary', sirMasks);
+  ['sirBtnA','sirBtnB','sirBtnC','sirBtnAB'].forEach(id=>document.getElementById(id).classList.remove('btn-primary'));
+  document.getElementById('sirBtn'+mode).classList.add('btn-primary');
+  updateStepRoadmaps();
+  drawSirGraph();
+}
+function onVaxSlider(val){
+  sirVaxPct = parseInt(val,10);
+  sirMode = 'CUSTOM';
+  ['sirBtnA','sirBtnB','sirBtnC','sirBtnAB'].forEach(id=>document.getElementById(id).classList.remove('btn-primary'));
+  document.getElementById('vaxVal').textContent = sirVaxPct + '%';
+  drawSirGraph();
+}
+function toggleSirMasks(){
+  sirMasks = !sirMasks;
+  if(sirMode !== 'CUSTOM' && sirMode !== 'AB') sirMode = 'CUSTOM';
+  const b = document.getElementById('sirMaskBtn');
+  b.textContent = '😷 Masks & Distancing: ' + (sirMasks ? 'ON' : 'OFF');
+  b.classList.toggle('btn-primary', sirMasks);
+  drawSirGraph();
+}
+function toggleSirSR(){
+  sirShowSR = !sirShowSR;
+  const b = document.getElementById('sirSRBtn');
+  b.textContent = 'Show S & R Lines: ' + (sirShowSR ? 'ON' : 'OFF');
+  b.classList.toggle('btn-primary', sirShowSR);
+  drawSirGraph();
+}
+function toggleSirPoints(){
+  sirShowPts = !sirShowPts;
+  document.getElementById('sirPtsBtn').textContent = 'Show Point Numbers: ' + (sirShowPts ? 'ON' : 'OFF');
+  drawSirGraph();
+}
+const sirCanvas = document.getElementById('sirGraphCanvas');
+sirCanvas.addEventListener('mousemove', e=>{
+  const r = sirCanvas.getBoundingClientRect();
+  const mx = (e.clientX - r.left)*(sirCanvas.width/r.width);
+  const padL=64, padR=36, plotW=sirCanvas.width-padL-padR;
+  if(mx >= padL && mx <= sirCanvas.width-padR){
+    sirHoverDay = Math.max(0, Math.min(60, Math.round(((mx-padL)/plotW)*60)));
+  } else {
+    sirHoverDay = null;
+  }
+  drawSirGraph();
+});
+sirCanvas.addEventListener('mouseleave', ()=>{ sirHoverDay = null; drawSirGraph(); });
+
+function drawSirGraph(){
+  const c = sirCanvas;
+  const ctx = c.getContext('2d'), W = 1240, H = 380;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#06151d'; ctx.fillRect(0,0,W,H);
+
+  const padL=64, padR=36, padT=34, padB=46, plotW=W-padL-padR, plotH=H-padT-padB;
+  const cap30Y = H-padB - (30/100)*plotH;
+
+  ctx.fillStyle='rgba(239,68,68,0.09)';
+  ctx.fillRect(padL, padT, plotW, cap30Y - padT);
+  ctx.fillStyle='rgba(251,113,133,0.48)';
+  ctx.font='bold 12px Segoe UI'; ctx.textAlign='left';
+  ctx.fillText('🚨 HOSPITAL OVERFLOW ZONE (>30 BEDS)', padL+14, padT+18);
+
+  ctx.strokeStyle='#245064'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(padL,padT); ctx.lineTo(padL,H-padB); ctx.lineTo(W-padR,H-padB); ctx.stroke();
+
+  ctx.font='12px Segoe UI'; ctx.fillStyle='#9bc2d2'; ctx.textAlign='right';
+  [0,20,30,40,60,80,100].forEach(v=>{
+    const y = H-padB - (v/100)*plotH;
+    ctx.strokeStyle = v===30 ? '#fbbf24' : 'rgba(35,80,101,0.35)';
+    if(v===30){ ctx.setLineDash([8,6]); ctx.lineWidth=2.4; } else { ctx.setLineDash([]); ctx.lineWidth=1; }
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = v===30 ? '#fbbf24' : '#9bc2d2';
+    ctx.fillText(v, padL-10, y+4);
+  });
+  ctx.fillStyle='#fbbf24'; ctx.font='bold 14px Segoe UI'; ctx.textAlign='left';
+  ctx.fillText('⚠️ Hospital Capacity = 30 Beds', padL+14, cap30Y - 9);
+
+  ctx.fillStyle='#9bc2d2'; ctx.font='12px Segoe UI'; ctx.textAlign='center';
+  for(let d=0;d<=60;d+=10){
+    const x = padL + (d/60)*plotW;
+    ctx.fillText('Day '+d, x, H-18);
+  }
+
+  const curveFromPeak = (peak, peakDay, spread, vaxStart)=>{
+    const arr = [];
+    const totalBurn = Math.min(98 - vaxStart, peak * 1.32);
+    for(let d=0;d<=60;d++){
+      const u = (d - peakDay)/spread;
+      const I = Math.max(0.5, peak * Math.exp(-u*u));
+      const prog = 1 / (1 + Math.exp(-(d - peakDay)/(spread*0.55)));
+      const recFromInf = Math.max(0, totalBurn * prog - I*0.5);
+      const R = Math.min(100 - I, vaxStart + recFromInf);
+      const S = Math.max(0, 100 - I - R);
+      arr.push({day:d, S:+S.toFixed(1), I:+I.toFixed(1), R:+R.toFixed(1)});
+    }
+    return arr;
+  };
+  const curveA = curveFromPeak(68, 22, 9, 0);
+  const curveB = curveFromPeak(24, 34, 17, 15);
+  let customPeak = Math.max(4, Math.round(68 * Math.pow(1 - sirVaxPct/100, 1.85)));
+  let customPeakDay = 24, customSpread = 11 + sirVaxPct*0.08;
+  if(sirMasks){
+    customPeak = Math.max(3, Math.round(customPeak * 0.52));
+    customPeakDay = 34;
+    customSpread += 7;
+  }
+  const curveCustom = sirMode==='B' ? curveB : sirMode==='C' ? curveFromPeak(6, 26, 12, 80) : sirMode==='A' ? curveA : curveFromPeak(customPeak, customPeakDay, customSpread, sirVaxPct);
+
+  const drawSR = (arr)=>{
+    ctx.save();
+    ctx.setLineDash([6,4]); ctx.lineWidth=2.2;
+    ctx.strokeStyle='#60a5fa'; ctx.beginPath();
+    arr.forEach((pt,i)=>{
+      const x = padL + (pt.day/60)*plotW, y = H-padB - (pt.S/100)*plotH;
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    ctx.strokeStyle='#34d399'; ctx.beginPath();
+    arr.forEach((pt,i)=>{
+      const x = padL + (pt.day/60)*plotW, y = H-padB - (pt.R/100)*plotH;
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    ctx.restore();
+    ctx.font='bold 12px Segoe UI'; ctx.textAlign='right';
+    ctx.fillStyle='#60a5fa'; ctx.fillText('--- Susceptible (S): '+Math.round(arr[60].S)+'%', W-padR-12, H-padB - (arr[60].S/100)*plotH - 6);
+    ctx.fillStyle='#34d399'; ctx.fillText('--- Immune / Recovered (R): '+Math.round(arr[60].R)+'%', W-padR-12, Math.max(padT+34, H-padB - (arr[60].R/100)*plotH - 6));
+  };
+
+  const drawCurve = (arr, color, label, xOff=0)=>{
+    ctx.strokeStyle = color; ctx.lineWidth = 3.5; ctx.beginPath();
+    arr.forEach((pt,i)=>{
+      const x = padL + (pt.day/60)*plotW;
+      const y = H-padB - (pt.I/100)*plotH;
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+
+    if(sirShowPts){
+      for(let d=0;d<=60;d+=10){
+        const pt = arr[d];
+        const x = padL + (pt.day/60)*plotW, y = H-padB - (pt.I/100)*plotH;
+        ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2); ctx.fillStyle=color; ctx.fill();
+        ctx.fillStyle='#ecf8fc'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='center';
+        ctx.fillText(Math.round(pt.I), x, y-10);
+      }
+    }
+    const pk = arr.reduce((m,p)=>p.I>m.I?p:m, arr[0]);
+    const px = padL + (pk.day/60)*plotW, py = H-padB - (pk.I/100)*plotH;
+    ctx.fillStyle=color; ctx.font='bold 13px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText(label+' (Peak '+Math.round(pk.I)+')', Math.min(W-135, Math.max(padL+105, px + xOff)), Math.max(22, py-34));
+  };
+
+  const activeInspectCurve = sirMode === 'AB' ? curveB : curveCustom;
+  if(sirMode === 'AB'){
+    if(sirShowSR) drawSR(curveB);
+    drawCurve(curveA, '#fb7185', 'Scenario A: No Action', 0);
+    drawCurve(curveB, '#2dd4bf', 'Scenario B: Flatten Curve', 110);
+    document.getElementById('sirPeakPill').innerHTML = 'Overlay Peak A: <strong style="color:var(--coral)">68</strong> vs B: <strong style="color:var(--teal)">24</strong>';
+  } else {
+    if(sirShowSR) drawSR(curveCustom);
+    const col = curveCustom.some(p=>p.I>30) ? '#fb7185' : '#2dd4bf';
+    drawCurve(curveCustom, col, sirMode==='C' ? 'Scenario C: Herd Immunity (80% Vax)' : (sirMasks ? 'Masked & Vax Curve' : 'Active Outbreak Curve'));
+    const pkVal = Math.round(Math.max(...curveCustom.map(p=>p.I)));
+    document.getElementById('sirPeakPill').innerHTML = 'Peak Active Cases: <strong style="color:'+(pkVal>30?'var(--coral)':'var(--green)')+'">'+pkVal+(pkVal<=30?' (Safe ≤30!)':' (Overflow!)')+'</strong>';
+  }
+
+  // Hover Day Inspector readout
+  if(sirHoverDay !== null && activeInspectCurve[sirHoverDay]){
+    const hp = activeInspectCurve[sirHoverDay];
+    const hx = padL + (sirHoverDay/60)*plotW;
+    ctx.strokeStyle='rgba(255,255,255,0.45)'; ctx.setLineDash([4,4]); ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, H-padB); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='rgba(8,26,35,0.92)'; ctx.strokeStyle='#2dd4bf'; ctx.lineWidth=1.5;
+    roundRect(ctx, W/2 - 275, 4, 550, 24, 8, true, true);
+    ctx.fillStyle = hp.I > 30 ? '#fb7185' : '#34d399';
+    ctx.font='bold 12px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('Day '+hp.day+'  |  Active I: '+Math.round(hp.I)+' ('+(hp.I>30?'OVERFLOW':'SAFE')+')  |  S: '+Math.round(hp.S)+'%  |  R: '+Math.round(hp.R)+'%', W/2, 20);
+  }
+}
+
+// Mobile Clinic Patrol Mini-Game (3 Escalating Waves)
+const clinicWaves = [
+  { name:'Wave 1: Contact Spark', target:10, vulnCount:3, sparks:3, sparkSpd:1.55, time:35 },
+  { name:'Wave 2: Droplet Surge', target:14, vulnCount:4, sparks:4, sparkSpd:1.85, time:38 },
+  { name:'Wave 3: Super-Spreader', target:18, vulnCount:5, sparks:5, sparkSpd:2.1, time:42 }
+];
+const clinicCanvas = document.getElementById('clinicCanvas');
+const clinic = {
+  open:false, running:false, wave:0, intermission:0, doses:6, maxDoses:6,
+  van:{x:65,y:175}, mouse:{x:65,y:175,active:false},
+  people:[], sparks:[], ripples:[], maskZones:[], maskCd:0, timer:35, grace:3.5, deflections:0, won:false, allWon:false
+};
+function toggleClinicPatrol(){
+  clinic.open = !clinic.open;
+  document.getElementById('clinicPanel').style.display = clinic.open ? 'block' : 'none';
+  if(clinic.open) resetClinicPatrol(true);
+}
+function resetClinicPatrol(fullReset=true){
+  if(fullReset){ clinic.wave = 0; clinic.allWon = false; clinic.deflections = 0; }
+  const cfg = clinicWaves[clinic.wave];
+  clinic.running = true; clinic.won = false; clinic.intermission = 0;
+  clinic.timer = cfg.time; clinic.grace = 3.5; clinic.doses = clinic.maxDoses;
+  clinic.maskZones = []; clinic.maskCd = 0; clinic.ripples = [];
+  clinic.van = {x:60,y:175}; clinic.people = []; clinic.sparks = [];
+  for(let i=0;i<25;i++){
+    const isVuln = i < cfg.vulnCount;
+    clinic.people.push({
+      x: isVuln ? (115 + i*38) : (185 + Math.random()*515),
+      y: isVuln ? (80 + (i%3)*85) : (50 + Math.random()*275),
+      vuln: isVuln,
+      shielded: false,
+      sick: false
+    });
+  }
+  for(let j=0;j<cfg.sparks;j++){
+    const a = Math.PI*0.68 + Math.random()*0.65;
+    clinic.sparks.push({x:720, y:62+j*56, vx:Math.cos(a)*cfg.sparkSpd, vy:Math.sin(a)*cfg.sparkSpd});
+  }
+  drawClinicCanvas();
+}
+function triggerClinicMaskZone(){
+  if(!clinic.open || !clinic.running || clinic.intermission > 0 || clinic.maskCd > 0) return;
+  clinic.maskCd = 5.0;
+  clinic.maskZones.push({x:clinic.van.x, y:clinic.van.y, r:68, life:6.0});
+  playTone(540,0.1,'sine');
+}
+clinicCanvas.addEventListener('mousemove', e=>{
+  const r = clinicCanvas.getBoundingClientRect();
+  clinic.mouse.x = (e.clientX - r.left)*(clinicCanvas.width/r.width);
+  clinic.mouse.y = (e.clientY - r.top)*(clinicCanvas.height/r.height);
+  clinic.mouse.active = true;
+});
+clinicCanvas.addEventListener('mouseleave', ()=>{ clinic.mouse.active = false; });
+clinicCanvas.addEventListener('click', ()=>{
+  if(!clinic.open || !clinic.running) return;
+  if(clinic.intermission > 0){
+    clinic.intermission = 0;
+    if(clinic.wave < 2){ clinic.wave++; resetClinicPatrol(false); }
+    return;
+  }
+  triggerClinicMaskZone();
+});
+
+function tickClinicPatrol(dt){
+  if(!clinic.open || !clinic.running) return;
+  if(clinic.intermission > 0){
+    clinic.intermission -= dt;
+    if(clinic.intermission <= 0){
+      if(clinic.wave < 2){ clinic.wave++; resetClinicPatrol(false); }
+    }
+    return;
+  }
+  const cfg = clinicWaves[clinic.wave];
+  clinic.timer -= dt;
+  if(clinic.grace > 0) clinic.grace -= dt;
+  if(clinic.maskCd > 0) clinic.maskCd = Math.max(0, clinic.maskCd - dt);
+  stepPlayerPos(clinic.van, clinic.mouse, 3.9, true, 760, 350, 42);
+
+  // Refill Vaccine Doses inside left-edge Green Supply Depot
+  if(clinic.van.x <= 72 && clinic.doses < clinic.maxDoses){
+    clinic.doses = clinic.maxDoses;
+    playTone(720,0.08,'triangle');
+  }
+
+  clinic.ripples.forEach(rp=>{ rp.r += dt*38; rp.alpha -= dt*1.8; });
+  clinic.ripples = clinic.ripples.filter(rp=>rp.alpha > 0);
+  clinic.maskZones.forEach(mz=>{ mz.life -= dt; });
+  clinic.maskZones = clinic.maskZones.filter(mz=>mz.life > 0);
+
+  // Vaccinate blue citizens if we have doses!
+  clinic.people.forEach(p=>{
+    if(!p.shielded && !p.sick && !p.vuln && clinic.doses > 0 && Math.hypot(p.x-clinic.van.x, p.y-clinic.van.y) < 30){
+      p.shielded = true;
+      clinic.doses--;
+      clinic.ripples.push({x:p.x, y:p.y, r:10, alpha:0.9});
+      playTone(620,0.06);
+    }
+  });
+
+  clinic.sparks.forEach(sp=>{
+    const slowed = clinic.maskZones.some(mz=>Math.hypot(sp.x-mz.x, sp.y-mz.y) <= mz.r);
+    const spdMult = slowed ? 0.45 : 1.0;
+    sp.x += sp.vx * spdMult;
+    sp.y += sp.vy * spdMult;
+    if(sp.x<20 || sp.x>740) sp.vx*=-1;
+    if(sp.y<45 || sp.y>330) sp.vy*=-1;
+
+    for(const p of clinic.people){
+      if(p.shielded && Math.hypot(sp.x-p.x, sp.y-p.y) < 22){
+        const nx = (sp.x - p.x) || 1, ny = (sp.y - p.y) || 1;
+        const len = Math.hypot(nx,ny);
+        const spd = Math.hypot(sp.vx,sp.vy) || cfg.sparkSpd;
+        sp.vx = (nx/len)*spd;
+        sp.vy = (ny/len)*spd;
+        sp.x = p.x + (nx/len)*24;
+        sp.y = p.y + (ny/len)*24;
+        clinic.deflections++;
+        clinic.ripples.push({x:p.x, y:p.y, r:13, alpha:1.0});
+        playTone(790,0.04,'triangle',0.05);
+        break;
+      }
+    }
+
+    if(clinic.grace <= 0){
+      clinic.people.forEach(p=>{
+        if(!p.shielded && !p.sick && Math.hypot(p.x-sp.x, p.y-sp.y) < 15){
+          p.sick = true;
+          playTone(200,0.08,'sawtooth');
+        }
+      });
+    }
+  });
+
+  const shielded = clinic.people.filter(p=>p.shielded).length;
+  const vulnAlive = clinic.people.filter(p=>p.vuln && !p.sick).length;
+  if(shielded >= cfg.target && vulnAlive === cfg.vulnCount){
+    playTone(760,0.16,'triangle');
+    if(clinic.wave < 2){
+      clinic.intermission = 2.6;
+    } else {
+      clinic.won = true; clinic.allWon = true; clinic.running = false;
+      awardBadge(6);
+      saveLabProgress();
+      renderTakeaways();
+      updateStepRoadmaps();
+    }
+  } else if(clinic.timer <= 0 || vulnAlive < cfg.vulnCount){
+    clinic.running = false;
+  }
+}
+function drawClinicCanvas(){
+  const ctx = clinicCanvas.getContext('2d'), W = 760, H = 350;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#06151e'; ctx.fillRect(0,0,W,H);
+
+  // Left-edge Vaccine Supply Depot
+  ctx.fillStyle='rgba(52,211,153,0.16)'; ctx.strokeStyle='#34d399'; ctx.lineWidth=2;
+  roundRect(ctx, 10, 48, 62, H-62, 10, true, true);
+  ctx.fillStyle='#a7f3d0'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='center';
+  ctx.fillText('🏥', 41, 145);
+  ctx.fillText('SUPPLY', 41, 165);
+  ctx.fillText('DEPOT', 41, 180);
+  ctx.fillText('Refill 6', 41, 198);
+
+  // Mask Slow Zones
+  clinic.maskZones.forEach(mz=>{
+    ctx.beginPath(); ctx.arc(mz.x, mz.y, mz.r, 0, Math.PI*2);
+    ctx.fillStyle='rgba(45,212,191,0.16)'; ctx.fill();
+    ctx.strokeStyle='#2dd4bf'; ctx.setLineDash([5,4]); ctx.lineWidth=2; ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#99f6e4'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('😷 Mask Slow ('+Math.ceil(mz.life)+'s)', mz.x, mz.y-mz.r+16);
+  });
+
+  clinic.ripples.forEach(rp=>{
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, rp.alpha);
+    ctx.strokeStyle='#fde047'; ctx.lineWidth=2.2;
+    ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI*2); ctx.stroke();
+    ctx.restore();
+  });
+
+  clinic.people.forEach(p=>{
+    const col = p.sick ? '#ef4444' : p.vuln ? '#c084fc' : p.shielded ? '#fbbf24' : '#60a5fa';
+    drawPersonSprite(ctx, p.x, p.y, col, p.sick);
+    if(p.shielded){
+      ctx.strokeStyle='#fde047'; ctx.lineWidth=2.2;
+      ctx.beginPath(); ctx.arc(p.x,p.y,14,0,Math.PI*2); ctx.stroke();
+    } else if(p.vuln){
+      ctx.fillStyle='#f5d0fe'; ctx.font='11px Segoe UI'; ctx.textAlign='center';
+      ctx.fillText('💜', p.x, p.y-16);
+    }
+  });
+  clinic.sparks.forEach(sp=>{ drawMicrobeSprite(ctx,sp.x,sp.y,9,'#ef4444'); });
+
+  // Ambulance van sprite + dose badge
+  ctx.fillStyle='#ecf8fc'; roundRect(ctx,clinic.van.x-17,clinic.van.y-11,34,22,6,true,false);
+  ctx.fillStyle='#ef4444'; ctx.fillRect(clinic.van.x-5,clinic.van.y-6,10,4); ctx.fillRect(clinic.van.x-2,clinic.van.y-9,4,10);
+  ctx.fillStyle = clinic.doses === 0 ? '#fb7185' : '#fde047'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='center';
+  ctx.fillText(clinic.doses === 0 ? 'EMPTY! Go Left 🏥' : '💉 '+clinic.doses+'/'+clinic.maxDoses, clinic.van.x, clinic.van.y-16);
+
+  const cfg = clinicWaves[clinic.wave];
+  const shielded = clinic.people.filter(p=>p.shielded).length;
+  const vulnAlive = clinic.people.filter(p=>p.vuln && !p.sick).length;
+  ctx.fillStyle='rgba(8,24,33,0.94)'; ctx.fillRect(0,0,W,36);
+  ctx.fillStyle='#2dd4bf'; ctx.font='bold 12px Segoe UI'; ctx.textAlign='left';
+  ctx.fillText('Wave '+(clinic.wave+1)+'/3  |  🛡️ Shields: '+shielded+'/'+cfg.target+'  |  💉 Doses: '+clinic.doses+'/6  |  ✨ Deflected: '+clinic.deflections+'  |  💜 Safe: '+vulnAlive+'/'+cfg.vulnCount+'  |  ⏱️ '+Math.max(0,Math.ceil(clinic.timer))+'s', 10, 23);
+
+  if(clinic.intermission > 0){
+    ctx.fillStyle='rgba(6,24,30,0.85)'; ctx.fillRect(110,120,540,110);
+    ctx.strokeStyle='#34d399'; ctx.lineWidth=2.5; roundRect(ctx,110,120,540,110,14,false,true);
+    ctx.fillStyle='#34d399'; ctx.font='bold 20px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('✅ Wave '+(clinic.wave+1)+' Complete!', W/2, 165);
+    ctx.fillStyle='#ecf8fc'; ctx.font='13.5px Segoe UI';
+    ctx.fillText('Preparing '+clinicWaves[clinic.wave+1].name+' (Click to start immediately)', W/2, 200);
+  } else if(!clinic.running){
+    ctx.fillStyle='rgba(5,16,22,0.8)'; ctx.fillRect(0,36,W,H-36);
+    ctx.fillStyle=clinic.won ? '#34d399' : '#fb7185'; ctx.font='bold 20px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText(clinic.won ? '🏆 3-Wave Herd Immunity Built! All 5 Vulnerable Protected!' : 'Outbreak reached a 💜 Vulnerable resident! Click Restart Wave 1.', W/2, 185);
+  }
+}
+
+// ===================== TAB 3 MISSION 4: PANDEMIC COMMAND (ACTIVE AP DEFENSE) =====================
+const cmdCitiesInit = [
+  { name:'Port Bay', x:120, y:190 },
+  { name:'Metro Hub', x:305, y:110 },
+  { name:'North Ridge', x:535, y:85 },
+  { name:'East Harbor', x:605, y:215 },
+  { name:'South Farm', x:310, y:275 },
+  { name:'West Valley', x:165, y:295 }
+];
+const cmdLinks = [[0,1],[1,2],[2,3],[1,4],[0,5],[4,5],[3,4]];
+const cmdTwists = [
+  { id:'variant', title:'🧬 Faster Variant', effect:'Spread rate +22% across all 6 hubs!', tip:'Counter-tip: Dispatch 🔍 Trace Rings onto Metro Hub & North Ridge to cut spread by 50%!' },
+  { id:'holiday', title:'✈️ Holiday Travel Surge', effect:'Inter-city spillover 2.2× between Days 14–42!', tip:'Counter-tip: Put 🔍 Trace Rings on hubs near 21+ beds so spillover stays blocked!' },
+  { id:'monsoon', title:'🌧️ Monsoon Mosquito Boom', effect:'Coastal Port Bay & East Harbor surge +32%!', tip:'Counter-tip: Prioritize 🚑 Medics & 💉 Vax Drive on Port Bay and East Harbor!' },
+  { id:'misinfo', title:'📰 Viral Misinformation', effect:'Drains Public Trust unless Community Support ≥22!', tip:'Counter-tip: Raise Community Support or deploy 💉 Vax Drives (+4% Trust each)!' },
+  { id:'winter', title:'❄️ Winter Indoor Crowding', effect:'Metro Hub & North Ridge cases surge +30%!', tip:'Counter-tip: Treat Metro Hub & North Ridge early before spillover reaches 30 beds!' },
+  { id:'supply', title:'📦 Supply Bottleneck', effect:'Field healing -22% unless Hospital Beds ≥24!', tip:'Counter-tip: Use 🚑 Medics (-8 cases) manually to help cities stay under 30 beds!' }
+];
+const cmdDilemmas = [
+  {
+    day:16,
+    title:'⚖️ Day 16 Mayor\'s Desk Tradeoff: School Championship',
+    text:'Families are gathering for the regional tournament in South Farm. Require virtual attendance or open stands with free masks?',
+    optA:'Stream Virtual Tournament (-5 Cases all cities, -4% Trust)',
+    optB:'Open Stands with Free Masks (-1 Case all cities, +5% Trust)',
+    effA:{cases:-5, topOnly:false, trust:-4},
+    effB:{cases:-1, topOnly:false, trust:5}
+  },
+  {
+    day:32,
+    title:'⚖️ Day 32 Mayor\'s Desk Tradeoff: Regional Transit Festival',
+    text:'A huge trade & music festival opens in Metro Hub tomorrow. Prioritize Hospital Bed relief or Public Trust:',
+    optA:'Strict Transit Curfew (-6 Cases all cities, -4% Trust)',
+    optB:'Open Festival + Aid Booths (-2 Cases all cities, +5% Trust)',
+    effA:{cases:-6, topOnly:false, trust:-4},
+    effB:{cases:-2, topOnly:false, trust:5}
+  },
+  {
+    day:46,
+    title:'⚖️ Day 46 Mayor\'s Desk Tradeoff: Emergency Nurse & Vaccine Dispatch',
+    text:'Mobile medical teams arrived! Reassigning nurses relieves hot hospitals fast, while town-hall clinics build trust:',
+    optA:'Surge Nurses to Top 3 Hotspots (-7 Cases in top 3 cities, -3% Trust)',
+    optB:'Neighborhood Town-Hall Clinics (-3 Cases all cities, +6% Trust)',
+    effA:{cases:-7, topOnly:true, trust:-3},
+    effB:{cases:-3, topOnly:false, trust:6}
+  }
+];
+const cmd = {
+  running:false, paused:false, speed:1, day:0, acc:0, cities:[], trust:63, peak:0, collapses:0,
+  ap:2, maxAp:4, tool:0, twist:null, usedTwists:[], dilemmaOpen:false, activeDilemma:null, shownDilemmas:[],
+  trapTested:false, budgetBalanced:false, bestWin:null, forecastMode:false
+};
+
+function initCmdCities(){
+  cmd.cities = cmdCitiesInit.map((c,i)=>({
+    ...c, cases: i===1 ? 14 : i===0 ? 10 : 6, collapsed:false, alert:false, traceDays:0, vaxShield:false
+  }));
+  cmd.day = 0; cmd.acc = 0; cmd.trust = getTrustStart(); cmd.peak = 14; cmd.collapses = 0;
+  cmd.ap = 2; cmd.twist = null; cmd.dilemmaOpen = false; cmd.activeDilemma = null; cmd.shownDilemmas = [];
+  document.getElementById('cmdDilemmaBox').classList.remove('open');
+  document.getElementById('cmdApText').textContent = cmd.ap;
+}
+function selectCmdTool(tIdx){
+  cmd.tool = tIdx;
+  for(let i=0;i<3;i++) document.getElementById('cmdTool-'+i).classList.toggle('active', i===tIdx);
+  playTone(460,0.05);
+}
+function toggleCommandSpeed(){
+  cmd.speed = cmd.speed === 1 ? 2 : 1;
+  document.getElementById('cmdSpeedBtn').textContent = '⏩ Speed: ' + cmd.speed + '×';
+}
+function pauseCommandDefense(){
+  if(!cmd.running) return;
+  cmd.paused = !cmd.paused;
+  document.getElementById('cmdPauseBtn').textContent = cmd.paused ? '▶️ Resume' : '⏸️ Pause';
+}
+function getLevers(){
+  return {
+    cure: +document.getElementById('levCure').value,
+    test: +document.getElementById('levTest').value,
+    beds: +document.getElementById('levBeds').value,
+    trust: +document.getElementById('levTrust').value
+  };
+}
+function getTrustStart(){
+  const lv = getLevers();
+  return Math.min(100, 52 + Math.round(lv.trust * 0.76));
+}
+function updateBudgetLevers(changedId){
+  const ids = ['levCure','levTest','levBeds','levTrust'];
+  let sum = ids.reduce((s,id)=>s + (+document.getElementById(id).value), 0);
+  if(sum > 100 && changedId){
+    const el = document.getElementById(changedId);
+    el.value = Math.max(0, (+el.value) - (sum - 100));
+    sum = 100;
+  }
+  const lv = getLevers();
+  document.getElementById('valCurePts').textContent = lv.cure;
+  document.getElementById('valTestPts').textContent = lv.test;
+  document.getElementById('valBedsPts').textContent = lv.beds;
+  document.getElementById('valTrustPts').textContent = lv.trust;
+  document.getElementById('cmdBudgetUsed').textContent = sum;
+  cmd.budgetBalanced = (sum <= 100 && lv.trust >= 20 && lv.beds >= 20);
+  if(cmd.budgetBalanced){
+    document.getElementById('cmdChip-1').style.borderColor = 'var(--green)';
+    document.getElementById('cmdChip-1').textContent = '✅ 2. Balanced Budget (≤100 pts)';
+  } else {
+    document.getElementById('cmdChip-1').style.borderColor = 'var(--border)';
+    document.getElementById('cmdChip-1').textContent = '2. Balance Budget (≥20 Beds & ≥20 Trust)';
+  }
+  if(!cmd.running && cmd.day === 0){
+    cmd.trust = getTrustStart();
+    document.getElementById('cmdTrustVal').textContent = Math.round(cmd.trust) + '%';
+    document.getElementById('cmdTrustBar').style.width = Math.round(cmd.trust) + '%';
+  }
+  updateStepRoadmaps();
+  updateCommandAdvisor();
+}
+function updateCommandAdvisor(){
+  if(cmd.running && cmd.twist && cmd.day >= 14){
+    document.getElementById('cmdAdvisorNote').innerHTML = '<strong>⚡ Twist Alert ('+cmd.twist.title+'):</strong> '+cmd.twist.tip;
+    return;
+  }
+  const lv = getLevers();
+  const adv = document.getElementById('cmdAdvisorNote');
+  if(lv.beds < 18 && lv.trust <= 16){
+    adv.innerHTML = '<strong>⚠️ Advisor Alert:</strong> Starting draft has weak Hospital Beds ('+lv.beds+') &amp; low Community Trust ('+lv.trust+')! Shift ~12–15 pts into Beds &amp; Trust before launching.';
+  } else if(lv.trust < 18){
+    adv.innerHTML = '<strong>Advisor Warning:</strong> Community Trust is low ('+lv.trust+' pts) — Misinformation or Curfews could push Trust below 60%!';
+  } else if(lv.beds < 20){
+    adv.innerHTML = '<strong>Advisor Tip:</strong> Hospital Beds ('+lv.beds+' pts) are thin — raise Beds ≥22 so cities stay safely below 30 beds!';
+  } else {
+    adv.innerHTML = '<strong>✅ Advisor:</strong> Strong balanced allocation! Press <em>🎮 Play 60-Day Command!</em> and click cities to deploy 🚑 Medics, 🔍 Trace Rings, or 💉 Vax Drives.';
+  }
+}
+function applyHarshLockdownTrap(){
+  document.getElementById('levCure').value = 50;
+  document.getElementById('levTest').value = 50;
+  document.getElementById('levBeds').value = 0;
+  document.getElementById('levTrust').value = 0;
+  updateBudgetLevers();
+  cmd.trapTested = true;
+  document.getElementById('cmdChip-0').style.borderColor = 'var(--green)';
+  document.getElementById('cmdChip-0').textContent = '✅ 1. Tested Harsh Lockdown Trap';
+  saveLabProgress();
+  updateStepRoadmaps();
+  runInstantCommandSim(true);
+}
+function pickTwistCard(){
+  let avail = cmdTwists.filter(t=>!cmd.usedTwists.includes(t.id));
+  if(avail.length === 0){ cmd.usedTwists = []; avail = [...cmdTwists]; }
+  const picked = avail[Math.floor(Math.random()*avail.length)];
+  cmd.usedTwists.push(picked.id);
+  cmd.twist = picked;
+}
+function startCommandDefense(){
+  initCmdCities();
+  pickTwistCard();
+  cmd.forecastMode = false;
+  cmd.running = true; cmd.paused = false;
+  document.getElementById('cmdPauseBtn').textContent = '⏸️ Pause';
+  document.getElementById('cmdResultBanner').className = 'feedback';
+  playTone(540,0.12);
+  updateCommandHUD();
+  updateCommandAdvisor();
+}
+function runInstantCommandSim(isTrap=false){
+  initCmdCities();
+  pickTwistCard();
+  cmd.forecastMode = true;
+  cmd.running = false;
+  for(let d=1;d<=30;d++){
+    stepCommandDay(d, isTrap);
+  }
+  updateCommandHUD();
+  const ban = document.getElementById('cmdResultBanner');
+  if(isTrap){
+    ban.className='feedback bad';
+    ban.textContent='🚨 Harsh Lockdown Trap (30-Day Forecast): Peak '+cmd.peak+'/30, Collapses '+cmd.collapses+', Trust '+Math.round(cmd.trust)+'%. Cutting Beds & Trust to 0 causes hospital collapse & public backlash! Now balance Beds/Trust ≥20 and press 🎮 Play 60-Day Command!';
+  } else if(cmd.peak <= 28 && cmd.collapses === 0 && cmd.trust >= 62){
+    ban.className='feedback info';
+    ban.textContent='📊 30-Day Policy Forecast Looks Strong! Projected Peak '+cmd.peak+'/30, Trust '+Math.round(cmd.trust)+'%. Now press "🎮 Play 60-Day Command!" to defend against the full 60-day Twist & Dilemmas and earn Badge 7!';
+  } else {
+    ban.className='feedback bad';
+    ban.textContent='📊 30-Day Forecast Warning: Projected Peak '+cmd.peak+'/30, Collapses '+cmd.collapses+', Trust '+Math.round(cmd.trust)+'%. Rebalance Hospital Beds & Community Trust before starting your 60-Day Command!';
+  }
+}
+
+const cmdCanvas = document.getElementById('commandCanvas');
+cmdCanvas.addEventListener('click', e=>{
+  if(!cmd.running) return;
+  const r = cmdCanvas.getBoundingClientRect();
+  const mx = (e.clientX - r.left)*(cmdCanvas.width/r.width);
+  const my = (e.clientY - r.top)*(cmdCanvas.height/r.height);
+  for(const c of cmd.cities){
+    if(Math.hypot(mx-c.x, my-c.y) <= 36){
+      if(c.collapsed){ showToast('⚠️ '+c.name+' already collapsed!'); return; }
+      const cost = cmd.tool === 2 ? 2 : 1;
+      if(cmd.ap < cost){
+        playTone(190,0.12,'sawtooth');
+        showToast('⚡ Need '+cost+' Command AP! Wait for next +1 AP refill.');
+        return;
+      }
+      cmd.ap -= cost;
+      if(cmd.tool === 0){
+        c.cases = Math.max(2, c.cases - 8);
+        c.alert = false;
+        showToast('🚑 Dispatched Medics to '+c.name+' (-8 Cases)!');
+      } else if(cmd.tool === 1){
+        c.traceDays = 12;
+        showToast('🔍 Contact Trace Ring placed on '+c.name+' (12 days halted spread)!');
+      } else if(cmd.tool === 2){
+        c.vaxShield = true;
+        cmd.trust = Math.min(100, cmd.trust + 4);
+        showToast('💉 Mobile Vax Drive shielded '+c.name+' (+4% Trust)!');
+      }
+      playTone(680,0.1);
+      updateCommandHUD();
+      return;
+    }
+  }
+});
+
+function resolveCommandDilemma(opt){
+  const dl = cmd.activeDilemma;
+  cmd.dilemmaOpen = false; cmd.paused = false; cmd.activeDilemma = null;
+  document.getElementById('cmdDilemmaBox').classList.remove('open');
+  if(dl){
+    const eff = opt === 0 ? dl.effA : dl.effB;
+    if(eff.topOnly){
+      const sorted = [...cmd.cities].sort((a,b)=>b.cases - a.cases).slice(0,3);
+      sorted.forEach(c=>{ c.cases = Math.max(1, Math.min(34, c.cases + eff.cases)); });
+    } else {
+      cmd.cities.forEach(c=>{ c.cases = Math.max(1, Math.min(34, c.cases + eff.cases)); });
+    }
+    cmd.trust = Math.max(10, Math.min(100, cmd.trust + eff.trust));
+    playTone(eff.trust >= 0 ? 640 : 480, 0.1);
+  }
+  updateCommandHUD();
+}
+
+function stepCommandDay(d, isTrap=false){
+  cmd.day = d;
+  if(cmd.running && d % 5 === 0 && cmd.ap < cmd.maxAp){
+    cmd.ap = Math.min(cmd.maxAp, cmd.ap + 1);
+  }
+  const lv = getLevers();
+  const capLimit = 18 + Math.round(lv.beds * 0.52);
+  const spreadDamp = Math.max(0.32, 1 - (lv.test * 0.009 + lv.cure * 0.007));
+  const trustPenalty = lv.trust <= 15 ? 1.36 : 1.0;
+  const inTwistWindow = cmd.twist && d >= 14 && d <= 44;
+
+  if(inTwistWindow && cmd.twist.id === 'misinfo'){
+    cmd.trust = Math.max(10, cmd.trust - (lv.trust >= 22 ? 0.15 : 0.65));
+  }
+  if(isTrap || lv.trust === 0){
+    cmd.trust = Math.max(15, cmd.trust - 1.1);
+  } else if(lv.trust <= 15){
+    cmd.trust = Math.max(25, cmd.trust - 0.18);
+  } else {
+    cmd.trust = Math.max(20, Math.min(100, cmd.trust + (lv.trust - 18)*0.028));
+  }
+
+  const surgeBell = Math.sin((Math.min(44, d)/44) * Math.PI);
+  let supplyMod = 1.0;
+  if(inTwistWindow && cmd.twist.id === 'supply' && lv.beds < 24){
+    supplyMod = 0.78;
+  }
+
+  cmd.cities.forEach((c,i)=>{
+    if(c.collapsed) return;
+    if(c.traceDays > 0) c.traceDays--;
+    const traceMod = c.traceDays > 0 ? 0.50 : 1.0;
+    const vaxMod = c.vaxShield ? 0.65 : 1.0;
+
+    let wave = (1.32 + 1.55 * surgeBell) * spreadDamp * trustPenalty * traceMod * vaxMod;
+    if(inTwistWindow){
+      if(cmd.twist.id==='variant') wave *= 1.22;
+      if(cmd.twist.id==='monsoon' && (i===0||i===3)) wave *= 1.32;
+      if(cmd.twist.id==='winter' && (i===1||i===2)) wave *= 1.30;
+    }
+    const heal = (lv.cure*0.022 + lv.beds*0.032) * (d/38 + 0.50) * supplyMod;
+    c.cases = Math.max(1, c.cases + wave - heal);
+    if(c.cases > capLimit && lv.beds < 18){
+      c.cases = Math.min(34, c.cases + 0.9);
+    }
+    c.alert = c.cases >= 20;
+    if(c.cases >= 30 && lv.beds < 16){
+      c.collapsed = true;
+      cmd.collapses++;
+    }
+    if(Math.round(c.cases) > cmd.peak) cmd.peak = Math.round(c.cases);
+  });
+
+  const holidayMult = (inTwistWindow && cmd.twist.id === 'holiday') ? 2.2 : 1.0;
+  const hotThreshold = (inTwistWindow && cmd.twist.id === 'holiday') ? 21 : 27;
+  const hot = cmd.cities.filter(c=>c.cases >= hotThreshold && c.traceDays <= 0).length;
+  if(hot > 0){
+    cmd.cities.forEach(c=>{
+      if(!c.collapsed){
+        const mult = (c.traceDays > 0 ? 0.4 : 1.0) * (c.vaxShield ? 0.65 : 1.0);
+        c.cases = Math.min(34, c.cases + hot * 0.26 * holidayMult * spreadDamp * mult);
+      }
+      if(Math.round(c.cases) > cmd.peak) cmd.peak = Math.round(c.cases);
+    });
+  }
+}
+
+function tickCommandSim(dt){
+  if(!cmd.running || cmd.paused || cmd.dilemmaOpen) return;
+  const stepSec = cmd.speed === 2 ? 0.22 : 0.45;
+  cmd.acc += dt;
+  if(cmd.acc < stepSec) return;
+  cmd.acc = 0;
+
+  if(cmd.day === 14 && cmd.twist){
+    updateCommandAdvisor();
+    playTone(580,0.12);
+  }
+
+  if(cmd.day === 16 || cmd.day === 32 || cmd.day === 46){
+    const dl = cmdDilemmas.find(x=>x.day === cmd.day);
+    if(dl && !cmd.shownDilemmas.includes(dl.day)){
+      cmd.shownDilemmas.push(dl.day);
+      cmd.dilemmaOpen = true; cmd.paused = true; cmd.activeDilemma = dl;
+      document.getElementById('cmdDilemmaTitle').textContent = dl.title;
+      document.getElementById('cmdDilemmaText').textContent = dl.text;
+      document.getElementById('cmdDilOptA').textContent = dl.optA;
+      document.getElementById('cmdDilOptB').textContent = dl.optB;
+      document.getElementById('cmdDilemmaBox').classList.add('open');
+      playTone(500,0.14);
+      return;
+    }
+  }
+  stepCommandDay(cmd.day + 1, false);
+  updateCommandHUD();
+  if(cmd.day >= 60){
+    cmd.running = false;
+    finalizeCommandResult(false);
+  }
+}
+function finalizeCommandResult(isTrap){
+  updateCommandHUD();
+  const ban = document.getElementById('cmdResultBanner');
+  const win = !isTrap && cmd.peak <= 30 && cmd.collapses === 0 && cmd.trust >= 60;
+  if(win){
+    cmd.bestWin = { peak:cmd.peak, trust:Math.round(cmd.trust), twist:cmd.twist ? cmd.twist.title : 'Calm' };
+    ban.className='feedback ok';
+    ban.textContent='🏆 60-DAY COMMAND VICTORY! Peak Load '+cmd.peak+'/30, 0 Collapses, Trust '+Math.round(cmd.trust)+'%, Survived Twist: '+(cmd.twist?cmd.twist.title:'Calm')+'!';
+    document.getElementById('cmdChip-2').style.borderColor = 'var(--green)';
+    document.getElementById('cmdChip-2').textContent = '✅ 3. Won 60-Day Command!';
+    awardBadge(7);
+    saveLabProgress();
+    renderTakeaways();
+    updateStepRoadmaps();
+  } else {
+    ban.className='feedback bad';
+    ban.textContent=(isTrap?'🚨 Harsh Lockdown Trap Result: ':'⚠️ Defense Fell Short: ')+'Peak '+cmd.peak+'/30, Collapses '+cmd.collapses+', Trust '+Math.round(cmd.trust)+'%. Rebalance Hospital Beds (≥22) & Community Trust (≥22), and dispatch Field Teams during surges!';
+  }
+}
+function updateCommandHUD(){
+  document.getElementById('cmdPeakVal').textContent = cmd.peak + ' / 30';
+  document.getElementById('cmdPeakBar').style.width = Math.min(100, cmd.peak/35*100) + '%';
+  document.getElementById('cmdCollapseVal').textContent = cmd.collapses;
+  document.getElementById('cmdCollapseBar').style.width = Math.min(100, cmd.collapses*33) + '%';
+  document.getElementById('cmdTrustVal').textContent = Math.round(cmd.trust) + '%';
+  document.getElementById('cmdTrustBar').style.width = Math.round(cmd.trust) + '%';
+  document.getElementById('cmdTwistVal').textContent = 'Day '+cmd.day+' — '+(cmd.twist ? cmd.twist.title : 'Calm');
+  document.getElementById('cmdDayBar').style.width = (cmd.day/60*100) + '%';
+  document.getElementById('cmdApText').textContent = cmd.ap;
+  drawCommandCanvas();
+}
+function drawCommandCanvas(tSec = performance.now()/1000){
+  const ctx = cmdCanvas.getContext('2d'), W = 720, H = 370;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#06161f'; ctx.fillRect(0,0,W,H);
+
+  if(cmd.twist){
+    const tid = cmd.twist.id;
+    if(tid === 'monsoon'){
+      ctx.strokeStyle='rgba(56,189,248,0.28)'; ctx.lineWidth=1.5;
+      for(let i=0;i<28;i++){
+        const rx = ((i*37 + tSec*110) % (W+40)) - 20;
+        const ry = ((i*53 + tSec*190) % (H-40)) + 36;
+        ctx.beginPath(); ctx.moveTo(rx,ry); ctx.lineTo(rx-8,ry+16); ctx.stroke();
+      }
+    } else if(tid === 'winter'){
+      ctx.fillStyle='rgba(224,242,254,0.45)';
+      for(let i=0;i<24;i++){
+        const sx = (i*33 + Math.sin(tSec+i)*14 + W) % W;
+        const sy = ((i*41 + tSec*38) % (H-45)) + 40;
+        ctx.beginPath(); ctx.arc(sx,sy,2.5,0,Math.PI*2); ctx.fill();
+      }
+    } else if(tid === 'misinfo'){
+      const rr = 22 + ((tSec*45)%95);
+      ctx.strokeStyle='rgba(251,191,36,'+(1-rr/120)*0.45+')'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(305,110,rr,0,Math.PI*2); ctx.stroke();
+    } else if(tid === 'variant'){
+      for(let i=0;i<6;i++){
+        const vx = 90 + i*110 + Math.sin(tSec*2+i)*15;
+        const vy = 62 + (i%2)*230 + Math.cos(tSec*2+i)*10;
+        drawMicrobeSprite(ctx,vx,vy,6,'rgba(192,132,252,0.5)');
+      }
+    }
+    ctx.fillStyle='rgba(251,191,36,0.14)'; ctx.fillRect(0,0,W,34);
+    ctx.fillStyle='#fde047'; ctx.font='bold 13px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('Active Twist Card: '+cmd.twist.title+' — '+cmd.twist.effect, W/2, 22);
+  }
+
+  cmdLinks.forEach(([a,b],idx)=>{
+    const A=cmd.cities[a], B=cmd.cities[b];
+    ctx.strokeStyle='#1f4a5f'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke();
+    if(cmd.twist && cmd.twist.id === 'holiday'){
+      const p = (tSec*0.55 + idx*0.19) % 1;
+      const px = A.x + (B.x-A.x)*p, py = A.y + (B.y-A.y)*p;
+      ctx.fillStyle='#fde047'; ctx.font='13px Segoe UI'; ctx.textAlign='center';
+      ctx.fillText('✈️', px, py);
+    }
+  });
+
+  cmd.cities.forEach(c=>{
+    const barW = 54, barH = 10;
+    const fillRatio = Math.min(1, c.cases/30);
+
+    // Contact Trace Teal Ring & Vax Shield Halo
+    if(c.traceDays > 0){
+      ctx.beginPath(); ctx.arc(c.x,c.y,36,0,Math.PI*2);
+      ctx.strokeStyle='#2dd4bf'; ctx.lineWidth=2.5; ctx.setLineDash([5,4]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    if(c.vaxShield){
+      ctx.beginPath(); ctx.arc(c.x,c.y,41,0,Math.PI*2);
+      ctx.strokeStyle='#fbbf24'; ctx.lineWidth=2; ctx.stroke();
+    }
+
+    ctx.beginPath(); ctx.arc(c.x,c.y,28,0,Math.PI*2);
+    ctx.fillStyle = c.collapsed ? '#450a0a' : '#0b2531'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = c.cases >= 25 ? '#ef4444' : c.cases >= 16 ? '#fbbf24' : '#2dd4bf';
+    ctx.stroke();
+
+    ctx.fillStyle='#ecf8fc'; ctx.font='bold 12px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText(c.name, c.x, c.y-4);
+    ctx.fillStyle='#9bc2d2'; ctx.font='11px Segoe UI';
+    ctx.fillText(Math.round(c.cases)+'/30', c.x, c.y+12);
+
+    ctx.fillStyle='#0e2733'; ctx.fillRect(c.x-barW/2, c.y+33, barW, barH);
+    ctx.fillStyle = c.cases>=25 ? '#ef4444' : '#34d399';
+    ctx.fillRect(c.x-barW/2, c.y+33, barW*fillRatio, barH);
+
+    const statusIcons = (c.traceDays>0 ? '🔍'+c.traceDays+'d ' : '') + (c.vaxShield ? '💉' : '');
+    if(statusIcons){
+      ctx.fillStyle='#99f6e4'; ctx.font='bold 10.5px Segoe UI';
+      ctx.fillText(statusIcons.trim(), c.x, c.y+54);
+    } else if(cmd.twist && cmd.twist.id === 'supply' && getLevers().beds < 24){
+      ctx.fillStyle='#fb923c'; ctx.font='bold 11px Segoe UI';
+      ctx.fillText('📦 Supply Low', c.x, c.y+55);
+    }
+    if(c.alert && cmd.running){
+      ctx.fillStyle='#fbbf24'; ctx.font='bold 11px Segoe UI';
+      ctx.fillText('⚠️ Click Dispatch', c.x, c.y-35);
+    }
+  });
+}
+
+// ===================== PART 8: C-E-R SELF-CHECK =====================
+let cerVerified = false;
+function checkCER(){
+  const c = document.getElementById('cerClaim').value;
+  const e = document.getElementById('cerEvidence').value;
+  const r = document.getElementById('cerReasoning').value;
+  const fb = document.getElementById('cerFeedback');
+  if(!c || !e || !r){
+    fb.className='feedback bad'; fb.textContent='Complete all three Claim, Evidence, and Reasoning selections first!';
+    return;
+  }
+  if(c==='ok' && e==='ok' && r==='ok'){
+    cerVerified = true;
+    fb.className='feedback ok'; fb.textContent='✅ Outstanding Pre-AP C-E-R Argument! Recorded on your Student Lab Report Card.';
+    playTone(760,0.16,'triangle');
+    saveLabProgress();
+    updateStepRoadmaps();
+  } else {
+    fb.className='feedback bad'; fb.textContent='❌ One or more C-E-R parts need revision — check how silent incubation, the 30-bed curve, and breaking R₀ < 1 work.';
+  }
+}
+
+// ===================== GUIDED ROADMAPS & KEY SCIENCE TAKEAWAYS =====================
+const takeawayData = {
+  m1:{
+    id:'takeaway-m1',
+    unlocked:()=>m1.completed.every(Boolean),
+    bullets:[
+      '<strong>R₀ &amp; Reach:</strong> Airborne droplets spread wider &amp; faster (~3.2) than Direct Contact (~1.2), while Mosquito vectors depend on standing water.',
+      '<strong>Countermeasures Work:</strong> Hand-washing, Masks + HEPA fans, and Draining Water break transmission links even without wiping out every host.'
+    ],
+    q:'Quick Check: Why did Draining a Puddle slow Mosquito Wave B?',
+    opts:[
+      {t:'Vectors lose breeding water needed for new bite charges', ok:true},
+      {t:'It raised airborne sneeze range to 82px', ok:false}
+    ]
+  },
+  m2:{
+    id:'takeaway-m2',
+    unlocked:()=>m2.domino.filter(Boolean).length >= 2 || m2.domino[2],
+    bullets:[
+      '<strong>Stealth vs. Severity:</strong> High Fever triggers <strong>Airport Screening</strong> and 2.6× faster Cure research, causing local burnout.',
+      '<strong>Climate Barriers:</strong> Without Cold Coat &amp; Heat Shield, extreme climates starve pathogens before global spread.'
+    ],
+    q:'Quick Check: What let Silent Incubation reach 6/6 regions?',
+    opts:[
+      {t:'Hosts traveled on planes before symptoms alerted Cure labs', ok:true},
+      {t:'High Fever made travelers fly faster', ok:false}
+    ]
+  },
+  m3:{
+    id:'takeaway-m3',
+    unlocked:()=>solvedDetCases.every(Boolean),
+    bullets:[
+      '<strong>Case-Control Evidence:</strong> Comparing BOTH <strong>Sick &amp; Healthy</strong> residents isolates the shared source even when outliers exist.',
+      '<strong>Targeted Action:</strong> Removing the Broad St. pump handle or draining flooded tires stops the outbreak at its source.'
+    ],
+    q:'Quick Check: Why interview Healthy residents too?',
+    opts:[
+      {t:'To rule out innocent places that Healthy people also visited', ok:true},
+      {t:'Because Healthy residents always carry High Fever', ok:false}
+    ]
+  },
+  sir:{
+    id:'takeaway-sir',
+    unlocked:()=>clinic.allWon || (sirShowSR && sirMasks),
+    bullets:[
+      '<strong>Flattening the Curve:</strong> Masks, distancing, and partial immunity stretch cases below the <strong>30-Bed Hospital Capacity</strong> line.',
+      '<strong>Herd Immunity:</strong> ~75–80% immune Gold Shields physically block chains of infection, protecting <strong>💜 Vulnerable</strong> neighbors.'
+    ],
+    q:'Quick Check: What drops when Vaccination % reaches 80%?',
+    opts:[
+      {t:'Susceptible (S) hosts shrink so effective R₀ drops below 1', ok:true},
+      {t:'Hospital Capacity drops from 30 beds down to 5 beds', ok:false}
+    ]
+  },
+  m4:{
+    id:'takeaway-m4',
+    unlocked:()=>!!cmd.bestWin,
+    bullets:[
+      '<strong>System Balance:</strong> Over-spending on lockdowns while ignoring <strong>Hospital Beds</strong> &amp; <strong>Public Trust</strong> causes collapse &amp; backlash.',
+      '<strong>Active Response:</strong> Targeted <strong>Trace Rings</strong>, <strong>Mobile Medics</strong>, and <strong>Vax Drives</strong> absorb Twist surges before spillover.'
+    ],
+    q:'Quick Check: Why did Harsh Lockdown (0 Trust / 0 Beds) fail?',
+    opts:[
+      {t:'Hospitals overflowed &amp; Trust collapsed below 60%', ok:true},
+      {t:'100 points was less than 50 points', ok:false}
+    ]
+  }
+};
+const takeawayChecked = {};
+function renderTakeaways(){
+  Object.keys(takeawayData).forEach(k=>{
+    const item = takeawayData[k];
+    const el = document.getElementById(item.id);
+    if(!el) return;
+    const isOpen = item.unlocked();
+    el.classList.toggle('unlocked', isOpen);
+    if(!isOpen){
+      el.innerHTML = '<strong>🔒 Key Science Takeaway:</strong> Complete the mission above to unlock the Pre-AP debrief &amp; Quick Check!';
+      return;
+    }
+    const done = !!takeawayChecked[k];
+    el.innerHTML = '<strong style="color:var(--green)">🎓 Key Science Takeaway Unlocked:</strong><ul style="margin:5px 0 6px;padding-left:18px">' +
+      item.bullets.map(b=>'<li>'+b+'</li>').join('') +
+      '</ul><div style="font-weight:700;color:var(--amber)">'+item.q+'</div><div class="takeaway-quiz">' +
+      item.opts.map((o,i)=>'<button class="'+(done && o.ok ? 'btn-primary':'')+'" onclick="checkTakeawayQuiz(\''+k+'\','+i+')">'+o.t+'</button>').join('') +
+      (done ? '<span style="color:var(--green);font-weight:800">✅ Correct!</span>' : '') + '</div>';
+  });
+}
+function checkTakeawayQuiz(k, optIdx){
+  const item = takeawayData[k];
+  if(!item) return;
+  if(item.opts[optIdx].ok){
+    takeawayChecked[k] = true;
+    playTone(720,0.12,'triangle');
+    renderTakeaways();
+  } else {
+    playTone(210,0.12,'sawtooth');
+    showToast('Try the other scientific reason based on your lab evidence!');
+  }
+}
+
+function updateStepRoadmaps(){
+  const makeBar = (elId, steps)=>{
+    const el = document.getElementById(elId);
+    if(!el) return;
+    let firstPending = steps.findIndex(s=>!s.done);
+    el.innerHTML = '<span class="roadmap-lbl">Lab Steps:</span>' + steps.map((s,i)=>{
+      const cls = s.done ? 'done' : (i===firstPending ? 'current' : '');
+      const icon = s.done ? '✅ ' : (i===firstPending ? '👉 ' : '');
+      return '<button class="step-pill '+cls+'" onclick="scrollToCard(\''+s.target+'\')">'+icon+s.lbl+'</button>';
+    }).join('');
+  };
+  makeBar('roadmap-tab-1', [
+    {lbl:'1. Beat Microbe Rush (3 Modes)', done:m1.completed.every(Boolean), target:'card-m1'},
+    {lbl:'2. Test Too-Loud Trap', done:m2.domino[0], target:'card-m2'},
+    {lbl:'3. Break Climate Barriers', done:m2.domino[1], target:'card-m2'},
+    {lbl:'4. Reach 6/6 Silent Spread', done:m2.domino[2], target:'card-m2'},
+    {lbl:'5. Verify Both Chains (2/2)', done:chainsSolved.every(Boolean), target:'card-chain'}
+  ]);
+  makeBar('roadmap-tab-2', [
+    {lbl:'1. Solve Golden Square', done:solvedDetCases[0], target:'card-det'},
+    {lbl:'2. Solve Picnic & Marsh', done:solvedDetCases[1] && solvedDetCases[2], target:'card-det'},
+    {lbl:'3. Compare SIR & Masks', done:sirMasks || sirMode==='B' || sirMode==='AB', target:'card-sir'},
+    {lbl:'4. Beat 3-Wave Clinic Patrol', done:clinic.allWon, target:'card-sir'}
+  ]);
+  makeBar('roadmap-tab-3', [
+    {lbl:'1. Test Lockdown Trap', done:cmd.trapTested, target:'card-cmd'},
+    {lbl:'2. Balance Budget (≥20 Beds & Trust)', done:cmd.budgetBalanced, target:'card-cmd'},
+    {lbl:'3. Win 60-Day Command', done:!!cmd.bestWin, target:'card-cmd'},
+    {lbl:'4. Finish C-E-R Argument', done:cerVerified, target:'card-cer'}
+  ]);
+}
+function scrollToCard(id){
+  const el = document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ===================== PERSISTENCE & REPORT CARD MODAL =====================
+const STORAGE_KEY = 'epidemicLabState_v2';
+function saveLabProgress(){
+  try{
+    const data = {
+      studentName: document.getElementById('studentNameInput') ? document.getElementById('studentNameInput').value : '',
+      studentPeriod: document.getElementById('studentPeriodInput') ? document.getElementById('studentPeriodInput').value : '',
+      badges,
+      m1Completed: m1.completed,
+      m2Domino: m2.domino,
+      m2MaxRegions: m2.maxRegionsBest,
+      m2BestCases: m2.bestCases,
+      chainsSolved,
+      solvedDetCases,
+      clinicAllWon: clinic.allWon,
+      cerVerified,
+      cmdTrapTested: cmd.trapTested,
+      cmdBestWin: cmd.bestWin
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }catch(e){}
+}
+function loadLabProgress(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(d.studentName && document.getElementById('studentNameInput')) document.getElementById('studentNameInput').value = d.studentName;
+    if(d.studentPeriod && document.getElementById('studentPeriodInput')) document.getElementById('studentPeriodInput').value = d.studentPeriod;
+    if(Array.isArray(d.badges)) d.badges.forEach((v,i)=>{ if(v) awardBadge(i, true); });
+    if(Array.isArray(d.m1Completed)){
+      d.m1Completed.forEach((v,i)=>{
+        if(v){
+          m1.completed[i] = true;
+          const stEl = document.getElementById('stamp-'+i);
+          if(stEl){ stEl.classList.add('unlocked'); stEl.textContent = '✅ Stage '+(i+1)+': '+m1Stages[i].name; }
+          const rEl = document.getElementById('m1Row'+i);
+          if(rEl) rEl.textContent = '✅ Wave A & B Clear (R₀ '+m1Stages[i].r0+')';
+        }
+      });
+      renderM1StageButtons();
+    }
+    if(Array.isArray(d.m2Domino)){
+      d.m2Domino.forEach((v,i)=>{
+        if(v){
+          m2.domino[i] = true;
+          const card = document.getElementById('domino-'+i);
+          const b = document.getElementById('domBadge-'+i);
+          if(card) card.classList.add('done');
+          if(b) b.textContent = '✅ Unlocked';
+        }
+      });
+    }
+    if(d.m2MaxRegions) m2.maxRegionsBest = d.m2MaxRegions;
+    if(d.m2BestCases) m2.bestCases = d.m2BestCases;
+    if(Array.isArray(d.chainsSolved)){
+      chainsSolved = d.chainsSolved;
+      updateChainProgressUI();
+    }
+    if(Array.isArray(d.solvedDetCases)){
+      solvedDetCases = d.solvedDetCases;
+      document.getElementById('casesSolvedText').textContent = solvedDetCases.filter(Boolean).length + '/3';
+      loadDetectiveCase(0);
+    }
+    if(d.clinicAllWon) clinic.allWon = true;
+    if(d.cerVerified) cerVerified = true;
+    if(d.cmdTrapTested){
+      cmd.trapTested = true;
+      document.getElementById('cmdChip-0').style.borderColor = 'var(--green)';
+      document.getElementById('cmdChip-0').textContent = '✅ 1. Tested Harsh Lockdown Trap';
+    }
+    if(d.cmdBestWin){
+      cmd.bestWin = d.cmdBestWin;
+      document.getElementById('cmdChip-2').style.borderColor = 'var(--green)';
+      document.getElementById('cmdChip-2').textContent = '✅ 3. Won 60-Day Command!';
+    }
+  }catch(e){}
+}
+function resetAllProgress(){
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  for(let i=0;i<8;i++){
+    badges[i] = false;
+    const el = document.getElementById('badge-'+i);
+    if(el) el.classList.remove('earned');
+  }
+  updatePublicHealthScore();
+  resetMicrobeRush();
+  m2.domino = [false,false,false]; m2.maxRegionsBest = 1; m2.bestCases = 6;
+  for(let i=0;i<3;i++){
+    document.getElementById('domino-'+i).classList.remove('done');
+    document.getElementById('domBadge-'+i).textContent = '⬜ Pending';
+  }
+  resetPathogenLab();
+  chainsSolved = [false,false];
+  setChainMode(0);
+  solvedDetCases = [false,false,false];
+  document.getElementById('casesSolvedText').textContent = '0/3';
+  loadDetectiveCase(0);
+  clinic.allWon = false;
+  cerVerified = false;
+  cmd.bestWin = null; cmd.trapTested = false;
+  document.getElementById('cmdChip-0').style.borderColor = 'var(--border)';
+  document.getElementById('cmdChip-0').textContent = '1. Test Harsh Lockdown Trap';
+  document.getElementById('cmdChip-2').style.borderColor = 'var(--border)';
+  document.getElementById('cmdChip-2').textContent = '3. Win 60-Day Active Command';
+  document.getElementById('cerClaim').value = '';
+  document.getElementById('cerEvidence').value = '';
+  document.getElementById('cerReasoning').value = '';
+  document.getElementById('cerFeedback').className = 'feedback';
+  if(document.getElementById('studentNameInput')) document.getElementById('studentNameInput').value = '';
+  if(document.getElementById('studentPeriodInput')) document.getElementById('studentPeriodInput').value = '';
+  renderTakeaways();
+  updateStepRoadmaps();
+  showToast('🔄 Student progress cleared for a fresh lab session!');
+}
+function openReportModal(){
+  renderReportCard();
+  document.getElementById('reportOverlay').classList.add('open');
+}
+function closeReportModal(){
+  document.getElementById('reportOverlay').classList.remove('open');
+}
+function renderReportCard(){
+  const earned = badges.filter(Boolean).length;
+  const pct = Math.round((earned/8)*100);
+  const body = document.getElementById('reportCardBody');
+  const winTxt = cmd.bestWin ? ('✅ Victory ('+cmd.bestWin.peak+'/30 Beds, '+cmd.bestWin.trust+'% Trust, '+cmd.bestWin.twist+')') : '⬜ Not yet completed';
+  body.innerHTML =
+    '<div class="report-item"><strong>🏆 Badges &amp; Rank</strong><div style="margin-top:4px;color:var(--teal);font-weight:800">'+earned+' / 8 Badges ('+pct+'%) — '+document.getElementById('statusBadge').textContent+'</div></div>'+
+    '<div class="report-item"><strong>🦠 Mission 1: Microbe Rush</strong><div style="margin-top:4px">'+m1.completed.filter(Boolean).length+' / 3 Vector Stamps (6 Waves)</div></div>'+
+    '<div class="report-item"><strong>🧬 Mission 2: Pathogen Architect</strong><div style="margin-top:4px">Dominoes: '+m2.domino.filter(Boolean).length+'/3 | Best Reach: '+m2.maxRegionsBest+'/6 Regions ('+m2.bestCases+' cases)</div></div>'+
+    '<div class="report-item"><strong>🔗 Part 4: Outbreak Chains</strong><div style="margin-top:4px">'+chainsSolved.filter(Boolean).length+' / 2 Causal Chains Verified</div></div>'+
+    '<div class="report-item"><strong>🕵️ Mission 3A &amp; Part 6 Patrol</strong><div style="margin-top:4px">Detective: '+solvedDetCases.filter(Boolean).length+'/3 Cases | 3-Wave Patrol: '+(clinic.allWon?'✅ Cleared':'⬜ Pending')+'</div></div>'+
+    '<div class="report-item"><strong>🏥 Mission 4 &amp; Part 8 C-E-R</strong><div style="margin-top:4px">60-Day Command: '+winTxt+'<br>Pre-AP C-E-R: '+(cerVerified?'✅ Verified':'⬜ Pending')+'</div></div>';
+}
+
+// ===================== MAIN ANIMATION LOOP =====================
+let lastFrameTime = performance.now();
+function mainLoop(now){
+  const dt = Math.min(0.06, (now - lastFrameTime)/1000);
+  lastFrameTime = now;
+
+  if(introMovie.open){
+    if(introMovie.playing && !introMovie.sceneDone){
+      const sc = introScenes[introMovie.scene];
+      introMovie.elapsed += dt;
+      if(introMovie.elapsed >= sc.dur){
+        introMovie.elapsed = sc.dur;
+        introMovie.sceneDone = true;
+        introMovie.playing = false;
+        syncIntroUI();
+      } else {
+        document.getElementById('introProgressFill').style.width = ((introMovie.elapsed/sc.dur)*100) + '%';
+      }
+    }
+    drawIntroCanvas(now/1000);
+  }
+
+  tickMicrobeRush(dt);
+  drawMicrobeCanvas();
+
+  tickPathogenSim(dt);
+  drawRegionMapCanvas();
+
+  tickClinicPatrol(dt);
+  if(clinic.open) drawClinicCanvas();
+
+  tickCommandSim(dt);
+  if(document.getElementById('tab-3').classList.contains('active')){
+    drawCommandCanvas(now/1000);
+  }
+
+  requestAnimationFrame(mainLoop);
+}
+
+// ===================== BOOTSTRAP =====================
+initM2Regions();
+renderTraitGrid();
+updateM2BarGraph();
+loadM1Stage(0, 0);
+setChainMode(0);
+loadDetectiveCase(0);
+setSirScenario('A');
+initCmdCities();
+updateBudgetLevers();
+updateCommandHUD();
+loadLabProgress();
+renderTakeaways();
+updateStepRoadmaps();
+syncIntroUI();
+speakIntroScene(0);
+requestAnimationFrame(mainLoop);
+</script>
+</body>
+</html>
