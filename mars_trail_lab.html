@@ -147,7 +147,7 @@ canvas{display:block;max-width:100%;height:auto;border-radius:11px;background:#0
 .mass-track{height:11px;background:#08101c;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:4px 0 5px}
 .mass-fill{height:100%;width:40%;background:linear-gradient(90deg,#34d399,#fbbf24);transition:width .25s ease,background .2s}
 .mass-fill.over{background:linear-gradient(90deg,#ef4444,#b91c1c)}
-.equip-grid{display:grid;grid-template-columns:1fr;gap:5px}
+.equip-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;max-height:278px;overflow-y:auto;padding-right:3px}
 .equip-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:6px 8px;border-radius:9px;background:#091529;border:1px solid var(--border);text-align:left}
 .equip-btn.active{background:rgba(52,211,153,.15);border-color:var(--bio);box-shadow:0 0 10px rgba(52,211,153,.2)}
 .equip-top{width:100%;display:flex;justify-content:space-between;font-weight:800;font-size:.79rem}
@@ -496,11 +496,16 @@ th{color:var(--accent);background:rgba(8,18,34,.85);font-size:.71rem;text-transf
     <div class="story-bar">
       <div class="story-copy">
         <div class="story-eyebrow">CHAPTER 6 OF 7 • BIO-DOME ENGINEERING (<span id="bioSiteBadge">SE Terrace</span> • Sun <span id="bioSunBadge">95%</span>)</div>
-        <p class="story-text"><strong>100 Build-Unit Engineering Cap!</strong> Balance crops, solar wings, and batteries so O₂ stays <strong>60–92%</strong> (over 92% causes Hyperoxia fire hazard!) and Battery &amp; Temp stay <strong>≥30%</strong> across clear nights &amp; dust storms.</p>
+        <p class="story-text"><strong>Earned Build Budget!</strong> Balance Solar, Battery, Crops (62–92% O₂ fire/hypoxia bounds) &amp; RTG mode within your carried-over budget, then initiate the <strong>48-Hr Sol &amp; Dust Storm Certification</strong>!</p>
       </div>
       <div class="story-actions">
-        <button id="bioRtgBtn" onclick="toggleBioRtg()">☢️ Backup RTG: OFF</button>
-        <button class="btn-warn" id="bioDustBtn" onclick="toggleBioDust()">🌪️ Dust Storm (-80% Sun): OFF</button>
+        <select id="bioRtgMode" class="sel-dark" onchange="changeBioRtgMode()" title="RTG Operating Schedule">
+          <option value="off">☢️ RTG: OFF (0 Units)</option>
+          <option value="storm" selected>☢️ RTG: Storm-Auto (Dust Only)</option>
+          <option value="always">☢️ RTG: Always-ON (Overheat Risk!)</option>
+        </select>
+        <button class="btn-warn" id="bioStripBtn" onclick="stripCrewQuarters()">🔧 Strip Quarters (+14 Units, -14% Morale)</button>
+        <button class="btn-primary" id="bioStartTestBtn" onclick="startBioStressTest()">▶️ Start 48-Hr Bio-Dome Test!</button>
         <button class="btn-bio hidden" id="nextBtn-stage-6" onclick="goToStage(7)">🏜️ Launch 100-Sol Colony ▶</button>
       </div>
     </div>
@@ -508,27 +513,28 @@ th{color:var(--accent);background:rgba(8,18,34,.85);font-size:.71rem;text-transf
     <div class="panel">
       <div class="ctrl-row" style="margin-top:0;justify-content:space-between">
         <div class="ctrl-row" style="margin:0">
-          <span class="pill-tag" style="border-color:var(--gold);color:var(--gold)">🏗️ Budget: <strong id="bioUnitsText">62 / 100</strong> Units</span>
-          <label class="pill-tag" style="color:var(--text)">🌱 Crops: <strong id="valBioCrops" style="color:var(--bio)">45</strong>m² <input type="range" id="bioCrops" min="20" max="115" step="5" value="45" oninput="updateBiosphere('bioCrops')" style="margin-left:5px;width:105px"></label>
-          <label class="pill-tag" style="color:var(--text)">☀️ Solar: <strong id="valBioSolar" style="color:var(--gold)">35</strong>kW <input type="range" id="bioSolar" min="15" max="80" step="5" value="35" oninput="updateBiosphere('bioSolar')" style="margin-left:5px;width:105px"></label>
-          <label class="pill-tag" style="color:var(--text)">🔋 Battery: <strong id="valBioBatt" style="color:var(--accent)">45</strong>kWh <input type="range" id="bioBatt" min="20" max="115" step="5" value="45" oninput="updateBiosphere('bioBatt')" style="margin-left:5px;width:105px"></label>
+          <span class="pill-tag" style="border-color:var(--gold);color:var(--gold)" id="bioBudgetBreakdown">🏗️ Budget: <strong id="bioUnitsText">0 / 80</strong> Units</span>
+          <label class="pill-tag" style="color:var(--text)">🌱 Crops: <strong id="valBioCrops" style="color:var(--bio)">65</strong>m² <input type="range" id="bioCrops" min="20" max="110" step="5" value="65" oninput="updateBiosphere('bioCrops')" style="margin-left:5px;width:98px"></label>
+          <label class="pill-tag" style="color:var(--text)">☀️ Solar: <strong id="valBioSolar" style="color:var(--gold)">45</strong>kW <input type="range" id="bioSolar" min="15" max="85" step="5" value="45" oninput="updateBiosphere('bioSolar')" style="margin-left:5px;width:98px"></label>
+          <label class="pill-tag" style="color:var(--text)">🔋 Battery: <strong id="valBioBatt" style="color:var(--accent)">85</strong>kWh <input type="range" id="bioBatt" min="20" max="120" step="5" value="85" oninput="updateBiosphere('bioBatt')" style="margin-left:5px;width:98px"></label>
         </div>
         <div class="ctrl-row" style="margin:0">
-          <span class="pill-tag" id="bioTrial-0">⬜ Trial 1: Clear Night (RTG OFF)</span>
-          <span class="pill-tag" id="bioTrial-1">⬜ Trial 2: Balanced O₂ (72–92%)</span>
-          <span class="pill-tag" id="bioTrial-2">⬜ Trial 3: Dust Storm Survival</span>
+          <span class="pill-tag" id="bioTrial-0">⬜ 1. Sol 1 Clear Night</span>
+          <span class="pill-tag" id="bioTrial-1">⬜ 2. 70–92% O₂ Loop</span>
+          <span class="pill-tag" id="bioTrial-2">⬜ 3. Sol 2 Dust Storm</span>
         </div>
       </div>
 
       <!-- Unmistakable Graph Color Key -->
       <div class="legend-bar">
-        <span class="leg-item" style="color:#34d399"><span class="leg-swatch" style="background:#34d399"></span>● Solid Green = Cabin O₂ (Keep 60–92%)</span>
-        <span class="leg-item" style="color:#38bdf8"><span class="leg-swatch" style="border-top:4px dashed #38bdf8"></span>■ Dashed Cyan = Battery Reserve (≥30%)</span>
-        <span class="leg-item" style="color:#fbbf24"><span class="leg-swatch" style="background:#fbbf24"></span>▲ Solid Gold = Temp Safety (≥30%)</span>
-        <span class="leg-item" style="color:#fb7185"><span class="leg-swatch" style="background:#fb7185"></span>▒ Red Bands = &lt;30% Failure / &gt;92% O₂ Fire Risk</span>
+        <span class="leg-item" style="color:#34d399"><span class="leg-swatch" style="background:#34d399"></span>● Solid Green = Cabin O₂ (Keep 62–92%)</span>
+        <span class="leg-item" style="color:#38bdf8"><span class="leg-swatch" style="border-top:4px dashed #38bdf8"></span>■ Dashed Cyan = Battery (≥30%)</span>
+        <span class="leg-item" style="color:#fbbf24"><span class="leg-swatch" style="background:#fbbf24"></span>▲ Solid Gold = Habitat Temp (30–92%)</span>
+        <span class="leg-item" style="color:#fb7185"><span class="leg-swatch" style="background:#fb7185"></span>▒ Red Bands = &lt;30% Freeze / &gt;92% Heat or Fire Risk</span>
       </div>
 
-      <canvas id="biosphereCanvas" width="1180" height="350"></canvas>
+      <canvas id="biosphereCanvas" width="1180" height="335"></canvas>
+      <div class="feedback info" id="bioStatusBanner" style="display:block;margin-top:6px">👉 Step 1: Fine-tune Crops, Solar, Battery &amp; RTG within your Earned Build Budget. Step 2: Click <strong>▶️ Start 48-Hr Bio-Dome Test!</strong></div>
     </div>
   </section>
 
@@ -783,11 +789,12 @@ const exp = {
     { name:'Zara', role:'Pilot',     hp:100, alive:true }
   ],
   water:900, food:1000, o2:700, shield:600, parts:3, meds:2,
-  equip:{ waterRec:false, o2Regen:false, hydroPod:false, rtgCore:false, battBank:true },
+  equip:{ waterRec:false, o2Regen:false, fabLab:false, rtgCore:false, battBank:true, hydroPod:false, iceDrill:false, evaSuit:false, roverKit:false, autoMed:false, holoDeck:false },
   fitness:100, morale:88, edlFuel:85, landingGrade:'none',
   siteKey:'SE Terrace',
-  bioSpec:{ crops:45, solar:35, batt:45, rtgOn:false },
-  roverTowPenalty:false
+  bioSpec:{ crops:65, solar:45, batt:85, rtgOn:true },
+  roverTowPenalty:false,
+  quartersStripped:0
 };
 
 function livingCrew(){ return exp.crew.filter(c=>c.alive); }
@@ -901,7 +908,7 @@ function goToStage(n){
   if(n===3){ document.getElementById('edlFuelCard').textContent=Math.round(exp.edlFuel)+'%'; syncEdlPilotUI(); drawEdlCanvas(); }
   if(n===4){ refreshEvaCrewSelect(); renderEvaPodList(); drawEvaCanvas(); }
   if(n===5){ updateRoverHUD(); updateSitePreviewCard(); drawRoverCanvas(); }
-  if(n===6){ document.getElementById('bioSiteBadge').textContent=exp.siteKey; document.getElementById('bioSunBadge').textContent=Math.round(SITE_PROFILES[exp.siteKey].sun*100)+'%'; syncBioRtgLabel(); updateBiosphere(); }
+  if(n===6){ document.getElementById('bioSiteBadge').textContent=exp.siteKey; document.getElementById('bioSunBadge').textContent=Math.round(SITE_PROFILES[exp.siteKey].sun*100)+'%'; syncBioRtgLabel(); clampBioSlidersToBudget(); updateBiosphere(); }
   if(n===7){ updateColonyCarryBanner(); initColonyRun(); updateColonyHours(); updateColonyHUD(); }
   saveProgress();
   return true;
@@ -1067,13 +1074,19 @@ function drawIntroCanvas(tSec){
 
 // ===================== STAGE 1: NASA VAB OUTFITTER =====================
 const equipCatalog = [
-  { id:'waterRec', name:'95% Water Recycler',   mass:1400, icon:'💧 Rec',  desc:'Cuts water loss 16 → 1.25 kg/day' },
-  { id:'o2Regen',  name:'Sabatier O₂ Loop',      mass:1300, icon:'💨 O₂',   desc:'Cuts O₂ loss 3.7 → 0.42 kg/day' },
-  { id:'hydroPod', name:'Hydroponic Seed Pod',   mass:1100, icon:'🌱 Pod',  desc:'+20% Colony harvest on Mars' },
-  { id:'rtgCore',  name:'Nuclear RTG Core',      mass:1700, icon:'☢️ RTG',  desc:'Dust-proof 13 kW power (Ch. 2, 6, 7)' },
-  { id:'battBank', name:'Lithium Battery Bank',  mass:800,  icon:'🔋 Batt', desc:'Buffers deep-space power jams' }
+  { id:'waterRec', name:'95% H₂O Recycler',    mass:1450, icon:'💧 Rec',   desc:'Cuts space H₂O loss 16 → 1.25 kg/d' },
+  { id:'o2Regen',  name:'Sabatier O₂ Loop',    mass:1350, icon:'💨 O₂',    desc:'Cuts space O₂ loss 3.7 → 0.42 kg/d' },
+  { id:'fabLab',   name:'3D Regolith Printer', mass:1350, icon:'🏗️ Print', desc:'+20 Bio-Dome Units & -18% Base wear' },
+  { id:'rtgCore',  name:'MMRTG 3.5 kW Core',   mass:1750, icon:'☢️ RTG',   desc:'3.5 kW storm power (heats clear dome!)' },
+  { id:'battBank', name:'Li-S Battery Rack',   mass:950,  icon:'🔋 Batt',  desc:'+8 Dome Units & space power backup' },
+  { id:'hydroPod', name:'Aero-Hydro Vault',    mass:1100, icon:'🌱 Hydro', desc:'-15% crop power & +20% Base food' },
+  { id:'iceDrill', name:'Thermal Ice Drill',   mass:1250, icon:'⛏️ Drill', desc:'+30% Colony ice water & O₂ mining' },
+  { id:'evaSuit',  name:'Exo-EVA Scrub Suit',  mass:850,  icon:'👨‍🚀 EVA',  desc:'+25% EVA speed, -40% O₂, -50% dust' },
+  { id:'roverKit', name:'Rover Solar & GPR',   mass:850,  icon:'🛞 Rover', desc:'-45% Rover batt drain & +30 px radar' },
+  { id:'autoMed',  name:'Surgical Auto-Doc',   mass:1050, icon:'🩺 Doc',   desc:'Medkits +45 HP & +15% Colony heal' },
+  { id:'holoDeck', name:'Zero-G Holo-Lounge',  mass:1150, icon:'🎭 Holo',  desc:'+Flight morale (0 Mars survival value!)' }
 ];
-const equipPacked = { waterRec:false, o2Regen:false, hydroPod:false, rtgCore:false, battBank:true };
+const equipPacked = { waterRec:false, o2Regen:false, fabLab:false, rtgCore:false, battBank:true, hydroPod:false, iceDrill:false, evaSuit:false, roverKit:false, autoMed:false, holoDeck:false };
 let testedOpenLoopTrap = false;
 const launchAnim = { active:false, t:0, isTrap:false };
 
@@ -1128,7 +1141,7 @@ function recalcOutfitter(){
 }
 function applyOpenLoopTrap(){
   testedOpenLoopTrap=true;
-  equipPacked.waterRec=false; equipPacked.o2Regen=false; equipPacked.hydroPod=false; equipPacked.rtgCore=false; equipPacked.battBank=false;
+  Object.keys(equipPacked).forEach(k=>{ equipPacked[k]=false; });
   document.getElementById('slWater').value=2100; document.getElementById('slFood').value=2200;
   document.getElementById('slO2').value=600; document.getElementById('selShield').value='0';
   document.getElementById('slParts').value=0; document.getElementById('slMeds').value=0;
@@ -1171,18 +1184,22 @@ function drawVabCanvas(tSec=performance.now()/1000){
   ctx.fillStyle='#334155'; ctx.fillRect(rx-18,ry+244,14,10); ctx.fillRect(rx+4,ry+244,14,10);
   ctx.fillStyle='#1d4ed8'; ctx.font='bold 10px Segoe UI'; ctx.textAlign='center'; ctx.fillText('NASA',rx,ry+68); ctx.fillStyle='#dc2626'; ctx.fillText('ARES-IV',rx,ry+80);
 
-  ctx.fillStyle='#091529'; ctx.strokeStyle='#38bdf8'; ctx.lineWidth=2; roundRect(ctx,rx+46,ry+18,148,184,10,true,true);
-  ctx.fillStyle='#38bdf8'; ctx.font='bold 10.5px Segoe UI'; ctx.textAlign='left'; ctx.fillText('PAYLOAD & EDL FUEL',rx+54,ry+35);
-  equipCatalog.forEach((eq,i)=>{
-    const on=!!equipPacked[eq.id], yy=ry+46+i*19;
-    ctx.fillStyle=on?'#064e3b':'#2a121b'; roundRect(ctx,rx+54,yy,132,16,4,true,false);
-    ctx.fillStyle=on?'#6ee7b7':'#fda4af'; ctx.font='bold 9.5px Segoe UI'; ctx.fillText((on?'✅ ':'✖ ')+eq.icon,rx+58,yy+11);
-  });
+  ctx.fillStyle='#091529'; ctx.strokeStyle='#38bdf8'; ctx.lineWidth=2; roundRect(ctx,rx+44,ry+16,154,194,10,true,true);
+  const packedMods=equipCatalog.filter(eq=>equipPacked[eq.id]);
+  ctx.fillStyle='#38bdf8'; ctx.font='bold 10px Segoe UI'; ctx.textAlign='left';
+  ctx.fillText('PACKED: '+packedMods.length+' / '+equipCatalog.length+' MODULES',rx+52,ry+33);
+  for(let i=0;i<5;i++){
+    const eq=packedMods[i], yy=ry+43+i*19;
+    ctx.fillStyle=eq?'#064e3b':'#132238'; roundRect(ctx,rx+52,yy,138,16,4,true,false);
+    ctx.fillStyle=eq?'#6ee7b7':'#64748b'; ctx.font='bold 9.5px Segoe UI';
+    ctx.fillText(eq?(i===4&&packedMods.length>5?'+ '+(packedMods.length-4)+' more':'✅ '+eq.icon):'— Empty Slot —',rx+56,yy+11);
+  }
   const ld=getOutfitterLoadout();
   ctx.fillStyle='#9db6d6'; ctx.font='9.5px Segoe UI';
-  ctx.fillText('H₂O '+ld.water+' | O₂ '+ld.o2+' | Food '+ld.food,rx+53,ry+158);
+  ctx.fillText('H₂O '+ld.water+' | O₂ '+ld.o2+' | Food '+ld.food,rx+51,ry+152);
+  ctx.fillText('🔩 '+ld.parts+' Crates → +'+(ld.parts*6)+' Dome Units',rx+51,ry+170);
   ctx.fillStyle=ld.edlFuel<68?'#fb7185':'#fde047'; ctx.font='bold 10px Segoe UI';
-  ctx.fillText('⛽ EDL Fuel Margin: '+ld.edlFuel+'%',rx+53,ry+176);
+  ctx.fillText('⛽ EDL Fuel Margin: '+ld.edlFuel+'%',rx+51,ry+190);
   ctx.fillStyle='#eef6ff'; ctx.font='bold 11px Segoe UI'; ctx.fillText('PAD 39B • CAPE CANAVERAL',12,20);
 }
 
@@ -1197,10 +1214,10 @@ const trailEventsPool = [
           fx: exp.shield>=1200?'[Heavy Vault: 0 HP Lost]':exp.shield>=600?'[Water-Wall: -10 HP All]':'',
           lockedReason: noSh ? '🔒 LOCKED: Packed 0 kg Shield in VAB!' : '',
           fn:()=>{ if(exp.shield>=1200) addTrailFeed('🛡️ Heavy Vault blocked 100% of solar protons!'); else { addTrailFeed('🛡️ Water-Wall absorbed blast (-10 HP living crew).'); damageAllLivingCrew(10,'Solar Radiation','trail'); } } },
-        { lbl:'🩺 Flight Medic Radiation Protocol',
-          fx: hasMed ? '[Medic Active: -10 HP Lowest]' : '[Uses 1 Medkit -> -14 HP All]',
-          lockedReason: (!hasMed && !hasKit) ? '🔒 LOCKED: Need Living Medic ('+roleStatusLabel('Medic')+') or 1 Medkit (0 left)' : '',
-          fn:()=>{ if(hasMed){ addTrailFeed('🩺 Medic treated crew (-10 HP).'); damageRandomLivingCrew(10,'Solar Sickness','trail'); } else { exp.meds--; addTrailFeed('🩺 Used 1 Medkit (-14 HP crew).'); damageAllLivingCrew(14,'Solar Sickness','trail'); } } },
+        { lbl:'🩺 Radiation Protocol'+(exp.equip.autoMed?' (Auto-Doc!)':''),
+          fx: exp.equip.autoMed ? '[Auto-Doc Bay: 0 HP Lost!]' : hasMed ? '[Medic Active: -10 HP Lowest]' : '[Uses 1 Medkit -> -14 HP All]',
+          lockedReason: (!exp.equip.autoMed && !hasMed && !hasKit) ? '🔒 LOCKED: Need Auto-Doc, Living Medic ('+roleStatusLabel('Medic')+'), or 1 Medkit' : '',
+          fn:()=>{ if(exp.equip.autoMed){ addTrailFeed('🩺 Auto-Doc treated radiation immediately (0 HP lost)!'); } else if(hasMed){ addTrailFeed('🩺 Medic treated crew (-10 HP).'); damageRandomLivingCrew(10,'Solar Sickness','trail'); } else { exp.meds--; addTrailFeed('🩺 Used 1 Medkit (-14 HP crew).'); damageAllLivingCrew(14,'Solar Sickness','trail'); } } },
         { lbl:'⚠️ Brace Unshielded in Galley (Exposed!)',
           fx:'[High Risk: -38 HP to 1 Crew & -18 HP All]', lockedReason:'',
           fn:()=>{ addTrailFeed('☢️ Exposed cabin! Heavy radiation burns!'); if(!damageRandomLivingCrew(38,'Lethal Solar Flare','trail')) damageAllLivingCrew(18,'Radiation Sickness','trail'); } }
@@ -1255,21 +1272,19 @@ const trailEventsPool = [
       ];
     }
   },
-  { id:'gimbal', title:'⚡ Solar Array Stuck Off-Sun!',
-    desc:'Heaters are dimming across Ares-IV—temperature inside is dropping!',
-    makeOpts:()=>{
-      const hasRtg = exp.equip.rtgCore, hasBatt = exp.equip.battBank, hasPil = hasLivingRole('Pilot');
-      return [
-        { lbl:'☢️ Route Power to Nuclear RTG / Batteries', fx: hasRtg?'[RTG Active: 0 Power Loss!]':'[Battery Bank: -14% Power]',
-          lockedReason: (!hasRtg && !hasBatt) ? '🔒 LOCKED: Packed neither RTG nor Battery Bank!' : '',
-          fn:()=>{ if(hasRtg) addTrailFeed('☢️ RTG carried 100% cabin heater load!'); else { trail.power-=14; addTrailFeed('🔋 Battery held cabin (-14% Power).'); } } },
-        { lbl:'🧭 Pilot Thruster-Bump Realignment', fx:'[Pilot Active: -6% Hull, 0 Power Loss]',
-          lockedReason: !hasPil ? '🔒 LOCKED: Requires Living Pilot ('+roleStatusLabel('Pilot')+')' : '',
-          fn:()=>{ trail.hull-=6; addTrailFeed('🧭 Pilot nudged array back to sun!'); } },
-        { lbl:'⚠️ Let Cabin Drop to -5°C Overnight', fx:'[Hypothermia: -36% Power & -34 HP 1 Crew]', lockedReason:'',
-          fn:()=>{ trail.power-=36; addTrailFeed('❄️ Freezing cabin overnight! Crew suffered frostbite.'); damageRandomLivingCrew(34,'Deep-Space Hypothermia','trail'); } }
-      ];
-    }
+  { id:'fever', title:'🧠 Day-154 Deep-Space Cabin Isolation',
+    desc:'Earth is a pale pixel and 28-minute radio lag hits crew focus hard!',
+    makeOpts:()=>[
+      { lbl:'🎭 Zero-G Holo-Lounge / Fresh Sprout Night',
+        fx: exp.equip.holoDeck?'[Holo-Lounge: +18% Morale!]':'[Aero-Hydro Greens: +12% Morale]',
+        lockedReason:(!exp.equip.holoDeck&&!exp.equip.hydroPod)?'🔒 LOCKED: Packed neither Holo-Lounge nor Aero-Hydro Vault!':'',
+        fn:()=>{ exp.morale=Math.min(100,exp.morale+(exp.equip.holoDeck?18:12)); addTrailFeed('🎉 Crew morale surged!'); } },
+      { lbl:'🍱 Double Ration Feast Night', fx:'[Cost: -110 kg Food -> +10% Morale]',
+        lockedReason:exp.food<160?'🔒 LOCKED: Food too low (<160 kg)!':'',
+        fn:()=>{ exp.food-=110; exp.morale=Math.min(100,exp.morale+10); addTrailFeed('🍱 Double rations boosted morale (-110 kg Food).'); } },
+      { lbl:'⚠️ Push Strict Silent Routine', fx:'[No Supply Cost: -16% Morale & -10% Fitness]', lockedReason:'',
+        fn:()=>{ exp.morale=Math.max(10,exp.morale-16); exp.fitness=Math.max(40,exp.fitness-10); addTrailFeed('😐 Cabin stress climbed (-16% Morale, -10% Fitness).'); } }
+    ]
   }
 ];
 
@@ -1285,8 +1300,9 @@ function useTrailMedkit(){
   if(exp.meds<=0) return;
   const alive = livingCrew().sort((a,b)=>a.hp-b.hp);
   if(!alive.length || alive[0].hp>=100) return;
-  exp.meds--; alive[0].hp = Math.min(100, alive[0].hp+28);
-  addTrailFeed('🩺 Treated '+alive[0].name+' (+28 HP -> '+Math.round(alive[0].hp)+'%).');
+  const heal = exp.equip.autoMed ? 45 : 28;
+  exp.meds--; alive[0].hp = Math.min(100, alive[0].hp+heal);
+  addTrailFeed('🩺 Treated '+alive[0].name+' (+'+heal+' HP -> '+Math.round(alive[0].hp)+'%).');
   playTone(620,0.1); renderManifestStrip(); syncTrailMedBtn(); drawTrailCanvas();
 }
 function addTrailFeed(msg){
@@ -1302,7 +1318,7 @@ function launchMarsTrail(isTrap=false){
   // Initialize persistent expedition state from VAB!
   exp.crew = [0,1,2,3].map(i=>({ name:document.getElementById('crewName-'+i).value||('Crew '+(i+1)), role:document.getElementById('crewRole-'+i).value, hp:100, alive:true }));
   exp.water=ld.water; exp.food=ld.food; exp.o2=ld.o2; exp.shield=ld.shield; exp.parts=ld.parts; exp.meds=ld.meds;
-  exp.equip={...ld.equip}; exp.fitness=100; exp.morale=88; exp.edlFuel=ld.edlFuel; exp.landingGrade='none'; exp.roverTowPenalty=false;
+  exp.equip={...ld.equip}; exp.fitness=100; exp.morale=88; exp.edlFuel=ld.edlFuel; exp.landingGrade='none'; exp.roverTowPenalty=false; exp.quartersStripped=0;
 
   trail.isTrap=isTrap; trail.running=true; trail.paused=false; trail.won=false;
   trail.speed=isTrap?3:1; document.getElementById('trailSpeedBtn').textContent='⏩ Speed: '+(trail.speed===1?1:2)+'×';
@@ -1324,7 +1340,7 @@ function stepTrailDay(){
   exp.o2   =Math.max(0, exp.o2-(exp.equip.o2Regen?0.42:3.7)*exMult*crewScale);
   exp.food =Math.max(0, exp.food-3.2*rMult*crewScale);
   if(rations==='bare') damageAllLivingCrew(0.4,'Starvation Rations','trail');
-  else if(rations==='filling') exp.morale=Math.min(100,exp.morale+0.15);
+  if(exp.equip.holoDeck) exp.morale=Math.min(100,exp.morale+0.2);
   if(!exOn){ exp.fitness=Math.max(45,exp.fitness-0.32); if(trail.day%35===0)damageAllLivingCrew(5,'Zero-G Bone Loss','trail'); }
 
   if(!trail.isTrap && [32,74,116,154,190].includes(trail.day)){
@@ -1672,7 +1688,7 @@ function tickEva(dt){
   eva.timer = Math.max(0, eva.timer - dt);
   eva.devils.forEach(dv=>{ dv.y += dv.vy*dt; if(dv.y<45||dv.y>315) dv.vy*=-1; });
 
-  const roleSpeed = actor.role==='Pilot' ? 1.18 : 1.0;
+  const roleSpeed = (actor.role==='Pilot'?1.18:1.0)*(exp.equip.evaSuit?1.25:1.0);
   const fitFactor = 0.72 + (exp.fitness/100)*0.28;
   const spd = 165 * roleSpeed * fitFactor * (eva.carrying?0.78:1.0) * dt;
   let dx=0, dy=0;
@@ -1684,10 +1700,11 @@ function tickEva(dt){
 
   // Basalt scree wear + dust devils + airlock checks
   const inScree = eva.screes.some(s=>eva.x>=s.x&&eva.x<=s.x+s.w&&eva.y>=s.y&&eva.y<=s.y+s.h);
-  const o2Drain = (inScree ? (actor.role==='Geologist'?5.5:11.0) : 2.3) * dt;
+  const suitMult = exp.equip.evaSuit ? 0.60 : 1.0;
+  const o2Drain = (inScree ? (actor.role==='Geologist'?5.5:11.0) : 2.3) * suitMult * dt;
   if(!evaInAirlock()){
     eva.suitO2 = Math.max(0, eva.suitO2 - o2Drain);
-    eva.dust = Math.min(100, eva.dust + 1.4*dt);
+    eva.dust = Math.min(100, eva.dust + (exp.equip.evaSuit?0.7:1.4)*dt);
   } else {
     eva.suitO2 = Math.min(100, eva.suitO2 + 18*dt);
     if(eva.carrying && eva.dust<25) applySavedPod(eva.carrying);
@@ -1759,8 +1776,9 @@ roverCanvas.addEventListener('mouseleave',()=>{ rover.mouse.active=false; });
 roverCanvas.addEventListener('click',()=>{ scanNearbyOutcrop(); });
 
 function scanNearbyOutcrop(){
-  rover.radarPulse=1.0; rover.batt=Math.max(0,rover.batt-4); playTone(660,0.1,'sine');
-  const radius = hasLivingRole('Geologist') ? 125 : 95;
+  const rMult = exp.equip.roverKit ? 0.55 : 1.0;
+  rover.radarPulse=1.0; rover.batt=Math.max(0,rover.batt-4*rMult); playTone(660,0.1,'sine');
+  const radius = (hasLivingRole('Geologist')?125:95) + (exp.equip.roverKit?30:0);
   outcrops.forEach((o,idx)=>{ if(Math.hypot(o.x-rover.x,o.y-rover.y)<=radius && !rover.scanned.has(idx)){ rover.scanned.add(idx); playTone(780,0.12,'triangle'); } });
   updateRoverHUD();
 }
@@ -1797,8 +1815,9 @@ function tickRover(dt){
   rover.x=Math.max(24,Math.min(676,rover.x)); rover.y=Math.max(24,Math.min(336,rover.y));
   const onRidge=chargeRidges.some(r=>Math.hypot(rover.x-r.x,rover.y-r.y)<=r.r);
   const onBoulders=boulderHazards.some(b=>Math.hypot(rover.x-b.x,rover.y-b.y)<=b.r);
+  const rDrainMult = exp.equip.roverKit ? 0.55 : 1.0;
   if(onRidge) rover.batt=Math.min(100,rover.batt+18*dt);
-  else if(moved){ rover.batt=Math.max(0,rover.batt-(onBoulders?7.5:2.2)*dt); rover.tracks.push({x:rover.x,y:rover.y}); if(rover.tracks.length>55) rover.tracks.shift(); }
+  else if(moved){ rover.batt=Math.max(0,rover.batt-(onBoulders?7.5:2.2)*rDrainMult*dt); rover.tracks.push({x:rover.x,y:rover.y}); if(rover.tracks.length>55) rover.tracks.shift(); }
   if(rover.batt<=0){
     if(exp.parts>0){ exp.parts--; showToast('🔋 Rover drained! Used -1 🔩 Spare Crate to recharge!'); }
     else { exp.roverTowPenalty=true; showToast('⚠️ Rover drained w/ 0 Crates! Colony starting Power -12%!'); }
@@ -1834,129 +1853,230 @@ function checkRoverDeduction(){
   showToast('📍 Base Established at '+s+'! Carrying terrain traits into Chapter 6 & 7!');
 }
 
-// ===================== STAGE 6: BIO-DOME (100-UNIT CAP + HYPEROXIA + LEGEND) =====================
-let bioRtg=false, bioDust=false, bioHoverHour=null;
-const bioTrials=[false,false,false];
+// ===================== STAGE 6: BIO-DOME (EARNED BUDGET + 48H SOL & STORM CERTIFICATION) =====================
+let bioHoverHour=null;
+const bioTest = { running:false, hour:48, certified:false, failMsg:null, failHour:null };
+
+function calcMaxBioUnits(){
+  const base = 62;
+  const crateU = exp.parts * 6;
+  const fabU = exp.equip.fabLab ? 20 : 0;
+  const battU = exp.equip.battBank ? 8 : 0;
+  const tankU = Math.min(8, Math.floor((exp.water + exp.o2) / 250));
+  const stripU = (exp.quartersStripped || 0) * 14;
+  return base + crateU + fabU + battU + tankU + stripU;
+}
+function getBioUnits(crops, solar, batt, rtgMode){
+  const rtgCost = rtgMode === 'off' ? 0 : (exp.equip.rtgCore ? 6 : 9);
+  return Math.round(crops*0.38 + solar*0.48 + batt*0.36 + rtgCost);
+}
 function syncBioRtgLabel(){
-  const b=document.getElementById('bioRtgBtn');
-  const tag = exp.equip.rtgCore ? '☢️ Packed RTG (13 kW, 0 Units): ' : '☢️ Aux Isotope (8.5 kW, 10 Units): ';
-  b.textContent = tag + (bioRtg?'ON':'OFF');
-  b.classList.toggle('btn-bio',bioRtg);
+  const sel = document.getElementById('bioRtgMode');
+  const kw = exp.equip.rtgCore ? 3.5 : 2.4, cost = exp.equip.rtgCore ? 6 : 9;
+  sel.options[0].text = '☢️ RTG: OFF (0 Units)';
+  sel.options[1].text = '☢️ RTG: Storm-Auto ('+kw+' kW Sol 2, '+cost+' Units)';
+  sel.options[2].text = '☢️ RTG: Always-ON ('+kw+' kW 24/7 Heat Risk!, '+cost+' Units)';
+  const sb = document.getElementById('bioStripBtn');
+  const left = 2 - (exp.quartersStripped||0);
+  sb.disabled = left<=0;
+  sb.textContent = left>0 ? '🔧 Strip Quarters (+14 Units, -14% Morale) ['+left+']' : '🔧 Quarters Stripped Max (0 left)';
 }
-function getBioUnits(crops, solar, batt, rtgOn){
-  const rtgCost = (rtgOn && !exp.equip.rtgCore) ? 10 : 0;
-  return Math.round(crops*0.45 + solar*0.55 + batt*0.40 + rtgCost);
-}
-function toggleBioRtg(){
-  bioRtg=!bioRtg;
-  if(bioRtg && !exp.equip.rtgCore){
-    while(getBioUnits(+document.getElementById('bioCrops').value,+document.getElementById('bioSolar').value,+document.getElementById('bioBatt').value,true)>100){
+function clampBioSlidersToBudget(changedId){
+  const maxU = calcMaxBioUnits();
+  const rtgMode = document.getElementById('bioRtgMode').value;
+  if(changedId){
+    const el=document.getElementById(changedId);
+    while(getBioUnits(+document.getElementById('bioCrops').value,+document.getElementById('bioSolar').value,+document.getElementById('bioBatt').value,rtgMode)>maxU && +el.value>+el.min){
+      el.value = +el.value - 5;
+    }
+  } else {
+    while(getBioUnits(+document.getElementById('bioCrops').value,+document.getElementById('bioSolar').value,+document.getElementById('bioBatt').value,rtgMode)>maxU){
       const sb=document.getElementById('bioSolar'); if(+sb.value>15){ sb.value=+sb.value-5; continue; }
       const bb=document.getElementById('bioBatt'); if(+bb.value>20){ bb.value=+bb.value-5; continue; }
+      const cb=document.getElementById('bioCrops'); if(+cb.value>20){ cb.value=+cb.value-5; continue; }
       break;
     }
   }
-  syncBioRtgLabel(); updateBiosphere();
 }
-function toggleBioDust(){ bioDust=!bioDust; const b=document.getElementById('bioDustBtn'); b.textContent='🌪️ Dust Storm (-80% Sun): '+(bioDust?'ON':'OFF'); b.classList.toggle('btn-primary',bioDust); updateBiosphere(); }
+function changeBioRtgMode(){
+  clampBioSlidersToBudget();
+  bioTest.running=false; bioTest.certified=false; bioTest.failMsg=null;
+  updateBiosphere();
+}
+function stripCrewQuarters(){
+  if((exp.quartersStripped||0)>=2) return;
+  exp.quartersStripped = (exp.quartersStripped||0) + 1;
+  syncBioRtgLabel(); updateBiosphere();
+  showToast('🔧 Stripped crew bunks for +14 Build Units (-14% Ch. 7 starting Morale)!');
+}
 
-const bioCanvas=document.getElementById('biosphereCanvas');
-bioCanvas.addEventListener('mousemove',e=>{ const r=bioCanvas.getBoundingClientRect(), mx=(e.clientX-r.left)*(bioCanvas.width/r.width), padL=60, padR=40, plotW=bioCanvas.width-padL-padR; bioHoverHour=(mx>=padL&&mx<=bioCanvas.width-padR)?Math.max(0,Math.min(24,Math.round(((mx-padL)/plotW)*24))):null; updateBiosphere(); });
-bioCanvas.addEventListener('mouseleave',()=>{ bioHoverHour=null; updateBiosphere(); });
-
-function updateBiosphere(changedId){
-  let crops=+document.getElementById('bioCrops').value, solar=+document.getElementById('bioSolar').value, batt=+document.getElementById('bioBatt').value;
-  if(changedId && getBioUnits(crops,solar,batt,bioRtg)>100){
-    const el=document.getElementById(changedId);
-    while(getBioUnits(+document.getElementById('bioCrops').value,+document.getElementById('bioSolar').value,+document.getElementById('bioBatt').value,bioRtg)>100 && +el.value>+el.min){
-      el.value = +el.value - 5;
-    }
-    crops=+document.getElementById('bioCrops').value; solar=+document.getElementById('bioSolar').value; batt=+document.getElementById('bioBatt').value;
-    showToast('🏗️ 100 Build-Unit Cap! Trim another slider to expand this system.');
-  }
-  const units=getBioUnits(crops,solar,batt,bioRtg);
-  document.getElementById('bioUnitsText').textContent=units+' / 100';
-  document.getElementById('valBioCrops').textContent=crops; document.getElementById('valBioSolar').textContent=solar; document.getElementById('valBioBatt').textContent=batt;
-  exp.bioSpec={ crops, solar, batt, rtgOn:bioRtg };
-
+function computeBio48h(){
+  const crops=+document.getElementById('bioCrops').value, solar=+document.getElementById('bioSolar').value, batt=+document.getElementById('bioBatt').value;
+  const rtgMode=document.getElementById('bioRtgMode').value;
   const sunMult = SITE_PROFILES[exp.siteKey].sun;
   const crewFactor = Math.max(0.25, livingCrew().length/4);
-  const pts=[]; let curBatt=batt*0.94, o2=78, tempSafe=86;
-  for(let h=0;h<=24;h++){
-    const sunCurve=(h>=6&&h<=18)?Math.sin(((h-6)/12)*Math.PI):0;
-    const solarOut=solar*sunMult*sunCurve*(bioDust?0.20:1.0);
-    const rtgOut=bioRtg?(exp.equip.rtgCore?13.0:8.5):0;
-    const demand=(h<6||h>=18?4.6:3.4)+crops*0.036;
-    curBatt=Math.max(0,Math.min(batt,curBatt+solarOut+rtgOut-demand));
-    const battPct=(batt===0&&solarOut+rtgOut<demand)?0:(curBatt/batt)*100;
-    const ledOk=(solarOut+rtgOut+curBatt)>=demand*0.8;
-    const o2Prod=(crops/72)*2.48*(ledOk?1.0:0.25);
-    o2=Math.max(5,Math.min(100,o2+o2Prod-2.4*crewFactor));
-    tempSafe=Math.max(5,Math.min(100,battPct>15?88:tempSafe-16));
-    pts.push({h,o2:Math.round(o2),batt:Math.round(battPct),temp:Math.round(tempSafe)});
-  }
-  const minB=Math.min(...pts.map(p=>p.batt)), minO=Math.min(...pts.map(p=>p.o2)), maxO=Math.max(...pts.map(p=>p.o2)), minT=Math.min(...pts.map(p=>p.temp));
-  if(!bioRtg&&!bioDust&&minB>=30&&minT>=30&&minO>=60&&maxO<=92) bioTrials[0]=true;
-  if(minO>=72&&maxO<=92&&minB>=30&&minT>=30) bioTrials[1]=true;
-  if(bioDust&&minB>=30&&minT>=30&&minO>=60&&maxO<=92) bioTrials[2]=true;
+  const pts=[]; let curBatt=batt*0.68, o2=76, temp=78;
+  let failHour=null, failMsg=null;
+  let sol1Ok=true, o2Ok=true, stormOk=true;
 
-  const labels=['Trial 1: Clear Night (RTG OFF)','Trial 2: Balanced O₂ (72–92%)','Trial 3: Dust Storm Survival'];
-  bioTrials.forEach((v,i)=>{ const el=document.getElementById('bioTrial-'+i); el.textContent=(v?'✅ ':'⬜ ')+labels[i]; el.style.borderColor=v?'var(--bio)':'var(--border)'; });
-  if(bioTrials.every(Boolean)){
-    if(!badges[5]){ awardBadge(5); showToast('🔓 Chapter 7 Unlocked: Bio-Dome Specs Carried Forward!'); }
-    unlockNextStage(7,'nextBtn-stage-6');
-  }
+  for(let h=0;h<=48;h++){
+    const inStorm = h >= 24, lh = h % 24;
+    const sunCurve = (lh <= 12) ? Math.sin((lh / 12) * Math.PI) : 0;
+    const solarOut = solar * sunMult * sunCurve * (inStorm ? 0.24 : 1.0);
+    const rtgActive = (rtgMode==='always') || (rtgMode==='storm' && inStorm);
+    const rtgOut = rtgActive ? (exp.equip.rtgCore ? 3.5 : 2.4) : 0;
+    const cropLoad = crops * (exp.equip.hydroPod ? 0.025 : 0.030);
+    const demand = (lh <= 12 ? 2.2 : (inStorm ? 4.6 : 3.6)) + cropLoad;
+    curBatt = Math.max(0, Math.min(batt, curBatt + solarOut + rtgOut - demand));
+    const battPct = (curBatt / Math.max(1,batt)) * 100;
+    const ledOk = (solarOut + rtgOut + curBatt) >= demand * 0.85;
+    const o2Prod = (crops / 70) * 2.45 * (ledOk ? 1.0 : 0.25);
+    o2 = Math.max(5, Math.min(100, o2 + o2Prod - 2.4 * crewFactor));
 
-  const ctx=bioCanvas.getContext('2d'), W=1180, H=350;
+    if(battPct <= 12) temp = Math.max(5, temp - 17);
+    else if(!inStorm && rtgActive && sunCurve > 0.45) temp = Math.min(100, temp + 4.2);
+    else temp += (80 + sunCurve*6 - temp) * 0.45;
+
+    const pt = { h, o2:Math.round(o2), batt:Math.round(battPct), temp:Math.round(temp), inStorm, sunCurve };
+    pts.push(pt);
+
+    if(pt.batt < 30){ if(!inStorm) sol1Ok=false; else stormOk=false; if(failHour===null){ failHour=h; failMsg='❌ FAILED AT '+h+'h ('+(inStorm?'Sol 2 Storm':'Sol 1 Night')+'): Battery fell to '+pt.batt+'% (<30%)! Add Battery/Solar or set RTG to Storm-Auto.'; } }
+    if(pt.temp < 30){ if(!inStorm) sol1Ok=false; else stormOk=false; if(failHour===null){ failHour=h; failMsg='❌ FAILED AT '+h+'h: Habitat froze ('+pt.temp+'% <30%)! Increase Battery & power.'; } }
+    if(pt.temp > 92){ sol1Ok=false; if(failHour===null){ failHour=h; failMsg='❌ FAILED AT '+h+'h (Clear Midday): Dome overheated ('+pt.temp+'% >92%)! Switch RTG from Always-ON to Storm-Auto.'; } }
+    if(pt.o2 > 92){ o2Ok=false; if(failHour===null){ failHour=h; failMsg='❌ FAILED AT '+h+'h: Cabin O₂ hit '+pt.o2+'% (>92% Hyperoxia Fire Risk)! Lower Crops m².'; } }
+    if(pt.o2 < 62){ o2Ok=false; if(failHour===null){ failHour=h; failMsg='❌ FAILED AT '+h+'h: Cabin O₂ dropped to '+pt.o2+'% (<62% Hypoxia)! Raise Crops m² & power LEDs.'; } }
+  }
+  if(pts[48].o2 < 70){ o2Ok=false; if(failHour===null){ failHour=48; failMsg='❌ FAILED AT 48h: Final O₂ ended at '+pts[48].o2+'% (Need 70–92%)! Raise Crops slightly.'; } }
+  return { pts, failHour, failMsg, sol1Ok, o2Ok, stormOk };
+}
+
+function startBioStressTest(){
+  bioTest.running = true; bioTest.hour = 0; bioTest.certified = false; bioTest.failMsg = null; bioTest.failHour = null;
+  document.getElementById('bioStartTestBtn').disabled = true;
+  document.getElementById('bioStatusBanner').className = 'feedback info';
+  document.getElementById('bioStatusBanner').textContent = '⏳ Running 48-Hr Certification Test (Sol 1 Clear Day/Night -> Sol 2 Global Dust Storm)...';
+  playTone(540,0.12);
+}
+
+const bioCanvas=document.getElementById('biosphereCanvas');
+bioCanvas.addEventListener('mousemove',e=>{ const r=bioCanvas.getBoundingClientRect(), mx=(e.clientX-r.left)*(bioCanvas.width/r.width), padL=60, padR=96, plotW=bioCanvas.width-padL-padR; bioHoverHour=(mx>=padL&&mx<=bioCanvas.width-padR)?Math.max(0,Math.min(48,Math.round(((mx-padL)/plotW)*48))):null; drawBioCanvas(); });
+bioCanvas.addEventListener('mouseleave',()=>{ bioHoverHour=null; drawBioCanvas(); });
+
+function updateBiosphere(changedId){
+  if(changedId){
+    const maxU=calcMaxBioUnits();
+    const rtgMode=document.getElementById('bioRtgMode').value;
+    if(getBioUnits(+document.getElementById('bioCrops').value,+document.getElementById('bioSolar').value,+document.getElementById('bioBatt').value,rtgMode)>maxU){
+      clampBioSlidersToBudget(changedId);
+      showToast('🏗️ Reached your Earned Build Budget ('+maxU+' Units)!');
+    }
+    bioTest.running=false; bioTest.certified=false; bioTest.failMsg=null; bioTest.failHour=null;
+    document.getElementById('bioStartTestBtn').disabled=false;
+  }
+  const crops=+document.getElementById('bioCrops').value, solar=+document.getElementById('bioSolar').value, batt=+document.getElementById('bioBatt').value;
+  const rtgMode=document.getElementById('bioRtgMode').value, maxU=calcMaxBioUnits(), units=getBioUnits(crops,solar,batt,rtgMode);
+  const tankU=Math.min(8,Math.floor((exp.water+exp.o2)/250));
+  document.getElementById('bioUnitsText').textContent = units+' / '+maxU;
+  document.getElementById('bioBudgetBreakdown').innerHTML =
+    '🏗️ Budget: <strong id="bioUnitsText">'+units+' / '+maxU+'</strong> Units (62 + '+(exp.parts*6)+' Crates + '+tankU+' Tank'+(exp.equip.fabLab?' + 20 Print':'')+(exp.equip.battBank?' + 8 Batt':'')+(exp.quartersStripped?' + '+(exp.quartersStripped*14)+' Strip':'')+')';
+  document.getElementById('valBioCrops').textContent=crops; document.getElementById('valBioSolar').textContent=solar; document.getElementById('valBioBatt').textContent=batt;
+  exp.bioSpec={ crops, solar, batt, rtgOn: rtgMode!=='off' };
+  drawBioCanvas();
+}
+
+function tickBioTest(dt){
+  if(currentStage!==6 || !bioTest.running) return;
+  const res = computeBio48h();
+  bioTest.hour = Math.min(48, bioTest.hour + dt*15);
+  if(res.failHour !== null && bioTest.hour >= res.failHour){
+    bioTest.running = false; bioTest.hour = res.failHour; bioTest.failMsg = res.failMsg; bioTest.failHour = res.failHour;
+    document.getElementById('bioStartTestBtn').disabled = false;
+    document.getElementById('bioStatusBanner').className = 'feedback bad';
+    document.getElementById('bioStatusBanner').textContent = res.failMsg;
+    playTone(190,0.18,'sawtooth');
+  } else if(bioTest.hour >= 48){
+    bioTest.running = false; bioTest.hour = 48; bioTest.certified = true;
+    document.getElementById('bioStartTestBtn').disabled = false;
+    document.getElementById('bioStatusBanner').className = 'feedback ok';
+    document.getElementById('bioStatusBanner').textContent = '✅ 48-HOUR BIO-DOME CERTIFIED! Sol 1 Clear Night, Safe 70–92% O₂ Loop, and Sol 2 Dust Storm passed!';
+    awardBadge(5); unlockNextStage(7,'nextBtn-stage-6');
+    showToast('🔓 Chapter 7 Unlocked: Certified Bio-Dome Blueprint Carried Forward!');
+  }
+  drawBioCanvas();
+}
+
+function drawBioCanvas(){
+  const crops=+document.getElementById('bioCrops').value, solar=+document.getElementById('bioSolar').value, batt=+document.getElementById('bioBatt').value;
+  const rtgMode=document.getElementById('bioRtgMode').value, maxU=calcMaxBioUnits(), units=getBioUnits(crops,solar,batt,rtgMode);
+  const res=computeBio48h(), pts=res.pts;
+  const maxDrawH = bioTest.running ? Math.floor(bioTest.hour) : (bioTest.failHour!==null ? bioTest.failHour : 48);
+  const viewPt = pts[Math.min(48, maxDrawH)];
+  const labels=['1. Sol 1 Clear Night','2. 70–92% O₂ Loop','3. Sol 2 Dust Storm'];
+  [bioTest.certified||(!bioTest.failMsg&&res.sol1Ok), bioTest.certified||(!bioTest.failMsg&&res.o2Ok), bioTest.certified||(!bioTest.failMsg&&res.stormOk)].forEach((v,i)=>{
+    const el=document.getElementById('bioTrial-'+i);
+    el.textContent=(bioTest.certified&&v?'✅ ':'⬜ ')+labels[i];
+    el.style.borderColor=(bioTest.certified&&v)?'var(--bio)':'var(--border)';
+  });
+
+  const ctx=bioCanvas.getContext('2d'), W=1180, H=335;
   ctx.fillStyle='#061311'; ctx.fillRect(0,0,W,H);
-  // Cutaway Dome Header
-  const sky=ctx.createLinearGradient(0,0,0,96); sky.addColorStop(0,bioDust?'#78350f':'#1f1210'); sky.addColorStop(1,bioDust?'#b45309':'#5c1f10');
-  ctx.fillStyle=sky; ctx.fillRect(0,0,W,96); ctx.fillStyle='#3b160c'; ctx.fillRect(0,82,W,14);
-  for(let p=0;p<Math.ceil(solar/20);p++){ ctx.fillStyle=bioDust?'#9a3412':'#1d4ed8'; ctx.strokeStyle='#93c5fd'; ctx.lineWidth=1.5; roundRect(ctx,60+p*46,58,36,22,3,true,true); }
-  if(bioRtg){ ctx.fillStyle='#fde047'; ctx.strokeStyle='#ef4444'; roundRect(ctx,880,56,52,26,5,true,true); ctx.fillStyle='#1f1202'; ctx.font='bold 9.5px Segoe UI'; ctx.textAlign='center'; ctx.fillText(exp.equip.rtgCore?'☢️ RTG':'☢️ AUX',906,73); }
-  ctx.beginPath(); ctx.arc(590,85,150,Math.PI,0); ctx.closePath(); ctx.fillStyle='rgba(16,185,129,0.14)'; ctx.fill(); ctx.strokeStyle='#34d399'; ctx.lineWidth=2.5; ctx.stroke();
-  const rows=Math.round((crops/115)*8);
-  for(let c=0;c<rows;c++){ const cx=465+c*32; ctx.fillStyle='#a855f7'; ctx.fillRect(cx,52,22,3); ctx.fillStyle='#22c55e'; ctx.beginPath(); ctx.arc(cx+11,72,9,0,Math.PI*2); ctx.fill(); }
-  ctx.fillStyle=maxO>92?'#fb7185':'#d1fae5'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='left';
-  ctx.fillText(maxO>92?'🔥 WARNING: O₂ EXCEEDED 92% HYPEROXIA FIRE HAZARD! Trim Crops!':'Site: '+exp.siteKey+' ('+Math.round(sunMult*100)+'% Sun) | Crew O₂ Demand: '+livingCrew().length+'/4 | Units: '+units+'/100',16,19);
+  const sky=ctx.createLinearGradient(0,0,0,92); sky.addColorStop(0,viewPt.inStorm?'#78350f':'#1f1210'); sky.addColorStop(1,viewPt.inStorm?'#b45309':'#5c1f10');
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,92); ctx.fillStyle='#3b160c'; ctx.fillRect(0,78,W,14);
+  for(let p=0;p<Math.ceil(solar/20);p++){ ctx.fillStyle=viewPt.inStorm?'#9a3412':'#1d4ed8'; ctx.strokeStyle='#93c5fd'; ctx.lineWidth=1.5; roundRect(ctx,60+p*46,54,36,22,3,true,true); }
+  if(rtgMode!=='off'){ ctx.fillStyle='#fde047'; ctx.strokeStyle='#ef4444'; roundRect(ctx,880,52,58,26,5,true,true); ctx.fillStyle='#1f1202'; ctx.font='bold 9.5px Segoe UI'; ctx.textAlign='center'; ctx.fillText(exp.equip.rtgCore?'☢️ 3.5kW':'☢️ 2.4kW',909,69); }
+  ctx.beginPath(); ctx.arc(590,82,145,Math.PI,0); ctx.closePath(); ctx.fillStyle='rgba(16,185,129,0.14)'; ctx.fill(); ctx.strokeStyle='#34d399'; ctx.lineWidth=2.5; ctx.stroke();
+  const rows=Math.round((crops/110)*8);
+  for(let c=0;c<rows;c++){ const cx=465+c*32; ctx.fillStyle='#a855f7'; ctx.fillRect(cx,50,22,3); ctx.fillStyle='#22c55e'; ctx.beginPath(); ctx.arc(cx+11,68,8.5,0,Math.PI*2); ctx.fill(); }
+  ctx.fillStyle='#d1fae5'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='left';
+  ctx.fillText('Site: '+exp.siteKey+' ('+Math.round(SITE_PROFILES[exp.siteKey].sun*100)+'% Sun) | Crew: '+livingCrew().length+'/4 | Earned Budget: '+units+'/'+maxU+' Units',16,18);
 
-  // Graph with Hyperoxia (>92%) & Hypoxia (<30%) bands + Distinct Line Symbols
-  const padL=60, padR=96, padT=110, padB=30, plotW=W-padL-padR, plotH=H-padT-padB;
-  ctx.fillStyle='#061019'; ctx.fillRect(0,96,W,H-96);
-  ctx.fillStyle='rgba(30,58,138,0.18)'; ctx.fillRect(padL,padT,(6/24)*plotW,plotH); ctx.fillRect(padL+(18/24)*plotW,padT,(6/24)*plotW,plotH);
+  const padL=60, padR=96, padT=106, padB=28, plotW=W-padL-padR, plotH=H-padT-padB;
+  ctx.fillStyle='#061019'; ctx.fillRect(0,92,W,H-92);
+  // Sol 1 Night (12-24h) + Sol 2 Global Dust Storm (24-48h) shading
+  ctx.fillStyle='rgba(30,58,138,0.18)'; ctx.fillRect(padL+(12/48)*plotW,padT,(12/48)*plotW,plotH);
+  ctx.fillStyle='rgba(180,83,9,0.18)'; ctx.fillRect(padL+(24/48)*plotW,padT,(24/48)*plotW,plotH);
+  ctx.fillStyle='rgba(30,58,138,0.22)'; ctx.fillRect(padL+(36/48)*plotW,padT,(12/48)*plotW,plotH);
+  ctx.fillStyle='#fde68a'; ctx.font='bold 10px Segoe UI'; ctx.textAlign='center';
+  ctx.fillText('☀️ SOL 1 CLEAR',padL+(12/48)*plotW,padT+12); ctx.fillText('🌪️ SOL 2 DUST STORM (-76% SUN)',padL+(36/48)*plotW,padT+12);
+
   const y30=H-padB-0.30*plotH, y92=H-padB-0.92*plotH;
   ctx.fillStyle='rgba(239,68,68,0.15)'; ctx.fillRect(padL,y30,plotW,H-padB-y30); ctx.fillRect(padL,padT,plotW,y92-padT);
   ctx.strokeStyle='#fb7185'; ctx.setLineDash([6,4]); ctx.lineWidth=1.5;
   ctx.beginPath(); ctx.moveTo(padL,y30); ctx.lineTo(W-padR,y30); ctx.moveTo(padL,y92); ctx.lineTo(W-padR,y92); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle='#fb7185'; ctx.font='bold 10.5px Segoe UI'; ctx.textAlign='left';
-  ctx.fillText('🔥 >92% O₂ HYPEROXIA FIRE HAZARD',padL+10,y92-4);
-  ctx.fillText('🚨 <30% HYPOXIA / FREEZE FAILURE ZONE',padL+10,y30+14);
+  ctx.fillStyle='#fb7185'; ctx.font='bold 10px Segoe UI'; ctx.textAlign='left';
+  ctx.fillText('🔥 >92% O₂ / TEMP DANGER',padL+8,y92-4); ctx.fillText('🚨 <30% FREEZE / HYPOXIA',padL+8,y30+13);
+
   ctx.strokeStyle='#29466e'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(padL,padT); ctx.lineTo(padL,H-padB); ctx.lineTo(W-padR,H-padB); ctx.stroke();
   ctx.fillStyle='#9db6d6'; ctx.font='10.5px Segoe UI'; ctx.textAlign='center';
-  for(let h=0;h<=24;h+=3) ctx.fillText('Sol '+h+'h',padL+(h/24)*plotW,H-10);
+  for(let h=0;h<=48;h+=6) ctx.fillText(h+'h',padL+(h/48)*plotW,H-9);
 
+  const slicePts = pts.slice(0, maxDrawH+1);
   const drawCurve=(prop,col,lbl,shape,dashed)=>{
-    ctx.strokeStyle=col; ctx.lineWidth=3; if(dashed) ctx.setLineDash([9,5]);
+    ctx.strokeStyle=col; ctx.lineWidth=2.8; if(dashed) ctx.setLineDash([8,4]);
     ctx.beginPath();
-    pts.forEach((p,i)=>{ const x=padL+(p.h/24)*plotW, y=H-padB-(p[prop]/100)*plotH; if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+    slicePts.forEach((p,i)=>{ const x=padL+(p.h/48)*plotW, y=H-padB-(p[prop]/100)*plotH; if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); });
     ctx.stroke(); ctx.setLineDash([]);
-    pts.forEach((p,i)=>{ if(i%3!==0)return; const x=padL+(p.h/24)*plotW, y=H-padB-(p[prop]/100)*plotH; ctx.fillStyle=col;
-      if(shape==='c'){ ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill(); }
-      else if(shape==='s'){ ctx.fillRect(x-3.5,y-3.5,7,7); }
-      else { ctx.beginPath(); ctx.moveTo(x,y-4.5); ctx.lineTo(x-4,y+3.5); ctx.lineTo(x+4,y+3.5); ctx.closePath(); ctx.fill(); }
+    slicePts.forEach((p,i)=>{ if(i%4!==0)return; const x=padL+(p.h/48)*plotW, y=H-padB-(p[prop]/100)*plotH; ctx.fillStyle=col;
+      if(shape==='c'){ ctx.beginPath(); ctx.arc(x,y,3.8,0,Math.PI*2); ctx.fill(); }
+      else if(shape==='s'){ ctx.fillRect(x-3,y-3,6,6); }
+      else { ctx.beginPath(); ctx.moveTo(x,y-4); ctx.lineTo(x-3.5,y+3); ctx.lineTo(x+3.5,y+3); ctx.closePath(); ctx.fill(); }
     });
-    const endY=H-padB-(pts[24][prop]/100)*plotH;
-    ctx.fillStyle=col; ctx.font='bold 11px Segoe UI'; ctx.textAlign='left'; ctx.fillText(lbl+' '+pts[24][prop]+'%',W-padR+8,endY+4);
+    const lastP=slicePts[slicePts.length-1], endY=H-padB-(lastP[prop]/100)*plotH;
+    ctx.fillStyle=col; ctx.font='bold 10.5px Segoe UI'; ctx.textAlign='left'; ctx.fillText(lbl+' '+lastP[prop]+'%',W-padR+8,endY+4);
   };
   drawCurve('o2','#34d399','O₂','c',false);
   drawCurve('batt','#38bdf8','Batt','s',true);
   drawCurve('temp','#fbbf24','Temp','t',false);
 
+  if(bioTest.running){
+    const sx=padL+(bioTest.hour/48)*plotW;
+    ctx.strokeStyle='#ffffff'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(sx,padT); ctx.lineTo(sx,H-padB); ctx.stroke();
+  }
   if(bioHoverHour!==null&&pts[bioHoverHour]){
-    const p=pts[bioHoverHour], hx=padL+(p.h/24)*plotW;
+    const p=pts[bioHoverHour], hx=padL+(p.h/48)*plotW;
     ctx.strokeStyle='rgba(255,255,255,0.45)'; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(hx,padT); ctx.lineTo(hx,H-padB); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle='rgba(8,14,26,0.92)'; ctx.strokeStyle='#34d399'; roundRect(ctx,W/2-220,padT-16,440,20,6,true,true);
-    ctx.fillStyle='#eef6ff'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='center'; ctx.fillText('Sol '+p.h+'h | O₂: '+p.o2+'% | Battery: '+p.batt+'% | Temp: '+p.temp+'%',W/2,padT-2);
+    ctx.fillStyle='rgba(8,14,26,0.92)'; ctx.strokeStyle='#34d399'; roundRect(ctx,W/2-230,padT-16,460,20,6,true,true);
+    ctx.fillStyle='#eef6ff'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='center'; ctx.fillText('Hour '+p.h+'h | O₂: '+p.o2+'% | Battery: '+p.batt+'% | Temp: '+p.temp+'%',W/2,padT-2);
   }
 }
 
@@ -2024,9 +2144,10 @@ function useColonyPart(){
 }
 function useColonyMed(){
   if(exp.meds<=0||!col.running) return;
-  exp.meds--; col.morale=Math.min(100,col.morale+18);
-  livingCrew().forEach(c=>{ c.hp=Math.min(100,c.hp+18); });
-  renderManifestStrip(); updateColonyHUD(); showToast('🩺 Medkit boosted Crew Health & Morale +18%!');
+  const boost = exp.equip.autoMed ? 26 : 18;
+  exp.meds--; col.morale=Math.min(100,col.morale+boost);
+  livingCrew().forEach(c=>{ c.hp=Math.min(100,c.hp+boost); });
+  renderManifestStrip(); updateColonyHUD(); showToast('🩺 Medkit boosted Crew Health & Morale +'+boost+'%!');
 }
 function selectColTool(t){ col.tool=t; for(let i=0;i<4;i++)document.getElementById('colTool-'+i).classList.toggle('active',i===t); playTone(460,0.05); }
 function toggleColonySpeed(){ col.speed=col.speed===1?2:1; document.getElementById('colSpeedBtn').textContent='⏩ '+col.speed+'×'; }
@@ -2057,7 +2178,7 @@ function initColonyRun(){
   col.o2   =Math.max(52,Math.min(96,Math.round(50+exp.o2/12)));
   col.power=Math.max(52,Math.min(96,Math.round(55+exp.bioSpec.batt*0.35-(exp.roverTowPenalty?12:0))));
   const avgHp=livingCrew().length?livingCrew().reduce((s,c)=>s+c.hp,0)/livingCrew().length:80;
-  col.morale=Math.max(48,Math.min(95,Math.round(avgHp*0.6+exp.fitness*0.35)));
+  col.morale=Math.max(40,Math.min(95,Math.round(avgHp*0.6+exp.fitness*0.35-(exp.quartersStripped||0)*14)));
   col.ap=hasLivingRole('Pilot')?3:2;
   document.getElementById('colDilemmaBox').classList.remove('open'); document.getElementById('colResultBanner').className='feedback';
   updateColonySupplyBtns();
@@ -2100,16 +2221,17 @@ function stepColonySol(isTrap=false){
   const effMine=hr.mine*scale, effCrop=hr.crop*scale, effMaint=hr.maint*scale, effRest=hr.rest*scale;
   const solarScale=0.75+exp.bioSpec.solar/110, cropScale=0.82+exp.bioSpec.crops/220;
   const hasRtg=exp.equip.rtgCore||exp.bioSpec.rtgOn;
-  const hasHydro=exp.equip.hydroPod, botMult=hasLivingRole('Botanist')?1.15:1.0, geoMult=hasLivingRole('Geologist')?1.18:1.0, engDust=hasLivingRole('Engineer')?0.82:1.0, medRest=hasLivingRole('Medic')?1.18:1.0;
+  const hasHydro=exp.equip.hydroPod, botMult=hasLivingRole('Botanist')?1.15:1.0, geoMult=(hasLivingRole('Geologist')?1.18:1.0)*(exp.equip.iceDrill?1.30:1.0);
+  const engDust=(hasLivingRole('Engineer')?0.82:1.0)*(exp.equip.fabLab?0.82:1.0), medRest=(hasLivingRole('Medic')?1.18:1.0)*(exp.equip.autoMed?1.15:1.0);
 
   col.dust=Math.min(92, col.dust+Math.max(0.25,(2.65*st.dust*engDust)-effMaint*0.08));
   const solarEff=(1-col.dust/115)*st.sun*(inStorm?0.22:1.0);
-  const powerGen=2.55*solarScale*solarEff+(hasRtg?(exp.equip.rtgCore?1.25:0.85):0);
+  const powerGen=2.55*solarScale*solarEff+(hasRtg?(exp.equip.rtgCore?0.65:0.45):0);
   const powerDrain=1.85+effMine*0.032+(inStorm?0.95:0);
 
   col.power=Math.max(0,Math.min(100,col.power+powerGen-powerDrain));
   col.water=Math.max(0,Math.min(100,col.water+effMine*0.145*st.ice*geoMult-effCrop*0.015-2.95));
-  col.o2   =Math.max(0,Math.min(100,col.o2+effMine*0.072*st.ice+effCrop*0.068*cropScale-3.2));
+  col.o2   =Math.max(0,Math.min(100,col.o2+effMine*0.072*st.ice*(exp.equip.iceDrill?1.2:1.0)+effCrop*0.068*cropScale-3.2));
   col.food =Math.max(0,Math.min(100,col.food+effCrop*0.132*cropScale*(hasHydro?1.2:1.0)*botMult-3.0));
   const toxicSeep=(st.toxic&&effMaint<24)?0.35:0;
   col.morale=Math.max(0,Math.min(100,col.morale+effRest*0.135*medRest-2.85-(inStorm?0.35:0)-(!st.shield?0.15:0)-toxicSeep));
@@ -2222,7 +2344,7 @@ function saveProgress(){
   try{
     localStorage.setItem(STORAGE_KEY,JSON.stringify({
       name:document.getElementById('studentNameInput').value, period:document.getElementById('studentPeriodInput').value,
-      currentStage, unlockedStage, badges, testedOpenLoopTrap, exp, evaPods:eva.pods, roverConfirmed:rover.siteConfirmed, bioTrials, colTrap:col.trapTested, colWon:col.won100, cerVerified, attemptHistory
+      currentStage, unlockedStage, badges, testedOpenLoopTrap, exp, evaPods:eva.pods, roverConfirmed:rover.siteConfirmed, bioCertified:bioTest.certified, colTrap:col.trapTested, colWon:col.won100, cerVerified, attemptHistory
     }));
   }catch(e){}
 }
@@ -2240,7 +2362,7 @@ function loadProgress(){
       if(d.exp) Object.assign(exp,d.exp);
       if(Array.isArray(d.evaPods)&&d.evaPods.length) eva.pods=d.evaPods;
       if(d.roverConfirmed){ rover.siteConfirmed=true; for(let i=0;i<6;i++)rover.scanned.add(i); updateRoverHUD(); }
-      if(Array.isArray(d.bioTrials)) d.bioTrials.forEach((v,i)=>bioTrials[i]=v);
+      if(d.bioCertified) bioTest.certified=true;
       if(d.colTrap) col.trapTested=true; if(d.colWon) col.won100=true; if(d.cerVerified) cerVerified=true;
       if(Array.isArray(d.attemptHistory)) attemptHistory=d.attemptHistory;
       if(unlockedStage>1||attemptHistory.length>0) closeIntroMovie();
@@ -2253,9 +2375,10 @@ function resetAllProgress(){
   badges.fill(false); for(let i=0;i<8;i++)document.getElementById('badge-'+i).classList.remove('earned');
   unlockedStage=1; currentStage=1; testedOpenLoopTrap=false;
   exp.crew=[{name:'Maya',role:'Botanist',hp:100,alive:true},{name:'Leo',role:'Engineer',hp:100,alive:true},{name:'Jun',role:'Medic',hp:100,alive:true},{name:'Zara',role:'Pilot',hp:100,alive:true}];
-  exp.water=900; exp.food=1000; exp.o2=700; exp.parts=3; exp.meds=2; exp.siteKey='SE Terrace'; exp.edlFuel=85; exp.roverTowPenalty=false;
+  exp.water=900; exp.food=1000; exp.o2=700; exp.parts=3; exp.meds=2; exp.siteKey='SE Terrace'; exp.edlFuel=85; exp.roverTowPenalty=false; exp.quartersStripped=0;
   initEvaPods(); eva.won=false; rover.scanned.clear(); rover.siteConfirmed=false; rover.batt=100; updateRoverHUD();
-  bioTrials[0]=bioTrials[1]=bioTrials[2]=false; col.trapTested=false; col.won100=false; cerVerified=false; attemptHistory=[];
+  bioTest.running=false; bioTest.certified=false; bioTest.failMsg=null; bioTest.failHour=null;
+  col.trapTested=false; col.won100=false; cerVerified=false; attemptHistory=[];
   for(let i=1;i<=7;i++){ const nb=document.getElementById('nextBtn-stage-'+i); if(nb){ nb.classList.add('hidden'); nb.classList.remove('btn-next-ready'); } }
   document.getElementById('studentNameInput').value=''; document.getElementById('studentPeriodInput').value='';
   updateSurvivalScore(); updateBiosphere(); goToStage(1);
@@ -2318,6 +2441,7 @@ function loop(now){
   tickEdl(dt);   if(currentStage===3) drawEdlCanvas();
   tickEva(dt);   if(currentStage===4) drawEvaCanvas(tSec);
   tickRover(dt); if(currentStage===5) drawRoverCanvas();
+  tickBioTest(dt);
   tickColony(dt);if(currentStage===7) drawColonyCanvas(tSec);
   requestAnimationFrame(loop);
 }
