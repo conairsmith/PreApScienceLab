@@ -2255,4 +2255,418 @@ function drawBioCanvas(){
   }
 
   if(!bioTest.hasTested){
-    [{v:pts[0].o2,c:'#34d399'},{v:pts[0].batt,c:'#38bdf8'},{v:pts[0].
+    [{v:pts[0].o2,c:'#34d399'},{v:pts[0].batt,c:'#38bdf8'},{v:pts[0].temp,c:'#fbbf24'}].forEach(d=>{
+      ctx.fillStyle=d.c; ctx.beginPath(); ctx.arc(padL,H-padB-(d.v/100)*plotH,5,0,Math.PI*2); ctx.fill();
+    });
+    ctx.fillStyle='#eef6ff'; ctx.font='bold 14px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('Adjust sliders, then click "▶️ Start 48-Hr Bio-Dome Test!" above to simulate!', padL+plotW/2, padT+plotH/2);
+    return;
+  }
+
+  const slicePts = pts.slice(0, maxDrawH+1);
+  const drawCurve=(prop,col,lbl,shape,dashed)=>{
+    ctx.strokeStyle=col; ctx.lineWidth=2.8; if(dashed) ctx.setLineDash([8,4]);
+    ctx.beginPath();
+    slicePts.forEach((p,i)=>{ const x=padL+(p.h/48)*plotW, y=H-padB-(p[prop]/100)*plotH; if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+    ctx.stroke(); ctx.setLineDash([]);
+    slicePts.forEach((p,i)=>{ if(i%4!==0)return; const x=padL+(p.h/48)*plotW, y=H-padB-(p[prop]/100)*plotH; ctx.fillStyle=col;
+      if(shape==='c'){ ctx.beginPath(); ctx.arc(x,y,3.8,0,Math.PI*2); ctx.fill(); }
+      else if(shape==='s'){ ctx.fillRect(x-3,y-3,6,6); }
+      else { ctx.beginPath(); ctx.moveTo(x,y-4); ctx.lineTo(x-3.5,y+3); ctx.lineTo(x+3.5,y+3); ctx.closePath(); ctx.fill(); }
+    });
+    const lastP=slicePts[slicePts.length-1], endY=H-padB-(lastP[prop]/100)*plotH;
+    ctx.fillStyle=col; ctx.font='bold 10.5px Segoe UI'; ctx.textAlign='left'; ctx.fillText(lbl+' '+lastP[prop]+'%',W-padR+8,endY+4);
+  };
+  drawCurve('o2','#34d399','O₂','c',false);
+  drawCurve('batt','#38bdf8','Batt','s',true);
+  drawCurve('temp','#fbbf24','Temp','t',false);
+
+  if(bioTest.running){
+    const sx=padL+(bioTest.hour/48)*plotW;
+    ctx.strokeStyle='#ffffff'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(sx,padT); ctx.lineTo(sx,H-padB); ctx.stroke();
+  }
+  if(bioHoverHour!==null&&pts[bioHoverHour]){
+    const p=pts[bioHoverHour], hx=padL+(p.h/48)*plotW;
+    ctx.strokeStyle='rgba(255,255,255,0.45)'; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(hx,padT); ctx.lineTo(hx,H-padB); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='rgba(8,14,26,0.92)'; ctx.strokeStyle='#34d399'; roundRect(ctx,W/2-230,padT-16,460,20,6,true,true);
+    ctx.fillStyle='#eef6ff'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='center'; ctx.fillText('Hour '+p.h+'h | O₂: '+p.o2+'% | Battery: '+p.batt+'% | Temp: '+p.temp+'%',W/2,padT-2);
+  }
+}
+
+// ===================== STAGE 7: 100-SOL COLONY WITH FULL CARRYOVER =====================
+const colDilemmas = [
+  { sol:15, title:'⚖️ Sol 15: Perchlorate Airlock Seal',
+    text:'Fine abrasive Martian dust is leaking through your main EVA airlock!',
+    makeOpts:()=>[
+      { lbl:'🔧 Engineer Re-machined Seal (Free w/ Engineer)', fx:'[0 Cost -> +14% Power/Seals]',
+        lockedReason:!hasLivingRole('Engineer')?'🔒 LOCKED: Requires Living Engineer ('+roleStatusLabel('Engineer')+')':'',
+        fn:()=>{ col.power=Math.min(100,col.power+14); } },
+      { lbl:'🔩 Rebuild w/ 1 Spare Crate', fx:'[Cost: -1 🔩 Crate -> +16% Power]',
+        lockedReason:exp.parts<=0?'🔒 LOCKED: 0 Spare Crates left!':'',
+        fn:()=>{ exp.parts--; col.power=Math.min(100,col.power+16); } },
+      { lbl:'⚠️ Push Dirty Shifts Outside (-10% Morale, +12% Ice Water)', fx:'[Crew Injury Risk: -16 HP 1 Crew]', lockedReason:'',
+        fn:()=>{ col.water=Math.min(100,col.water+12); col.morale=Math.max(1,col.morale-10); damageRandomLivingCrew(16,'Perchlorate Cough','colony'); } }
+    ] },
+  { sol:48, title:'⚖️ Sol 48: Peak Global Dust Storm Blackout!',
+    text:'Sunlight crashed 78% across Jezero! Heaters or Grow LEDs must yield!',
+    makeOpts:()=>[
+      { lbl:'☢️ Divert Nuclear RTG / Aux Core Surge', fx:'[RTG Active -> +15% Power & +8% Food]',
+        lockedReason:(!exp.equip.rtgCore&&!exp.bioSpec.rtgOn)?'🔒 LOCKED: No RTG or Aux Core enabled!':'',
+        fn:()=>{ col.power=Math.min(100,col.power+15); col.food=Math.min(100,col.food+8); } },
+      { lbl:'Dim Crop LEDs to Protect Heaters (-12% Food, +16% Power)', fx:'[Safe Compromise]', lockedReason:'',
+        fn:()=>{ col.food=Math.max(1,col.food-12); col.power=Math.min(100,col.power+16); } },
+      { lbl:'⚠️ Keep Crop LEDs Max (-16% Power, -14% Morale)', fx:'[Blackout Freeze Risk!]', lockedReason:'',
+        fn:()=>{ col.power=Math.max(1,col.power-16); col.morale=Math.max(1,col.morale-14); } }
+    ] },
+  { sol:68, title:'☀️ Sol 68: Intense Solar Proton Flare!',
+    text:'An X-class flare hits Jezero Crater! Radiation alarms are blaring across Base Alpha!',
+    makeOpts:()=>{
+      const safeRoof = SITE_PROFILES[exp.siteKey].shield || exp.shield>=1200;
+      return [
+        { lbl:'🛡️ Evacuate Beneath Lava-Tube / Canyon / Heavy Vault', fx:'[100% Protected: 0 Injury!]',
+          lockedReason:!safeRoof?'🔒 LOCKED: '+exp.siteKey+' is EXPOSED (No Lava-Tube / Heavy Vault)!':'',
+          fn:()=>{ showToast('🛡️ Natural radiation cover kept all crew 100% safe!'); } },
+        { lbl:'🩺 Flight Medic Treats Exposed Crew', fx:hasLivingRole('Medic')?'[Medic Free: -10 HP]':'[Cost: -1 Medkit -> -14 HP]',
+          lockedReason:(!hasLivingRole('Medic')&&exp.meds<=0)?'🔒 LOCKED: Need Medic or 1 Medkit (0 left!)':'',
+          fn:()=>{ if(!hasLivingRole('Medic')) exp.meds--; damageRandomLivingCrew(12,'Flare Burns','colony'); } },
+        { lbl:'⚠️ Huddle in Thin Glass Dome (EXPOSED!)', fx:'[Heavy Dose: -32 HP Random Crew, -15% Morale]', lockedReason:'',
+          fn:()=>{ col.morale=Math.max(1,col.morale-15); damageRandomLivingCrew(32,'Solar Proton Flare','colony'); } }
+      ];
+    } }
+];
+
+const col = { running:false, paused:false, speed:1, sol:0, acc:0, dust:10, o2:85, water:85, food:85, power:85, morale:85, ap:2, maxAp:4, tool:0, dilemmaOpen:false, activeDilemma:null, shown:[], trapTested:false, won100:false };
+const colBuildings = [{name:'☀️ Solar',x:125,y:230,tip:'Brush Dust!'},{name:'⛏️ Ice Drill',x:295,y:160,tip:'Surge H₂O!'},{name:'🏠 Base Hab',x:445,y:242,tip:'Seal Base!'},{name:'🌱 Bio-Dome',x:620,y:220,tip:'Feast Crops!'}];
+
+function maxShiftHours(){ return Math.max(25, livingCrew().length * 25); }
+function updateColonyCarryBanner(){
+  const p = SITE_PROFILES[exp.siteKey];
+  document.getElementById('colonyCarryBanner').innerHTML =
+    '<strong>Carryover:</strong> '+livingCrew().length+'/4 Crew ('+maxShiftHours()+' shift hrs) | <strong>'+exp.siteKey+'</strong> (Ice '+p.ice+'×, Sun '+p.sun+'×) | Dome '+exp.bioSpec.crops+'m²/'+exp.bioSpec.solar+'kW/'+exp.bioSpec.batt+'kWh';
+  updateColonySupplyBtns();
+}
+function updateColonySupplyBtns(){
+  const pb=document.getElementById('colUsePartBtn'), mb=document.getElementById('colUseMedBtn');
+  pb.disabled = exp.parts<=0 || !col.running; pb.textContent='🔩 Use Crate (+18% Pwr, 0% Dust) ['+exp.parts+']';
+  mb.disabled = exp.meds<=0 || !col.running; mb.textContent='🩺 Use Medkit (+18% Morale/HP) ['+exp.meds+']';
+}
+function useColonyPart(){
+  if(exp.parts<=0||!col.running) return;
+  exp.parts--; col.dust=0; col.power=Math.min(100,col.power+18);
+  renderManifestStrip(); updateColonyHUD(); showToast('🔩 Spare Crate installed (+18% Power, Dust 0%)!');
+}
+function useColonyMed(){
+  if(exp.meds<=0||!col.running) return;
+  const boost = exp.equip.autoMed ? 26 : 18;
+  exp.meds--; col.morale=Math.min(100,col.morale+boost);
+  livingCrew().forEach(c=>{ c.hp=Math.min(100,c.hp+boost); });
+  renderManifestStrip(); updateColonyHUD(); showToast('🩺 Medkit boosted Crew Health & Morale +'+boost+'%!');
+}
+function selectColTool(t){ col.tool=t; for(let i=0;i<4;i++)document.getElementById('colTool-'+i).classList.toggle('active',i===t); playTone(460,0.05); }
+function toggleColonySpeed(){ col.speed=col.speed===1?2:1; document.getElementById('colSpeedBtn').textContent='⏩ '+col.speed+'×'; }
+function toggleColonyPause(){ if(!col.running)return; col.paused=!col.paused; document.getElementById('colPauseBtn').textContent=col.paused?'▶️ Resume':'⏸️ Pause'; }
+
+function updateColonyHours(changed){
+  const maxH=maxShiftHours(), ids=['hrMine','hrCrop','hrMaint','hrRest'];
+  let sum=ids.reduce((s,id)=>s+(+document.getElementById(id).value),0);
+  if(sum>maxH){
+    if(changed){ const el=document.getElementById(changed); el.value=Math.max(0,(+el.value)-(sum-maxH)); }
+    else { ids.forEach(id=>{ const el=document.getElementById(id); el.value=Math.floor(+el.value*(maxH/sum)); }); }
+    sum=ids.reduce((s,id)=>s+(+document.getElementById(id).value),0);
+  }
+  document.getElementById('valHrMine').textContent=document.getElementById('hrMine').value;
+  document.getElementById('valHrCrop').textContent=document.getElementById('hrCrop').value;
+  document.getElementById('valHrMaint').textContent=document.getElementById('hrMaint').value;
+  document.getElementById('valHrRest').textContent=document.getElementById('hrRest').value;
+  document.getElementById('hrUsed').textContent=sum+' / '+maxH+' hrs';
+  const bal=sum<=maxH&&(+document.getElementById('hrMaint').value)>=Math.round(maxH*0.18)&&(+document.getElementById('hrMine').value)>=Math.round(maxH*0.18);
+  document.getElementById('colonyChip-1').textContent=(bal?'✅ ':'')+'Balanced ('+livingCrew().length+' Crew)';
+  document.getElementById('colonyChip-1').style.borderColor=bal?'var(--bio)':'var(--border)';
+}
+function getHours(){ return { mine:+document.getElementById('hrMine').value, crop:+document.getElementById('hrCrop').value, maint:+document.getElementById('hrMaint').value, rest:+document.getElementById('hrRest').value }; }
+function initColonyRun(){
+  col.sol=0; col.acc=0; col.dust=12; col.dilemmaOpen=false; col.shown=[];
+  col.water=Math.max(48,Math.min(96,Math.round(45+exp.water/22)));
+  col.food =Math.max(48,Math.min(96,Math.round(45+exp.food/14)));
+  col.o2   =Math.max(52,Math.min(96,Math.round(50+exp.o2/12)));
+  col.power=Math.max(52,Math.min(96,Math.round(55+exp.bioSpec.batt*0.35-(exp.roverTowPenalty?12:0))));
+  const avgHp=livingCrew().length?livingCrew().reduce((s,c)=>s+c.hp,0)/livingCrew().length:80;
+  col.morale=Math.max(40,Math.min(95,Math.round(avgHp*0.6+exp.fitness*0.35-(exp.quartersStripped||0)*14)));
+  col.ap=hasLivingRole('Pilot')?3:2;
+  document.getElementById('colDilemmaBox').classList.remove('open'); document.getElementById('colResultBanner').className='feedback';
+  updateColonySupplyBtns();
+}
+function applySolarDustTrap(){
+  const maxH=maxShiftHours();
+  document.getElementById('hrMine').value=Math.min(50,Math.floor(maxH*0.5)); document.getElementById('hrCrop').value=Math.min(50,Math.floor(maxH*0.5));
+  document.getElementById('hrMaint').value=0; document.getElementById('hrRest').value=0;
+  updateColonyHours(); col.trapTested=true; awardBadge(6);
+  initColonyRun(); col.running=false; for(let s=1;s<=45;s++){ if(!stepColonySol(true)) break; } updateColonyHUD();
+}
+function runColonyForecast(){
+  initColonyRun(); col.running=false; let survived=true;
+  for(let s=1;s<=25;s++){ if(!stepColonySol(false)){ survived=false; break; } }
+  updateColonyHUD(); const b=document.getElementById('colResultBanner');
+  if(!survived){ b.className='feedback bad'; b.textContent='📊 25-Sol Forecast: Collapsed before Sol 25! Rebalance Maint & Ice Mining!'; }
+  else if(col.power<55||col.morale<55){ b.className='feedback info'; b.textContent='📊 25-Sol Forecast Tight: Power '+Math.round(col.power)+'%, Morale '+Math.round(col.morale)+'%. Watch Sol 38 Storm!'; }
+  else { b.className='feedback ok'; b.textContent='📊 25-Sol Forecast Strong! Press 🎮 Start 100-Sol Trail!'; }
+}
+function startColonySim(){ initColonyRun(); col.running=true; col.paused=false; document.getElementById('colPauseBtn').textContent='⏸️ Pause'; playTone(540,0.12); updateColonyHUD(); }
+
+const colCanvas=document.getElementById('colonyCanvas');
+colCanvas.addEventListener('click',()=>{
+  if(!col.running) return;
+  const cost=col.tool===3?2:1;
+  if(col.ap<cost){ showToast('⚡ Need '+cost+' Colony AP!'); playTone(190,0.1,'sawtooth'); return; }
+  col.ap-=cost;
+  if(col.tool===0){ col.dust=0; col.power=Math.min(100,col.power+12); showToast('🧹 Brushed Solar (Dust 0%, +12% Power)!'); }
+  else if(col.tool===1){ col.water=Math.min(100,col.water+22); col.o2=Math.min(100,col.o2+18); col.power=Math.max(5,col.power-10); showToast('⛏️ Ice Surge (+22% H₂O, +18% O₂)!'); }
+  else if(col.tool===2){ col.power=Math.min(100,col.power+15); col.o2=Math.min(100,col.o2+8); showToast('🔧 Sealed Airlocks (+15% Pwr, +8% O₂)!'); }
+  else { col.food=Math.min(100,col.food+25); col.morale=Math.min(100,col.morale+14); showToast('🥔 Harvest Feast (+25% Food, +14% Morale)!'); }
+  playTone(690,0.1); updateColonyHUD();
+});
+
+function stepColonySol(isTrap=false){
+  col.sol++; if(col.running&&col.sol%5===0&&col.ap<col.maxAp) col.ap++;
+  const hr=getHours(), inStorm=col.sol>=38&&col.sol<=58;
+  if(col.running&&col.sol===59) awardBadge(6);
+  const st=SITE_PROFILES[exp.siteKey], scale=100/maxShiftHours();
+  const effMine=hr.mine*scale, effCrop=hr.crop*scale, effMaint=hr.maint*scale, effRest=hr.rest*scale;
+  const solarScale=0.75+exp.bioSpec.solar/110, cropScale=0.82+exp.bioSpec.crops/220;
+  const hasRtg=exp.equip.rtgCore||exp.bioSpec.rtgOn;
+  const hasHydro=exp.equip.hydroPod, botMult=hasLivingRole('Botanist')?1.15:1.0, geoMult=(hasLivingRole('Geologist')?1.18:1.0)*(exp.equip.iceDrill?1.30:1.0);
+  const engDust=(hasLivingRole('Engineer')?0.82:1.0)*(exp.equip.fabLab?0.82:1.0), medRest=(hasLivingRole('Medic')?1.18:1.0)*(exp.equip.autoMed?1.15:1.0);
+
+  col.dust=Math.min(92, col.dust+Math.max(0.25,(2.65*st.dust*engDust)-effMaint*0.08));
+  const solarEff=(1-col.dust/115)*st.sun*(inStorm?0.22:1.0);
+  const powerGen=2.55*solarScale*solarEff+(hasRtg?(exp.equip.rtgCore?0.65:0.45):0);
+  const powerDrain=1.85+effMine*0.032+(inStorm?0.95:0);
+
+  col.power=Math.max(0,Math.min(100,col.power+powerGen-powerDrain));
+  col.water=Math.max(0,Math.min(100,col.water+effMine*0.145*st.ice*geoMult-effCrop*0.015-2.95));
+  col.o2   =Math.max(0,Math.min(100,col.o2+effMine*0.072*st.ice*(exp.equip.iceDrill?1.2:1.0)+effCrop*0.068*cropScale-3.2));
+  col.food =Math.max(0,Math.min(100,col.food+effCrop*0.132*cropScale*(hasHydro?1.2:1.0)*botMult-3.0));
+  const toxicSeep=(st.toxic&&effMaint<24)?0.35:0;
+  col.morale=Math.max(0,Math.min(100,col.morale+effRest*0.135*medRest-2.85-(inStorm?0.35:0)-(!st.shield?0.15:0)-toxicSeep));
+
+  let failCause=null, failSci='';
+  if(col.power<=0){ failCause='Colony Froze During '+(inStorm?'Global Dust Storm':'Power Blackout')+' on Sol '+col.sol+'!'; failSci='Site sun ('+st.sun+'×) & dust ('+Math.round(col.dust)+'%) choked power. Raise <strong>Solar Brush</strong>, spend <strong>🔩 Crates</strong>, and click <strong>🧹 Brush Solar</strong>!'; }
+  else if(col.water<=0){ failCause='Ice Tanks Ran Dry on Sol '+col.sol+'!'; failSci='Your chosen site ('+exp.siteKey+') has '+st.ice+'× ice yield. Increase <strong>Ice Mining</strong> or spend ⛏️ Ice Surge AP!'; }
+  else if(col.o2<=0){ failCause='Cabin O₂ Plunged on Sol '+col.sol+'!'; failSci='Balance Ice Electrolysis & Greenhouse Photosynthesis.'; }
+  else if(col.food<=0){ failCause='Greenhouse Famine Ended Colony on Sol '+col.sol+'!'; failSci='Increase Greenhouse Crop hours or spend 🥔 Harvest Feast AP.'; }
+  else if(col.morale<=0||livingCrew().length===0){ failCause='Crew Collapse on Sol '+col.sol+'!'; failSci='Protect crew from dust/radiation & spend Medkits / Rest hours.'; }
+
+  if(failCause){
+    col.running=false;
+    if(!isTrap){ recordAttempt('Lost Sol '+col.sol+' — '+failCause); triggerEpitaph('colony','COLONY LOST ON SOL '+col.sol,failCause,failSci); }
+    else { document.getElementById('colResultBanner').className='feedback bad'; document.getElementById('colResultBanner').textContent='🚨 Solar-Only Trap: '+failCause+' Balance all shifts and press 🎮 Start 100-Sol Trail!'; }
+    return false;
+  }
+  return true;
+}
+function tickColony(dt){
+  if(!col.running||col.paused||col.dilemmaOpen) return;
+  col.acc+=dt; const stepSec=col.speed===2?0.2:0.42; if(col.acc<stepSec) return; col.acc=0;
+  if([15,48,68].includes(col.sol)&&!col.shown.includes(col.sol)){
+    const dl=colDilemmas.find(x=>x.sol===col.sol);
+    if(dl){
+      col.shown.push(dl.sol); col.dilemmaOpen=true; col.paused=true; col.activeDilemma=dl;
+      document.getElementById('colDilemmaTitle').textContent=dl.title; document.getElementById('colDilemmaText').textContent=dl.text;
+      document.getElementById('colDilemmaSupplies').innerHTML='<strong>Available:</strong> 📍 '+exp.siteKey+' | 🔩 '+exp.parts+' Parts | 🩺 '+exp.meds+' Meds | '+livingCrew().map(c=>c.name+'('+c.role+' '+Math.round(c.hp)+'%)').join(', ');
+      const ch=document.getElementById('colDilemmaChoices'); ch.innerHTML='';
+      dl.makeOpts().forEach(o=>{
+        const btn=document.createElement('button'), locked=!!o.lockedReason;
+        btn.className='choice-btn'+(locked?' choice-locked':''); btn.disabled=locked;
+        btn.innerHTML='<span class="ch-main">'+o.lbl+'</span><span class="ch-fx">'+(locked?o.lockedReason:o.fx)+'</span>';
+        if(!locked) btn.onclick=()=>{ o.fn(); col.dilemmaOpen=false; col.paused=false; col.activeDilemma=null; document.getElementById('colDilemmaBox').classList.remove('open'); playTone(580,0.1); renderManifestStrip(); updateColonyHUD(); };
+        ch.appendChild(btn);
+      });
+      document.getElementById('colDilemmaBox').classList.add('open'); playTone(500,0.12); return;
+    }
+  }
+  if(!stepColonySol(false)){ updateColonyHUD(); return; }
+  updateColonyHUD();
+  if(col.sol>=100){
+    col.running=false;
+    if(col.morale>=50 && livingCrew().length>=1){
+      col.won100=true; awardBadge(6); awardBadge(7);
+      recordAttempt('🏆 SURVIVED 100 SOLS at '+exp.siteKey+' ('+livingCrew().length+'/4 crew alive, Morale '+Math.round(col.morale)+'%)');
+      document.getElementById('colResultBanner').className='feedback ok';
+      document.getElementById('colResultBanner').textContent='🏆 CONGRATULATIONS! '+livingCrew().length+'/4 crew survived 100 Sols! Click "📜 Sign Mars Pioneer Charter" above!';
+      const cb=document.getElementById('nextBtn-stage-7'); cb.classList.remove('hidden'); cb.classList.add('btn-next-ready');
+      saveProgress();
+    } else {
+      recordAttempt('Sol 100 Low Morale ('+Math.round(col.morale)+'%)');
+      triggerEpitaph('colony','CREW EVACUATED AT SOL 100','Health & Morale fell to '+Math.round(col.morale)+'% (Need ≥50%)','Increase Rest hours or spend Medkits/Harvest Feasts!');
+    }
+  }
+}
+function updateColonyHUD(){
+  const setM=(v,b,val)=>{ document.getElementById(v).textContent=Math.round(val)+'%'; document.getElementById(b).style.width=Math.max(0,Math.min(100,val))+'%'; };
+  setM('colValO2','colBarO2',col.o2); setM('colValWater','colBarWater',col.water); setM('colValFood','colBarFood',col.food);
+  setM('colValPower','colBarPower',col.power); setM('colValMorale','colBarMorale',col.morale);
+  document.getElementById('colDayText').textContent=col.sol; document.getElementById('colApText').textContent=col.ap;
+  updateColonySupplyBtns(); drawColonyCanvas();
+}
+function drawColonyCanvas(tSec=performance.now()/1000){
+  const ctx=colCanvas.getContext('2d'), W=740, H=350, inStorm=col.sol>=38&&col.sol<=58;
+  const sky=ctx.createLinearGradient(0,0,0,H); sky.addColorStop(0,inStorm?'#5c2808':'#2c100a'); sky.addColorStop(0.55,inStorm?'#9a4a12':'#7c2d12'); sky.addColorStop(1,'#451a0e');
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+  ctx.beginPath(); ctx.arc(80+((col.sol*19)%580),74,15,0,Math.PI*2); ctx.fillStyle=inStorm?'rgba(253,224,71,0.3)':'rgba(253,224,71,0.85)'; ctx.fill();
+  ctx.fillStyle='#541b0e'; ctx.beginPath(); ctx.moveTo(0,210); ctx.lineTo(140,160); ctx.lineTo(270,192); ctx.lineTo(440,148); ctx.lineTo(590,185); ctx.lineTo(740,164); ctx.lineTo(740,350); ctx.lineTo(0,350); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#3d150c'; ctx.fillRect(0,248,W,102);
+  ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(125,230); ctx.lineTo(445,242); ctx.moveTo(295,160); ctx.lineTo(445,242); ctx.moveTo(445,242); ctx.lineTo(620,220); ctx.stroke();
+  ctx.fillStyle='#1d4ed8'; roundRect(ctx,78,200,94,38,5,true,false); ctx.fillStyle='rgba(154,52,18,'+(col.dust/105)+')'; roundRect(ctx,78,200,94,38,5,true,false);
+  ctx.strokeStyle=col.dust>40?'#ef4444':'#93c5fd'; ctx.lineWidth=2; ctx.strokeRect(78,200,94,38);
+  ctx.fillStyle='#38bdf8'; roundRect(ctx,268,165,54,18,4,true,false); ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(280,165); ctx.lineTo(295,122); ctx.lineTo(310,165); ctx.stroke();
+  if(SITE_PROFILES[exp.siteKey].shield){ ctx.fillStyle='#29100a'; ctx.beginPath(); ctx.arc(445,254,62,Math.PI,0); ctx.fill(); }
+  ctx.fillStyle='#e2e8f0'; ctx.beginPath(); ctx.arc(445,254,43,Math.PI,0); ctx.fill(); ctx.fillStyle='#fbbf24'; ctx.fillRect(422,232,14,10); ctx.fillRect(454,232,14,10);
+  ctx.fillStyle='rgba(52,211,153,0.28)'; ctx.strokeStyle='#34d399'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(620,242,48,Math.PI,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#22c55e'; ctx.beginPath(); ctx.arc(604,230,10,0,Math.PI*2); ctx.arc(634,230,10,0,Math.PI*2); ctx.fill();
+  const walkX=485+((tSec*28)%105); ctx.fillStyle='#f97316'; ctx.fillRect(walkX,238,6,9); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(walkX+3,235,3,0,Math.PI*2); ctx.fill();
+  colBuildings.forEach((b,i)=>{ ctx.fillStyle='rgba(8,14,26,0.88)'; ctx.strokeStyle=col.tool===i?'#38bdf8':'#fbbf24'; ctx.lineWidth=1.5; roundRect(ctx,b.x-50,b.y+16,100,32,7,true,true); ctx.fillStyle='#fff'; ctx.font='bold 10px Segoe UI'; ctx.textAlign='center'; ctx.fillText(b.name,b.x,b.y+30); ctx.fillStyle=(i===0&&col.dust>40)?'#fb7185':'#fde047'; ctx.fillText(i===0?('Dust '+Math.round(col.dust)+'%'):b.tip,b.x,b.y+43); });
+  if(inStorm){ ctx.fillStyle='rgba(217,119,6,0.22)'; ctx.fillRect(0,0,W,H); ctx.strokeStyle='rgba(253,186,116,0.4)'; ctx.lineWidth=2; for(let i=0;i<17;i++){ const y=40+i*18, x=((i*90+tSec*280)%(W+80))-40; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+52,y+5); ctx.stroke(); } }
+  ctx.fillStyle='rgba(8,12,20,0.88)'; ctx.fillRect(0,0,W,32); ctx.textAlign='center'; ctx.font='bold 12px Segoe UI'; ctx.fillStyle=inStorm?'#fbbf24':'#fde68a';
+  ctx.fillText(inStorm?'🌪️ GLOBAL DUST STORM (-78% SOLAR!) — Click Solar to Brush Dust!':'☀️ '+exp.siteKey+' | Dust: '+Math.round(col.dust)+'% | Surviving Crew: '+livingCrew().length+'/4',W/2,21);
+}
+
+// ===================== CHARTER C-E-R, LOG & PERSISTENCE =====================
+let cerVerified = false;
+function openCharterModal(){ renderCharterState(); document.getElementById('charterOverlay').classList.add('open'); }
+function closeCharterModal(){ document.getElementById('charterOverlay').classList.remove('open'); }
+function renderCharterState(){
+  document.getElementById('charterFormArea').classList.toggle('hidden',cerVerified);
+  document.getElementById('charterCertArea').classList.toggle('hidden',!cerVerified);
+  if(cerVerified){
+    const name=document.getElementById('studentNameInput').value||'Lead Flight Engineer';
+    const crewTxt=exp.crew.map(c=>c.name+' ('+(c.alive?c.role:'LOST')+')').join(', ');
+    document.getElementById('certSummary').innerHTML=
+      'Presented to <strong>'+name+'</strong> for establishing <strong>'+exp.siteKey+'</strong> with crew: '+crewTxt+'.<br><br>'+
+      '<strong>Badges Earned:</strong> '+badges.filter(Boolean).length+'/8 | <strong>Surviving Crew:</strong> '+livingCrew().length+'/4 | <strong>Logs Recorded:</strong> '+attemptHistory.length;
+  }
+}
+function checkCER(){
+  const c=document.getElementById('cerClaim').value, e=document.getElementById('cerEvidence').value, r=document.getElementById('cerReasoning').value, fb=document.getElementById('cerFeedback');
+  if(!c||!e||!r){ fb.className='feedback bad'; fb.textContent='Complete Claim, Evidence, and Reasoning first!'; return; }
+  if(c==='ok'&&e==='ok'&&r==='ok'){ cerVerified=true; playTone(760,0.18,'triangle'); saveProgress(); renderStageNav(); renderCharterState(); }
+  else { fb.className='feedback bad'; fb.textContent='❌ Review mass margins, 95% closed-loop recycling, and Bio-Dome limits!'; playTone(210,0.12,'sawtooth'); }
+}
+
+const STORAGE_KEY='marsTrailLab_v3';
+function saveProgress(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({
+      name:document.getElementById('studentNameInput').value, period:document.getElementById('studentPeriodInput').value,
+      currentStage, unlockedStage, badges, testedOpenLoopTrap, exp, evaPods:eva.pods, roverConfirmed:rover.siteConfirmed, bioCertified:bioTest.certified, colTrap:col.trapTested, colWon:col.won100, cerVerified, attemptHistory
+    }));
+  }catch(e){}
+}
+function loadProgress(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const d=JSON.parse(raw);
+      if(d.name) document.getElementById('studentNameInput').value=d.name;
+      if(d.period) document.getElementById('studentPeriodInput').value=d.period;
+      if(Array.isArray(d.badges)) d.badges.forEach((v,i)=>{ if(v)awardBadge(i,true); });
+      if(d.unlockedStage) unlockedStage=Math.max(1,Math.min(7,d.unlockedStage));
+      if(d.currentStage&&d.currentStage<=unlockedStage) currentStage=d.currentStage;
+      if(d.testedOpenLoopTrap) testedOpenLoopTrap=true;
+      if(d.exp) Object.assign(exp,d.exp);
+      if(Array.isArray(d.evaPods)&&d.evaPods.length) eva.pods=d.evaPods;
+      if(d.roverConfirmed){ rover.siteConfirmed=true; for(let i=0;i<6;i++)rover.scanned.add(i); updateRoverHUD(); }
+      if(d.bioCertified) bioTest.certified=true;
+      if(d.colTrap) col.trapTested=true; if(d.colWon) col.won100=true; if(d.cerVerified) cerVerified=true;
+      if(Array.isArray(d.attemptHistory)) attemptHistory=d.attemptHistory;
+      if(unlockedStage>1||attemptHistory.length>0) closeIntroMovie();
+    }
+    if(window.location.search.includes('unlock=all')){ unlockedStage=7; closeIntroMovie(); }
+  }catch(e){}
+}
+function resetAllProgress(){
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  badges.fill(false); for(let i=0;i<8;i++)document.getElementById('badge-'+i).classList.remove('earned');
+  unlockedStage=1; currentStage=1; testedOpenLoopTrap=false;
+  exp.crew=[{name:'Maya',role:'Botanist',hp:100,alive:true},{name:'Leo',role:'Engineer',hp:100,alive:true},{name:'Jun',role:'Medic',hp:100,alive:true},{name:'Zara',role:'Pilot',hp:100,alive:true}];
+  exp.water=900; exp.food=1000; exp.o2=700; exp.parts=3; exp.meds=2; exp.siteKey='SE Terrace'; exp.edlFuel=85; exp.roverTowPenalty=false; exp.quartersStripped=0;
+  initEvaPods(); eva.won=false; rover.scanned.clear(); rover.siteConfirmed=false; rover.batt=100; updateRoverHUD();
+  bioTest.running=false; bioTest.certified=false; bioTest.failMsg=null; bioTest.failHour=null; bioTest.hasTested=false;
+  col.trapTested=false; col.won100=false; cerVerified=false; attemptHistory=[];
+  for(let i=1;i<=7;i++){ const nb=document.getElementById('nextBtn-stage-'+i); if(nb){ nb.classList.add('hidden'); nb.classList.remove('btn-next-ready'); } }
+  document.getElementById('studentNameInput').value=''; document.getElementById('studentPeriodInput').value='';
+  updateSurvivalScore(); updateBiosphere(); goToStage(1);
+  showToast('🔄 Mars Trail reset — back at Chapter 1 NASA Launchpad!');
+}
+function openReportModal(){
+  const n=badges.filter(Boolean).length, pct=Math.round((n/8)*100);
+  document.getElementById('reportCardBody').innerHTML=
+    '<div class="report-item"><strong>🏆 Badges &amp; Rank</strong><div style="color:#38bdf8;font-weight:800;margin-top:3px">'+n+'/8 ('+pct+'%) — '+document.getElementById('statusBadge').textContent+'</div></div>'+
+    '<div class="report-item"><strong>🚀 Ch. 1–4 Carryover</strong><div>Crew Alive: '+livingCrew().length+'/4 | EDL Fuel: '+Math.round(exp.edlFuel)+'% | EVA: '+(eva.won?'✅':'⬜')+'</div></div>'+
+    '<div class="report-item"><strong>🔬 Ch. 5–6 Colony Spec</strong><div>Site: '+exp.siteKey+' | Dome: '+(badges[5]?'✅':'⬜')+'</div></div>'+
+    '<div class="report-item"><strong>🏜️ Ch. 7 Finale</strong><div>100 Sols: '+(badges[7]?'✅':'⬜')+' | Charter C-E-R: '+(cerVerified?'✅':'⬜')+'</div></div>';
+  document.getElementById('graveyardList').innerHTML=attemptHistory.length?attemptHistory.map(a=>'<div class="feed-item">'+a+'</div>').join(''):'No expeditions logged yet!';
+  document.getElementById('reportOverlay').classList.add('open');
+}
+function closeReportModal(){ document.getElementById('reportOverlay').classList.remove('open'); }
+function applyTeacherCode(){
+  const code=(document.getElementById('teacherCodeInput').value||'').trim().toUpperCase();
+  if(code==='DAY2'){
+    unlockedStage=Math.max(unlockedStage,5); trail.won=true; exp.equip={waterRec:true,o2Regen:true,hydroPod:true,rtgCore:false,battBank:true};
+    closeReportModal(); goToStage(5); showToast('👩‍🏫 Day 2 Checkpoint Unlocked!');
+  } else if(code==='TEACHER'||code==='ALL'){
+    unlockedStage=7; closeReportModal(); renderStageNav(); saveProgress(); showToast('👩‍🏫 All 7 Chapters Unlocked!');
+  } else { showToast('Unknown code.'); playTone(190,0.1,'sawtooth'); }
+}
+
+// ===================== INPUT & MAIN LOOP =====================
+const keysDown = {};
+window.addEventListener('keydown', e=>{
+  const k=e.key.toLowerCase(); keysDown[k]=true;
+  if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k) && ((currentStage===3&&edl.running)||currentStage===4||currentStage===5)){
+    if(document.activeElement && document.activeElement.tagName==='INPUT' && document.activeElement.type==='range') document.activeElement.blur();
+    e.preventDefault();
+  }
+  if(k===' ' && !document.getElementById('introOverlay').classList.contains('open')){
+    if(currentStage===3&&edl.running){ e.preventDefault(); deployEdlChute(); }
+    else if(currentStage===4&&eva.running){ e.preventDefault(); scrubEvaDust(); }
+    else if(currentStage===5){ e.preventDefault(); scanNearbyOutcrop(); }
+  }
+});
+window.addEventListener('keyup', e=>{ keysDown[e.key.toLowerCase()]=false; });
+
+let lastT=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-lastT)/1000); lastT=now; const tSec=now/1000;
+  if(introMovie.open){
+    if(introMovie.playing&&!introMovie.sceneDone){
+      const sc=introScenes[introMovie.scene]; introMovie.elapsed+=dt;
+      if(introMovie.elapsed>=sc.dur){ introMovie.elapsed=sc.dur; introMovie.sceneDone=true; introMovie.playing=false; syncIntroUI(); }
+      else document.getElementById('introProgressFill').style.width=((introMovie.elapsed/sc.dur)*100)+'%';
+    }
+    drawIntroCanvas(tSec);
+  }
+  if(launchAnim.active){
+    launchAnim.t+=dt; drawVabCanvas(tSec);
+    if(launchAnim.t>=1.35){ const isTr=launchAnim.isTrap; launchAnim.active=false; unlockedStage=Math.max(unlockedStage,2); goToStage(2); launchMarsTrail(isTr); }
+  } else if(currentStage===1) drawVabCanvas(tSec);
+
+  tickTrail(dt); if(currentStage===2) drawTrailCanvas(tSec);
+  tickEdl(dt);   if(currentStage===3) drawEdlCanvas();
+  tickEva(dt);   if(currentStage===4) drawEvaCanvas(tSec);
+  tickRover(dt); if(currentStage===5) drawRoverCanvas();
+  tickBioTest(dt);
+  tickColony(dt);if(currentStage===7) drawColonyCanvas(tSec);
+  requestAnimationFrame(loop);
+}
+
+renderEquipGrid(); recalcOutfitter(); checkCrewRoles();
+initEvaPods(); updateRoverHUD(); updateBiosphere(); initColonyRun(); updateColonyHours(); updateColonyHUD();
+loadProgress();
+for(let s=1;s<unlockedStage;s++){ const b=document.getElementById('nextBtn-stage-'+s); if(b) b.classList.remove('hidden'); }
+if(col.won100){ const b=document.getElementById('nextBtn-stage-7'); if(b) b.classList.remove('hidden'); }
+updateSurvivalScore(); renderStageNav(); goToStage(currentStage);
+syncIntroUI(); drawIntroCanvas(0); speakIntroScene(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
