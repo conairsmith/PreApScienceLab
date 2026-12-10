@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Mars Trail — Pre-AP Science Survival Lab</title>
+<style>
+:root{
+  --bg-top:#081a38; --bg-bot:#040a16;
+  --panel:#0e1d36; --panel2:#152a4c; --border:#2c4f82;
+  --accent:#38bdf8; --accent2:#f97316;
+  --text:#eef6ff; --muted:#9db6d6;
+  --bio:#34d399; --red:#fb7185; --gold:#fbbf24;
+  --grid-rgba:rgba(147,197,253,0.055);
+  --shadow:0 14px 34px rgba(0,0,0,.55);
+}
+body[data-theme="nasa"]{--bg-top:#0b234d;--bg-bot:#050f24;--panel:#0d1f3d;--panel2:#152e59;--border:#3562a3;--accent:#38bdf8;--accent2:#ef4444}
+body[data-theme="spaceship"]{--bg-top:#131b26;--bg-bot:#090d14;--panel:#131c29;--panel2:#1c283a;--border:#334c6e;--accent:#38bdf8;--accent2:#f59e0b}
+body[data-theme="landing"]{--bg-top:#38120a;--bg-bot:#120504;--panel:#220d09;--panel2:#33150e;--border:#9a3412;--accent:#fb923c;--accent2:#ef4444}
+body[data-theme="spacewalk"]{--bg-top:#2d111a;--bg-bot:#0e070c;--panel:#210f17;--panel2:#331622;--border:#9f3a52;--accent:#fbbf24;--accent2:#38bdf8}
+body[data-theme="rover"]{--bg-top:#471a0e;--bg-bot:#1c0905;--panel:#2a110a;--panel2:#3b180e;--border:#b45309;--accent:#fb923c;--accent2:#fde047}
+body[data-theme="biodome"]{--bg-top:#0a2621;--bg-bot:#05100f;--panel:#0d211d;--panel2:#15312c;--border:#1f6e5c;--accent:#34d399;--accent2:#c084fc}
+body[data-theme="colony"]{--bg-top:#4d190d;--bg-bot:#19090b;--panel:#29110d;--panel2:#3d1912;--border:#c2410c;--accent:#fbbf24;--accent2:#34d399}
+
+*{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;min-height:100vh;overflow-x:hidden;
+  background:
+    repeating-linear-gradient(0deg,var(--grid-rgba) 0 1px,transparent 1px 28px),
+    repeating-linear-gradient(90deg,var(--grid-rgba) 0 1px,transparent 1px 28px),
+    radial-gradient(circle at 20% 0%,var(--bg-top) 0%,var(--bg-bot) 74%);
+  color:var(--text);font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.36;
+  transition:background .45s ease;
+}
+button,select,input,textarea{font-family:inherit}
+button{
+  cursor:pointer;border:1px solid var(--border);border-radius:10px;
+  padding:7px 11px;font-weight:700;font-size:.82rem;background:var(--panel2);color:var(--text);
+  transition:transform .12s ease,filter .15s ease,box-shadow .15s ease;
+}
+button:hover:not(:disabled){filter:brightness(1.16);transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(0)}
+button:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.btn-primary{background:linear-gradient(135deg,#f97316,#dc2626);color:#fff;border:none;box-shadow:0 4px 12px rgba(239,68,68,.3)}
+.btn-cyan{background:linear-gradient(135deg,#38bdf8,#0284c7);color:#041521;border:none;box-shadow:0 4px 12px rgba(56,189,248,.25)}
+.btn-bio{background:linear-gradient(135deg,#34d399,#059669);color:#031c14;border:none;box-shadow:0 4px 12px rgba(52,211,153,.28)}
+.btn-warn{background:linear-gradient(135deg,#ef4444,#991b1b);color:#fff;border:none}
+.btn-gold{background:linear-gradient(135deg,#fde047,#f59e0b);color:#1f1202;border:none;box-shadow:0 4px 12px rgba(245,158,11,.28)}
+.btn-next-ready{animation:pulseGlow 1.05s infinite ease-in-out;box-shadow:0 0 20px rgba(52,211,153,.8)}
+@keyframes pulseGlow{0%,100%{transform:scale(1);box-shadow:0 0 12px rgba(52,211,153,.55)}50%{transform:scale(1.035);box-shadow:0 0 26px rgba(52,211,153,.95)}}
+
+.hud{
+  position:sticky;top:0;z-index:80;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  padding:6px 14px;background:rgba(6,11,22,.95);backdrop-filter:blur(8px);
+  border-bottom:2px solid var(--border);box-shadow:0 6px 20px rgba(0,0,0,.5);
+}
+.hud-left,.hud-badges,.hud-actions,.manifest-group,.dev-group,.ctrl-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:.96rem;color:var(--accent);letter-spacing:.4px}
+.theme-placard{font-size:.69rem;font-weight:900;letter-spacing:.7px;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--panel2);border:1px solid var(--border);color:var(--gold)}
+.score-pill{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--border);padding:3px 9px;border-radius:999px;font-size:.75rem;font-weight:700}
+.score-track{width:68px;height:7px;background:#070d18;border-radius:999px;overflow:hidden;border:1px solid #233c5e}
+.score-fill{height:100%;width:0%;background:linear-gradient(90deg,#f97316,#fbbf24,#34d399);transition:width .35s ease}
+.status-badge{padding:3px 8px;border-radius:999px;font-size:.72rem;font-weight:800;background:#10223b;border:1px solid var(--accent);color:var(--accent)}
+.badge-chip{width:24px;height:24px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;background:#09111f;border:1px solid #223b5c;opacity:.42;transition:.25s}
+.badge-chip.earned{opacity:1;background:linear-gradient(135deg,#9a3412,#1e3a8a);border-color:var(--gold);box-shadow:0 0 10px rgba(251,191,36,.4)}
+.hud-btn{padding:5px 8px;font-size:.75rem}
+
+.manifest-strip{
+  background:rgba(8,14,26,.92);border-bottom:1px solid var(--border);
+  padding:5px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:.75rem;
+}
+.crew-chip{padding:2px 8px;border-radius:999px;font-weight:700;border:1px solid #2b4a73;background:#0b1729}
+.crew-chip.injured{border-color:var(--gold);color:#fde68a;background:#261b0c}
+.crew-chip.dead{border-color:var(--red);color:#fda4af;background:#280e16;text-decoration:line-through;opacity:.85}
+.res-chip{padding:2px 8px;border-radius:999px;background:#091220;border:1px solid var(--border);color:#dbeafe;font-weight:700}
+
+/* DEV PLAYTEST BAR (Set DEV_SKIP_ENABLED = false before giving to students) */
+.dev-bar{
+  background:linear-gradient(90deg,rgba(88,28,135,.92),rgba(30,58,138,.92));
+  border-bottom:2px dashed #c084fc;
+  padding:5px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:.74rem;
+}
+.dev-tag{font-weight:900;color:#e9d5ff;letter-spacing:.4px}
+.dev-btn{padding:3px 7px;font-size:.72rem;border-radius:7px;background:#1e1b4b;border:1px solid #a855f7;color:#f3e8ff}
+.dev-btn:hover{background:#4c1d95}
+.dev-summary{color:#fde68a;font-weight:700;font-size:.72rem}
+
+.wrap{max-width:1260px;margin:0 auto;padding:8px 14px 20px}
+.stage-nav{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:8px}
+@media(max-width:980px){.stage-nav{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:600px){.stage-nav{grid-template-columns:repeat(2,1fr)}}
+.stage-btn{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  padding:6px 8px;border-radius:10px;background:var(--panel);border:1px solid var(--border);
+  color:var(--muted);font-size:.74rem;text-align:left;
+}
+.stage-btn .st-top{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.75rem}
+.stage-btn .st-sub{font-size:.67rem;opacity:.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.stage-btn.active{background:linear-gradient(135deg,var(--panel2),rgba(56,189,248,.18));border:2px solid var(--accent);color:#fff;box-shadow:0 0 14px rgba(56,189,248,.28)}
+.stage-btn.done{border-color:var(--bio);color:#d1fae5}
+.stage-btn.locked{opacity:.48;background:#090d16;border-style:dashed}
+.stage-btn.locked:hover{transform:none;filter:none}
+
+.stage-pane{display:none}
+.stage-pane.active{display:block;animation:fadeStage .25s ease}
+@keyframes fadeStage{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.story-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:linear-gradient(135deg,var(--panel),var(--panel2));
+  border:2px solid var(--border);border-left:6px solid var(--accent2);
+  border-radius:12px;padding:8px 12px;margin-bottom:9px;box-shadow:var(--shadow);
+}
+.story-copy{flex:1;min-width:250px}
+.story-eyebrow{font-size:.7rem;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.story-text{font-size:.84rem;color:var(--text);margin:0}
+.story-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:11px;box-shadow:var(--shadow)}
+.grid-vab{display:grid;grid-template-columns:445px 1fr;gap:11px;align-items:start}
+.grid-main{display:grid;grid-template-columns:1.36fr 1fr;gap:11px;align-items:start}
+.grid-eq{display:grid;grid-template-columns:1.08fr 1fr;gap:9px;align-items:start}
+@media(max-width:980px){.grid-vab,.grid-main,.grid-eq{grid-template-columns:1fr}}
+
+canvas{display:block;width:100%;max-width:100%;height:auto;border-radius:11px;background:#050a12;border:2px solid var(--border);touch-action:none}
+.ctrl-row{margin:5px 0}
+.pill-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(7,14,25,.85);border:1px solid var(--border);font-size:.75rem;color:var(--muted)}
+
+.crew-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:5px 0}
+@media(max-width:850px){.crew-grid{grid-template-columns:1fr 1fr}}
+.crew-box{background:#091426;border:1px solid var(--border);border-radius:9px;padding:6px;display:flex;flex-direction:column;gap:4px}
+.crew-box input,.crew-box select,.sel-dark,.inp-dark{background:#060d1a;color:var(--text);border:1px solid var(--border);border-radius:7px;padding:5px 7px;font-size:.78rem}
+.role-perk{font-size:.67rem;color:#93c5fd;line-height:1.25;min-height:28px;background:rgba(15,31,56,.65);border-radius:6px;padding:3px 5px}
+.mass-track{height:11px;background:#08101c;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:4px 0 5px}
+.mass-fill{height:100%;width:40%;background:linear-gradient(90deg,#34d399,#fbbf24);transition:width .25s ease,background .2s}
+.mass-fill.over{background:linear-gradient(90deg,#ef4444,#b91c1c)}
+.equip-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;max-height:282px;overflow-y:auto;padding-right:3px}
+.equip-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:6px 8px;border-radius:9px;background:#091529;border:1px solid var(--border);text-align:left}
+.equip-btn.active{background:rgba(52,211,153,.16);border-color:var(--bio);box-shadow:0 0 10px rgba(52,211,153,.2)}
+.equip-top{width:100%;display:flex;justify-content:space-between;font-weight:800;font-size:.78rem}
+.mass-tag{font-size:.69rem;padding:1px 6px;border-radius:6px;background:#162842;color:var(--gold)}
+.equip-desc{font-size:.69rem;color:var(--muted);font-weight:500}
+.lever-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:5px 8px;background:#091426;border:1px solid var(--border);border-radius:9px;margin-bottom:4px;font-size:.79rem}
+.lever-row input[type=range]{width:118px}
+
+.ledger-box{margin-top:6px;padding:7px 9px;border-radius:10px;background:rgba(6,13,26,.9);border:1px solid #2b4a73;font-size:.75rem}
+.ledger-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+@media(max-width:600px){.ledger-grid{grid-template-columns:1fr}}
+.ledger-cell{background:#0b172b;border:1px solid #223d63;border-radius:7px;padding:5px 7px}
+
+.dilemma-box{padding:10px 12px;border-radius:11px;background:linear-gradient(135deg,#2a1408,#141f35);border:2px solid var(--gold);margin-top:8px;display:none}
+.dilemma-box.open{display:block}
+.supply-banner{display:flex;flex-wrap:wrap;gap:6px;padding:5px 8px;border-radius:8px;background:rgba(6,12,22,.85);border:1px solid #33537e;font-size:.74rem;color:#dbeafe;margin:5px 0 8px}
+.choice-list{display:flex;flex-direction:column;gap:6px}
+.choice-btn{
+  width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;
+  padding:8px 10px;border-radius:9px;background:#10223b;border:1px solid #38bdf8;font-size:.8rem;
+}
+.choice-btn .ch-main{font-weight:800;color:#eef6ff}
+.choice-btn .ch-fx{font-size:.73rem;font-weight:700;color:#fde68a;white-space:nowrap}
+@media(max-width:650px){.choice-btn{flex-direction:column;align-items:flex-start}.choice-btn .ch-fx{white-space:normal}}
+.choice-btn.choice-locked{background:#1c0c12;border:1px dashed var(--red);color:#fda4af;opacity:.78}
+.choice-btn.choice-locked .ch-fx{color:#fb7185}
+
+.feed-box{max-height:200px;overflow-y:auto;background:rgba(6,11,20,.88);border:1px solid var(--border);border-radius:10px;padding:7px 9px;font-size:.76rem;color:var(--muted)}
+.feed-item{padding:3px 0;border-bottom:1px solid rgba(53,98,163,.35)}
+.advisor-note{padding:7px 10px;border-radius:9px;background:rgba(8,18,34,.9);border-left:4px solid var(--accent);font-size:.78rem;color:var(--text);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:.76rem;margin-top:5px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--border);text-align:left}
+th{color:var(--accent);background:rgba(8,18,34,.85);font-size:.7rem;text-transform:uppercase}
+
+.legend-bar{
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;
+  padding:6px 10px;border-radius:10px;background:#071316;border:1px solid #266a59;margin-bottom:6px;font-size:.74rem;font-weight:700;
+}
+.leg-item{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;background:rgba(12,28,34,.9);border:1px solid #234d44}
+.leg-swatch{width:18px;height:4px;border-radius:3px;display:inline-block}
+.eq-strip{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;
+  padding:5px 10px;border-radius:9px;background:#081917;border:1px dashed #257a65;font-size:.75rem;color:#a7f3d0;margin-bottom:6px;
+}
+
+.metrics-5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 7px}
+@media(max-width:780px){.metrics-5{grid-template-columns:1fr 1fr}}
+.mbox{background:rgba(8,15,28,.85);border:1px solid var(--border);border-radius:9px;padding:5px 8px}
+.mval{font-size:.96rem;font-weight:800;margin:1px 0}
+.mlbl{font-size:.69rem;color:var(--muted)}
+.mbar{height:5px;border-radius:999px;background:#122138;overflow:hidden;margin-top:2px}
+.mbar>div{height:100%;transition:width .25s}
+.ap-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:space-between;background:rgba(8,15,28,.88);border:1px solid var(--border);border-radius:10px;padding:5px 8px;margin-bottom:6px}
+.tool-btn{padding:5px 8px;font-size:.74rem;border-radius:8px;background:var(--panel2);border:1px solid var(--border)}
+.tool-btn.active{background:linear-gradient(135deg,#38bdf8,#0284c7);color:#041521;border-color:#38bdf8}
+
+.overlay{position:fixed;inset:0;z-index:200;background:rgba(4,7,14,.88);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:12px}
+.overlay.open{display:flex}
+.theater{width:min(910px,97vw);max-height:94vh;overflow-y:auto;background:linear-gradient(180deg,#122035,#09111f);border:2px solid var(--accent);border-radius:17px;padding:14px 16px;box-shadow:0 24px 60px rgba(0,0,0,.8)}
+.theater.epitaph{border-color:var(--red);background:linear-gradient(180deg,#260e18,#0d0b14);max-width:650px}
+.theater.charter{border-color:var(--gold);background:linear-gradient(180deg,#231510,#0c1322);max-width:820px}
+.chapter-row{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;margin:6px 0}
+.chap-pill{padding:4px 9px;border-radius:999px;font-size:.75rem;white-space:nowrap;background:#0a1526;border:1px solid #2b4a73;color:var(--muted)}
+.chap-pill.active{background:#38bdf8;color:#041521;border-color:#38bdf8;font-weight:800}
+.prog-track{height:7px;border-radius:999px;background:#070e18;border:1px solid #233f64;overflow:hidden;margin:7px 0}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#f97316);transition:width .1s linear}
+.read-along{margin-top:7px;padding:8px 11px;border-radius:11px;background:#081220;border:2px solid #38bdf8;font-size:.86rem;color:#eef6ff}
+.read-along-lbl{font-size:.7rem;font-weight:800;text-transform:uppercase;color:#38bdf8;letter-spacing:.6px;margin-bottom:2px}
+.guide-grid,.report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px}
+.guide-card,.report-item{background:#0b1526;border:1px solid #29466e;border-radius:10px;padding:9px;font-size:.78rem}
+.guide-card h4{margin:0 0 4px;color:var(--gold);font-size:.86rem}
+textarea.cer-box{width:100%;min-height:60px;resize:vertical;background:#060d1a;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:.8rem;margin-bottom:8px}
+
+.toast{position:fixed;bottom:16px;right:16px;z-index:250;background:#11223a;border:2px solid var(--gold);color:#fff;padding:9px 14px;border-radius:11px;font-weight:700;font-size:.84rem;box-shadow:var(--shadow);transform:translateY(90px);opacity:0;transition:.28s ease;pointer-events:none;max-width:420px}
+.toast.show{transform:translateY(0);opacity:1}
+.feedback{margin-top:6px;padding:7px 10px;border-radius:9px;font-size:.8rem;font-weight:600;display:none}
+.feedback.ok{display:block;background:rgba(52,211,153,.15);border:1px solid var(--bio);color:#d1fae5}
+.feedback.bad{display:block;background:rgba(251,113,133,.17);border:1px solid var(--red);color:#ffe4e6}
+.feedback.info{display:block;background:rgba(56,189,248,.14);border:1px solid #38bdf8;color:#dbeafe}
+.hidden{display:none!important}
+
+#printReportSheet{display:none}
+@media print{
+  body{background:#fff!important;color:#000!important}
+  .hud,.manifest-strip,.dev-bar,.wrap,.overlay,.toast{display:none!important}
+  #printReportSheet{display:block!important;padding:18px;font-family:Georgia,'Times New Roman',serif;color:#111;font-size:11pt;line-height:1.4}
+  #printReportSheet h1{margin:0 0 4px;font-size:16pt;border-bottom:2px solid #222;padding-bottom:4px}
+  #printReportSheet h2{margin:11px 0 4px;font-size:12pt;color:#1e3a8a;border-bottom:1px solid #999}
+  #printReportSheet table{width:100%;border-collapse:collapse;font-size:9pt;margin:6px 0}
+  #printReportSheet th,#printReportSheet td{border:1px solid #888;padding:4px 6px;color:#000;background:#fff}
+  #printReportSheet th{background:#eef2f7}
+  .pr-box{border:1px solid #666;padding:8px;border-radius:6px;margin:6px 0;background:#fafafa}
+}
+</style>
+</head>
+<body data-theme="nasa">
+
+<header class="hud">
+  <div class="hud-left">
+    <div class="brand">🚀 THE MARS TRAIL <span style="font-size:.7rem;color:var(--gold)">PRE-AP LAB</span></div>
+    <span class="theme-placard" id="themePlacard">CAPE CANAVERAL • LAUNCHPAD 39B</span>
+    <div class="score-pill">
+      <span>Mastery:</span>
+      <div class="score-track"><div class="score-fill" id="scoreFill"></div></div>
+      <span id="scoreText">0%</span>
+    </div>
+    <span class="status-badge" id="statusBadge">Mars Cadet</span>
+  </div>
+  <div class="hud-badges" title="8 Mars Pioneer Badges">
+    <div class="badge-chip" id="badge-0" title="Rocket Mass &amp; Recycling Strategist">📦</div>
+    <div class="badge-chip" id="badge-1" title="Deep-Space Survivor (210 Days)">🛸</div>
+    <div class="badge-chip" id="badge-2" title="Mars Landing Ace">🔥</div>
+    <div class="badge-chip" id="badge-3" title="Spacewalk &amp; Dust Wash Responder">👨‍🚀</div>
+    <div class="badge-chip" id="badge-4" title="Jezero Rover Geologist">🌋</div>
+    <div class="badge-chip" id="badge-5" title="Bio-Dome &amp; Power Architect">🌱</div>
+    <div class="badge-chip" id="badge-6" title="Dust Storm Forecaster">🌪️</div>
+    <div class="badge-chip" id="badge-7" title="Mars Colony Founder (100 Mars Days!)">🏆</div>
+  </div>
+  <div class="hud-actions">
+    <button class="hud-btn btn-cyan" onclick="openIntroMovie()">🎬 Intro</button>
+    <button class="hud-btn" onclick="openGuideModal()">📖 Science Guide</button>
+    <button class="hud-btn btn-gold" onclick="openReportModal()">💾 Save Code &amp; Log</button>
+    <button class="hud-btn" onclick="openResetConfirm()">🔄 Reset</button>
+    <button class="hud-btn" id="soundBtn" onclick="toggleSound()">🔇 Sound: OFF</button>
+  </div>
+</header>
+
+<div class="manifest-strip hidden" id="manifestStrip">
+  <div class="manifest-group" id="manifestCrew"></div>
+  <div class="manifest-group" id="manifestSupplies"></div>
+</div>
+
+<!-- Temporary Teacher Playtest / Dev Chapter-Jump Bar -->
+<div class="dev-bar hidden" id="devPlaytestBar">
+  <div class="dev-group">
+    <span class="dev-tag">🛠️ DEV JUMP:</span>
+    <select id="devScenarioMode" class="sel-dark" style="padding:3px 6px;font-size:.72rem;border-color:#a855f7" title="Carryover profile when skipping chapters">
+      <option value="random" selected>🎲 Random Carryover</option>
+      <option value="strong">💪 Strong Run</option>
+      <option value="rough">💀 Rough / Damaged Run</option>
+    </select>
+    <button class="dev-btn" onclick="devJumpToStage(1)">Ch.1 Launchpad</button>
+    <button class="dev-btn" onclick="devJumpToStage(2)">Ch.2 Flight</button>
+    <button class="dev-btn" onclick="devJumpToStage(3)">Ch.3 Landing</button>
+    <button class="dev-btn" onclick="devJumpToStage(4)">Ch.4 Spacewalk</button>
+    <button class="dev-btn" onclick="devJumpToStage(5)">Ch.5 Rover</button>
+    <button class="dev-btn" onclick="devJumpToStage(6)">Ch.6 Bio-Dome</button>
+    <button class="dev-btn" onclick="devJumpToStage(7)">Ch.7 Colony</button>
+    <button class="dev-btn" style="border-color:#fbbf24;color:#fde68a" onclick="devJumpToStage(currentStage)">🎲 Re-Roll Current</button>
+  </div>
+  <span class="dev-summary" id="devCarrySummary">Dev Jump Active — Click any chapter to skip with rolled carryovers</span>
+</div>
+
+<div class="wrap">
+  <nav class="stage-nav" id="stageNav" aria-label="Mission Chapters"></nav>
+
+  <!-- ==================== STAGE 1: LAUNCHPAD & ROCKET PACKING ==================== -->
+  <section class="stage-pane active" id="stage-1">
+    <div class="story-bar">
+      <div class="story-copy">
+        <div class="story-eyebrow">LAB DAY 1 • CHAPTER 1 OF 7 • EARTH — CAPE CANAVERAL LAUNCHPAD 39B</div>
+        <p class="story-text"><strong>Strict 10,000 kg Mass Cap:</strong> Launching at 10,000 kg leaves only <strong>38% base Landing Fuel</strong> (too low to land!). Every 100 kg saved below 10,000 kg adds <strong>+2.5% Landing Fuel</strong>. Single-use Open-Loop tanks CANNOT survive 210 days—use the Supply Calculator below for your worksheet!</p>
+      </div>
+      <div class="story-actions">
+        <button class="btn-warn" id="trapLaunchBtn" onclick="applyOpenLoopTrap()">🧪 Lab Demo: Open-Loop Failure</button>
+        <button class="btn-primary" id="launchShipBtn" onclick="startLaunchAnim(false)">🚀 Ignite &amp; Launch!</button>
+        <button class="btn-bio hidden" id="nextBtn-stage-1" onclick="goToStage(2)">🛸 Board Ares-IV Spaceship ▶</button>
+      </div>
+    </div>
+
+    <div class="grid-vab">
+      <div class="panel">
+        <div class="ctrl-row" style="justify-content:space-between;margin-top:0">
+          <span class="pill-tag" style="color:var(--accent)">🔭 Ares-IV Rocket Cargo Bay</span>
+          <strong style="font-size:.82rem">⚖️ <span id="massText" style="color:var(--bio)">0 / 10,000 kg</span></strong>
+        </div>
+        <div class="mass-track"><div class="mass-fill" id="massBarFill"></div></div>
+        <div class="ctrl-row" style="justify-content:space-between;margin:0 0 6px;padding:5px 8px;border-radius:8px;background:#081427;border:1px solid #2b4a73;font-size:.77rem">
+          <span>⛽ <strong>Mars Landing Fuel:</strong> <strong id="edlFuelPreview" style="color:var(--bio)">78%</strong></span>
+          <span style="color:var(--muted)">10,000 kg = 38% base (+Pilot +10%)</span>
+        </div>
+        <canvas id="vabCanvas" width="440" height="350"></canvas>
+        <div class="ledger-box">
+          <div style="font-weight:800;color:var(--gold)">📐 Pre-Flight Supply Calculator (4-Crew Daily Rates — Copy to Worksheet!)</div>
+          <div class="ledger-grid" id="vabLedgerGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ctrl-row" style="justify-content:space-between;margin-top:0">
+          <span class="pill-tag">👩‍🚀 Pick 4 Specialists (Lost Crew Permanently Cut Colony Work Hours!)</span>
+          <button onclick="randomizeCrewNames()" style="padding:4px 8px;font-size:.74rem">🎲 Randomize Names</button>
+        </div>
+        <div class="crew-grid">
+          <div class="crew-box">
+            <input id="crewName-0" value="Maya">
+            <select id="crewRole-0" onchange="checkCrewRoles();recalcOutfitter()"><option value="Botanist" selected>🌱 Botanist</option><option value="Engineer">🔧 Engineer</option><option value="Medic">🩺 Medic</option><option value="Geologist">🌋 Geologist</option><option value="Pilot">🧭 Pilot</option></select>
+            <div class="role-perk" id="rolePerk-0"></div>
+          </div>
+          <div class="crew-box">
+            <input id="crewName-1" value="Leo">
+            <select id="crewRole-1" onchange="checkCrewRoles();recalcOutfitter()"><option value="Botanist">🌱 Botanist</option><option value="Engineer" selected>🔧 Engineer</option><option value="Medic">🩺 Medic</option><option value="Geologist">🌋 Geologist</option><option value="Pilot">🧭 Pilot</option></select>
+            <div class="role-perk" id="rolePerk-1"></div>
+          </div>
+          <div class="crew-box">
+            <input id="crewName-2" value="Jun">
+            <select id="crewRole-2" onchange="checkCrewRoles();recalcOutfitter()"><option value="Botanist">🌱 Botanist</option><option value="Engineer">🔧 Engineer</option><option value="Medic" selected>🩺 Medic</option><option value="Geologist">🌋 Geologist</option><option value="Pilot">🧭 Pilot</option></select>
+            <div class="role-perk" id="rolePerk-2"></div>
+          </div>
+          <div class="crew-box">
+            <input id="crewName-3" value="Zara">
+            <select id="crewRole-3" onchange="checkCrewRoles();recalcOutfitter()"><option value="Botanist">🌱 Botanist</option><option value="Engineer">🔧 Engineer</option><option value="Medic">🩺 Medic</option><option value="Geologist">🌋 Geologist</option><option value="Pilot" selected>🧭 Pilot</option></select>
+            <div class="role-perk" id="rolePerk-3"></div>
+          </div>
+        </div>
+        <div class="feedback info" id="crewRoleWarn" style="display:none;margin-bottom:5px"></div>
+
+        <div class="grid-eq" style="margin-top:5px">
+          <div>
+            <div class="pill-tag" style="margin-bottom:4px">♻️ Closed-Loop &amp; Mars Equipment</div>
+            <div class="equip-grid" id="equipGrid"></div>
+          </div>
+          <div>
+            <div class="pill-tag" style="margin-bottom:4px">🛢️ Supply Tanks, Shield &amp; Kits</div>
+            <div class="lever-row"><span>💧 Water (kg)</span><div style="display:flex;align-items:center;gap:5px"><input type="range" id="slWater" min="200" max="2400" step="100" value="800" oninput="recalcOutfitter()"><strong id="valWater">800</strong></div></div>
+            <div class="lever-row"><span>🍱 Food (kg)</span><div style="display:flex;align-items:center;gap:5px"><input type="range" id="slFood" min="300" max="1800" step="100" value="1000" oninput="recalcOutfitter()"><strong id="valFood">1000</strong></div></div>
+            <div class="lever-row"><span>💨 O₂ Tanks (kg)</span><div style="display:flex;align-items:center;gap:5px"><input type="range" id="slO2" min="200" max="1200" step="100" value="400" oninput="recalcOutfitter()"><strong id="valO2">400</strong></div></div>
+            <div class="lever-row"><span>🛡️ Rad Shield</span><select id="selShield" class="sel-dark" onchange="recalcOutfitter()"><option value="0">None (0 kg)</option><option value="650" selected>Water-Wall (650 kg)</option><option value="1250">Heavy Vault (1250 kg)</option></select></div>
+            <div class="lever-row"><span>🔩 Spare Crates (130kg)</span><div style="display:flex;align-items:center;gap:5px"><input type="range" id="slParts" min="0" max="7" step="1" value="3" oninput="recalcOutfitter()"><strong id="valParts">3</strong></div></div>
+            <div class="lever-row"><span>🩺 Medkits (80kg)</span><div style="display:flex;align-items:center;gap:5px"><input type="range" id="slMeds" min="0" max="6" step="1" value="2" oninput="recalcOutfitter()"><strong id="valMeds">2</strong></div></div>
+            <div class="advisor-note" id="vabAdviceNote" style="font-size:.74rem">⚠️ Default rocket has NO Water Recycler or O₂ Air Recycler! Redesign before launching!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STAGE 2: 210-DAY FLIGHT TO MARS ==================== -->
+  <section class="stage-pane" id="stage-2">
+    <div class="story-bar">
+      <div class="story-copy">
+        <div class="story-eyebrow">LAB DAY 1 • CHAPTER 2 OF 7 • SPACESHIP ARES-IV — 210-DAY FLIGHT TO MARS</div>
+        <p class="story-text"><strong>Day <span id="trailDayText">0</span> / 210 (<span id="trailDistText">0</span>M km).</strong> Cosmic rays and microgravity slowly drain HP each day, and 6 emergencies test your equipment, spare crates, and living specialists. Record flight data on your worksheet!</p>
+      </div>
+      <div class="story-actions">
+        <button onclick="goToStage(1)">🏛️ Repack on Launchpad</button>
+        <button id="trailSpeedBtn" onclick="toggleTrailSpeed()">⏩ Speed: 1×</button>
+        <button id="trailPauseBtn" onclick="toggleTrailPause()">⏸️ Pause</button>
+        <button class="btn-bio hidden" id="nextBtn-stage-2" onclick="goToStage(3)">🔥 Enter Landing Capsule ▶</button>
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <div class="panel">
+        <canvas id="trailCanvas" width="760" height="360"></canvas>
+        <div class="dilemma-box" id="trailEventBox">
+          <div style="font-weight:800;color:var(--gold);margin-bottom:3px" id="trailEventTitle">⚠️ Deep-Space Emergency</div>
+          <div id="trailEventDesc" style="font-size:.82rem"></div>
+          <div class="supply-banner" id="trailEventSupplies"></div>
+          <div class="choice-list" id="trailEventChoices"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="pill-tag" style="margin-bottom:5px">🎛️ Daily Ship Policies &amp; Medical Bay</div>
+        <div class="lever-row">
+          <span>🍽️ Crew Rations</span>
+          <select id="trailRations" class="sel-dark" onchange="syncTrailWearUI()">
+            <option value="filling">Filling (1.22× food, slows HP wear)</option>
+            <option value="normal" selected>Normal (1.0× food)</option>
+            <option value="bare">Bare Bones (0.62× food, -0.7 HP/day!)</option>
+          </select>
+        </div>
+        <div class="lever-row">
+          <span>🏋️ Microgravity (0-G) Exercise</span>
+          <select id="trailExercise" class="sel-dark" onchange="syncTrailWearUI()">
+            <option value="on" selected>2 hrs/day (+15% H₂O/O₂, fit crew)</option>
+            <option value="off">Skip (saves tanks, faster bone/muscle loss!)</option>
+          </select>
+        </div>
+        <div class="lever-row" style="font-size:.75rem;color:var(--muted)">
+          <span>☢️ Cosmic Rays &amp; 0-G Wear</span>
+          <strong id="trailWearVal" style="color:var(--gold)">-0.13 HP/day</strong>
+        </div>
+        <button class="btn-cyan" id="trailHealBtn" onclick="useTrailMedkit()" style="width:100%;margin-bottom:6px">🩺 Spend 1 Medkit (+30 HP to Most Injured)</button>
+        <div class="pill-tag" style="margin:4px 0">📡 Ship Flight Log</div>
+        <div class="feed-box" id="trailFeed" style="max-height:195px">Launch from Cape Canaveral to start your 210-day flight to Mars!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STAGE 3: 7 MINUTES OF TERROR MARS LANDING ==================== -->
+  <section class="stage-pane" id="stage-3">
+    <div class="story-bar">
+      <div class="story-copy">
+        <div class="story-eyebrow">LAB DAY 1 • CHAPTER 3 OF 7 • LANDING CAPSULE — "7 MINUTES OF TERROR"</div>
+        <p class="story-text"><strong>1% Mars Air + Gusting Crosswinds!</strong> Open parachute (<strong>SPACE</strong>) strictly between <strong>7.5 and 3.4 km</strong>, steer against wind (<strong>A/D</strong>), and land on the green pad at <strong>≤ 2.8 m/s</strong> (Precision) or <strong>≤ 4.8 m/s</strong> (Hard Landing: -22% cargo &amp; -32 HP)!</p>
+      </div>
+      <div class="story-actions">
+        <button class="btn-primary" onclick="startEdlGame()">🔥 Start Mars Landing</button>
+        <button class="btn-bio hidden" id="nextBtn-stage-3" onclick="goToStage(4)">👨‍🚀 Begin Day 1 Spacewalk ▶</button>
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <div class="panel">
+        <canvas id="landerCanvas" width="740" height="370"></canvas>
+        <div class="ctrl-row" style="justify-content:center;margin-bottom:0">
+          <button id="edlLeftBtn" onpointerdown="edlKeys.left=true" onpointerup="edlKeys.left=false" onpointerleave="edlKeys.left=false" onclick="nudgeEdl(-1)">◀ Tilt Left (A/◀)</button>
+          <button class="btn-primary" id="edlUpBtn" onpointerdown="edlKeys.up=true" onpointerup="edlKeys.up=false" onpointerleave="edlKeys.up=false" onclick="pulseEdlThrust()">🔥 Brake Rockets (W/▲)</button>
+          <button id="edlRightBtn" onpointerdown="edlKeys.right=true" onpointerup="edlKeys.right=false" onpointerleave="edlKeys.right=false" onclick="nudgeEdl(1)">▶ Tilt Right (D/▶)</button>
+          <button class="btn-gold" id="edlChuteBtn" onclick="deployEdlChute()">🪂 Open Parachute (SPACE)</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="guide-card" style="background:rgba(15,8,8,.76);border-color:var(--border)">
+          <h4>🪂 Landing Fuel &amp; Touchdown Rules</h4>
+          <p style="margin:4px 0"><strong>Available Landing Fuel:</strong> <strong id="edlFuelCard" style="color:var(--gold)">78%</strong> (From Ch. 1 Mass Margin + living Pilot).</p>
+          <p style="margin:4px 0"><strong>Pilot Status:</strong> <span id="edlPilotStatus" style="color:var(--bio)">🧭 Pilot Wind Stabilizer Active</span></p>
+          <p style="margin:4px 0"><strong>Parachute Zone (7.5–3.4 km):</strong> 1% Mars air only slows you to ~44 m/s—brake rockets MUST finish stopping you!</p>
+          <p style="margin:4px 0"><strong>Touchdown Grades:</strong><br>• <strong>≤ 2.8 m/s:</strong> Precision Landing (+1 🔩 Crate, once)<br>• <strong>2.8–4.8 m/s:</strong> Hard Landing (-22% H₂O/Food, -32 HP)<br>• <strong>&gt; 4.8 m/s or Off Pad:</strong> Fatal Crash!</p>
+        </div>
+        <div class="advisor-note" id="edlStatusPill">Press 🔥 Start Mars Landing to enter Mars's upper atmosphere!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STAGE 4: DAY 1 SPACEWALK & DUST WASH ==================== -->
+  <section class="stage-pane" id="stage-4">
+    <div class="story-bar">
+      <div class="story-copy">
+        <div class="story-eyebrow">LAB DAY 1 FINALE • CHAPTER 4 OF 7 • JEZERO LANDING ZONE — DAY 1 SPACEWALK &amp; DUST WASH</div>
+        <p class="story-text"><strong>68 Seconds Until -68°C Sunset Freeze!</strong> Move astronaut with <strong>WASD/Arrows</strong> or <strong>Click/Tap destination</strong>. Grab the <strong>🔋 Rover Core + 2+ Cargo Pods</strong>. Running the Airlock Dust Wash takes <strong>4.0 seconds</strong> while sunset ticks—or Rush In Dirty for -18 HP to all crew!</p>
+      </div>
+      <div class="story-actions">
+        <select id="evaCrewSel" class="sel-dark" title="Choose living specialist for spacewalk"></select>
+        <button class="btn-primary" id="evaStartBtn" onclick="startEvaMission()">👨‍🚀 Start Spacewalk!</button>
+        <button class="btn-cyan" id="evaScrubBtn" onclick="startEvaDecon()">🚿 Run 4s Dust Wash (SPACE)</button>
+        <button class="btn-warn hidden" id="evaRushBtn" onclick="rushAirlockUnscrubbed()">☣️ Rush In Dirty (-18 HP All)</button>
+        <button class="btn-bio" id="evaFinishBtn" onclick="finishEvaStage()" disabled>🚪 Close Hatch &amp; Lock Cargo</button>
+        <button class="btn-gold hidden" id="day1CodeBtn" onclick="openReportModal()">💾 Copy Day 1 Save Code</button>
+        <button class="btn-bio hidden" id="nextBtn-stage-4" onclick="goToStage(5)">🌋 Lab Day 2: Deploy Rover ▶</button>
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <div class="panel">
+        <canvas id="evaCanvas" width="720" height="360"></canvas>
+      </div>
+      <div class="panel">
+        <div class="pill-tag" style="margin-bottom:6px">🧑‍🚀 Live Suit Readout &amp; Drop-Pod Checklist</div>
+        <div class="lever-row"><span>⏱️ Sunset Freeze (-18°C → -68°C)</span><strong id="evaTimerVal" style="color:var(--gold)">68s</strong></div>
+        <div class="lever-row"><span>💨 Suit Oxygen</span><strong id="evaO2Val" style="color:var(--bio)">100%</strong></div>
+        <div class="lever-row"><span>☣️ Toxic Perchlorate Dust</span><strong id="evaDustVal" style="color:var(--accent)">0%</strong></div>
+        <div class="lever-row"><span>🚿 Airlock Dust Wash</span><strong id="evaDeconVal" style="color:var(--muted)">Ready</strong></div>
+        <div class="lever-row"><span>📦 Pods Saved (Need 3 + Core)</span><strong id="evaPodsVal" style="color:var(--gold)">0 / 5</strong></div>
+        <div class="advisor-note" id="evaStatusMsg">Pick a living specialist above (Pilot = +16% speed; Geologist = faster walking &amp; 50% less O₂ drain in Jagged Rocks) and press 👨‍🚀 Start Spacewalk!</div>
+        <div class="feed-box" id="evaPodList" style="max-height:130px;margin-top:6px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STAGE 5: JEZERO CRATER ROVER SCOUT ==================== -->
+  <section class="stage-pane" id="stage-5">
+    <div class="story-bar">
+      <div class="story-copy">
+        <div class="story-eyebrow">LAB DAY 2 • CHAPTER 5 OF 7 • CRATER EXPLORATION — CHOOSING YOUR BASE SITE</div>
+        <p class="story-text"><strong>Scanned: <span id="roverScanCount" style="color:var(--gold)">0 / 8</span> (Need 7+ across all 4 zones) | Battery: <span id="roverBattText" style="color:var(--bio)">100%</span>.</strong> Drive with <strong>WASD/Arrows</strong> or <strong>Click to set destination</strong>. Press <strong>SPACE / 📡 Pulse Ground Radar</strong> near `?` rocks, recharge on golden Sun Ridges, and copy all 4 zones onto your worksheet!</p>
+      </div>
+      <div class="story-actions">
+        <button class="btn-cyan" onclick="scanNearbyOutcrop()">📡 Pulse Ground Radar (SPACE)</button>
+        <button class="btn-bio hidden" id="nextBtn-stage-5" onclick="goToStage(6)">🌱 Build Bio-Dome at Site ▶</button>
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <div class="panel">
+        <canvas id="roverCanvas" width="700" height="360"></canvas>
+        <div class="ctrl-row" style="margin-bottom:0">
+          <select id="detSiteSel" class="sel-dark" onchange="updateSitePreviewCard()">
+            <option value="">-- 1. Choose Colony Site --</option>
+            <option value="SE Terrace">SE Glacier &amp; Lava-Tube Terrace</option>
+            <option value="NW Mesa">NW High Basalt Mesa (Hard Mode)</option>
+            <option value="NE Gully">NE Steep Perchlorate Gully (Hard Mode)</option>
+            <option value="SW Canyon">SW Deep Shadow Canyon (Hard Mode)</option>
+          </select>
+          <select id="detIsruSel" class="sel-dark">
+            <option value="">-- 2. Living Off the Land: Make Water &amp; O₂ --</option>
+            <option value="Burn Basalt Dust">Bake Dry Basalt Rock for Oxygen</option>
+            <option value="Ice Melt + Electrolysis">Melt Buried Ice + Split H₂O (Electrolysis)</option>
+            <option value="Open Parachute Condenser">Collect Moisture from Thin 1% Mars Air</option>
+          </select>
+          <button class="btn-bio" id="confirmSiteBtn" onclick="checkRoverDeduction()" disabled>🔍 Scan 7+ &amp; All 4 Zones</button>
+        </div>
+        <div class="feedback" id="roverFeedback"></div>
+      </div>
+
+      <div class="panel">
+        <div class="pill-tag" style="margin-bottom:5px">📊 Rover Underground Radar Table (Copy to Worksheet!)</div>
+        <table>
+          <thead><tr><th>Crater Zone</th><th>Ice Yield</th><th>Sunlight</th><th>Rad Shield</th><th>Toxic Dust</th></tr></thead>
+          <tbody id="roverSurveyTable"></tbody>
+        </table>
+        <div class="advisor-note" id="sitePreviewCard"><strong>Site Tradeoff Preview:</strong> Scan rocks in all 4 zones, then pick a site to see how its real Ice, Sunlight, Dust, and Radiation traits will affect Chapters 6 &amp; 7!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STAGE 6: BIO-DOME 48-HR CERTIFICATION LAB ==================== -->
+  <section class="stage-pane" id="stage-6">
+    <div class="story-bar">
+      <div class="story-copy">
+        <div class="story-eyebrow">LAB DAY 2 • CHAPTER 6 OF 7 • BIO-DOME ENGINEERING (<span id="bioSiteBadge">SE Terrace</span> • Sun <span id="bioSunBadge">95%</span>)</div>
+        <p class="story-text"><strong>48-Hour Storm Test:</strong> Design your Bio-Dome within your <strong>Build Points</strong> budget, then click <strong>Run 48-Hr Bio-Dome Test</strong> to test Mars Day 1 (Clear) + Mars Day 2 (-78% Dust Storm)! Keep Battery ≥32%, Temp 32–89%, and O₂ 66–89% (final 72–89%).</p>
+      </div>
+      <div class="story-actions">
+        <select id="bioRtgMode" class="sel-dark" onchange="changeBioRtgMode()" title="Nuclear Generator Schedule">
+          <option value="off">☢️ Nuclear Gen: OFF (0 Pts)</option>
+          <option value="storm">☢️ Nuclear Gen: Storm-Auto (Mars Day 2 Only)</option>
+          <option value="always">☢️ Nuclear Gen: Always-ON (Overheat Risk!)</option>
+        </select>
+        <button class="btn-warn" id="bioStripBtn" onclick="stripCrewQuarters()">🔧 Strip Bunks (+12 Pts, -16% Morale)</button>
+        <button class="btn-primary" id="bioStartTestBtn" onclick="startBioStressTest()">▶️ Run 48-Hr Bio-Dome Test!</button>
+        <button class="btn-bio hidden" id="nextBtn-stage-6" onclick="goToStage(7)">🏜️ Launch 100-Mars-Day Colony ▶</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="eq-strip">
+        <span>🌿 <strong>Photosynthesis:</strong> 6CO₂ + 6H₂O + Light → C₆H₁₂O₆ + 6O₂</span>
+        <span>⚡ <strong>Electrolysis:</strong> 2H₂O + Energy → 2H₂ + O₂</span>
+        <span>🔥 <strong>Safe Homeostasis:</strong> O₂ 66–89% | Temp 32–89% | Batt ≥32%</span>
+      </div>
+
+      <div class="ctrl-row" style="margin-top:0;justify-content:space-between">
+        <div class="ctrl-row" style="margin:0">
+          <span class="pill-tag" style="border-color:var(--gold);color:var(--gold)" id="bioBudgetBreakdown">🏗️ Build Points: <strong id="bioUnitsText">0 / 75</strong></span>
+          <label class="pill-tag" style="color:var(--text)">🌱 Crops: <strong id="valBioCrops" style="color:var(--bio)">60</strong>m² <input type="range" id="bioCrops" min="20" max="110" step="5" value="60" oninput="updateBiosphere('bioCrops')" style="margin-left:5px;width:94px"></label>
+          <label class="pill-tag" style="color:var(--text)">☀️ Solar: <strong id="valBioSolar" style="color:var(--gold)">40</strong>kW <input type="range" id="bioSolar" min="15" max="85" step="5" value="40" oninput="updateBiosphere('bioSolar')" style="margin-left:5px;width:94px"></label>
+          <label class="pill-tag" style="color:var(--text)">🔋 Battery: <strong id="valBioBatt" style="color:var(--accent)">70</strong>kWh <input type="range" id="bioBatt" min="20" max="125" step="5" value="70" oninput="updateBiosphere('bioBatt')" style="margin-left:5px;width:94px"></label>
+        </div>
+        <div class="ctrl-row" style="margin:0">
+          <span class="pill-tag" id="bioTrial-0">⬜ 1. Mars Day 1 Night</span>
+          <span class="pill-tag" id="bioTrial-1">⬜ 2. 66–89% O₂</span>
+          <span class="pill-tag" id="bioTrial-2">⬜ 3. Mars Day 2 Storm</span>
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <span class="leg-item" style="color:#34d399"><span class="leg-swatch" style="background:#34d399"></span>● Green = Cabin O₂ (66–89%)</span>
+        <span class="leg-item" style="color:#38bdf8"><span class="leg-swatch" style="border-top:4px dashed #38bdf8"></span>■ Cyan = Battery (≥32%)</span>
+        <span class="leg-item" style="color:#fbbf24"><span class="leg-swatch" style="background:#fbbf24"></span>▲ Gold = Habitat Temp (32–89%)</span>
+        <span class="leg-item" style="color:#fb7185"><span class="leg-swatch" style="background:#fb7185"></span>▒ Red = &lt;32% Freeze / &gt;89% Fire or Heat</span>
+      </div>
+
+      <canvas id="biosphereCanvas" width="1180" height="330"></canvas>
+      <div class="feedback info" id="bioStatusBanner" style="display:block;margin-top:6px">👉 Step 1: Set Crops, Solar, Battery &amp; Nuclear Generator within your Build Points budget. Step 2: Click <strong>▶️ Run 48-Hr Bio-Dome Test!</strong></div>
+
+      <div style="margin-top:8px">
+        <div class="pill-tag">🧪 Bio-Dome Test Log (Record Failed &amp; Passing Trials on Your Worksheet!)</div>
+        <div style="max-height:135px;overflow-y:auto">
+          <table>
+            <thead><tr><th>Trial</th><th>Crops</th><th>Solar</th><th>Batt</th><th>Nuclear Gen</th><th>Build Pts</th><th>Outcome / Failure Hour &amp; Limiting Factor</th></tr></thead>
+            <tbody id="bioLogBody"><tr><td colspan="7" style="color:var(--muted)">No 48-hour tests run yet — click "▶️ Run 48-Hr Bio-Dome Test!" above.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STAGE 7: 100-MARS-DAY COLONY OUTPOST FINALE ==================== -->
+  <section class="stage-pane" id="stage-7">
+    <div class="story-bar">
+      <div class="story-copy">
+        <div class="story-eyebrow">LAB DAY 2 FINALE • CHAPTER 7 OF 7 • JEZERO BASE ALPHA — 100 MARS DAYS (MARS DAY <span id="colDayText">0</span> / 100)</div>
+        <p class="story-text" id="colonyCarryBanner">Carryover summary loading...</p>
+      </div>
+      <div class="story-actions">
+        <button class="btn-warn" onclick="applySolarDustTrap()">🧪 Lab Demo: Neglect Repairs</button>
+        <button class="btn-gold" onclick="runColonyForecast()">📊 25-Day Forecast</button>
+        <button class="btn-primary" onclick="startColonySim()">🎮 Start 100-Day Trail!</button>
+        <button id="colPauseBtn" onclick="toggleColonyPause()">⏸️ Pause</button>
+        <button id="colSpeedBtn" onclick="toggleColonySpeed()">⏩ 1×</button>
+        <button class="btn-bio hidden" id="nextBtn-stage-7" onclick="openCharterModal()">📜 Complete Pre-AP C-E-R &amp; Print ▶</button>
+      </div>
+    </div>
+
+    <div class="metrics-5">
+      <div class="mbox"><div class="mlbl">💨 Cabin O₂</div><div class="mval" id="colValO2">85%</div><div class="mbar"><div id="colBarO2" style="width:85%;background:var(--bio)"></div></div></div>
+      <div class="mbox"><div class="mlbl">💧 Ice Water</div><div class="mval" id="colValWater">85%</div><div class="mbar"><div id="colBarWater" style="width:85%;background:#38bdf8"></div></div></div>
+      <div class="mbox"><div class="mlbl">🥔 Food</div><div class="mval" id="colValFood">85%</div><div class="mbar"><div id="colBarFood" style="width:85%;background:#a3e635"></div></div></div>
+      <div class="mbox"><div class="mlbl">⚡ Battery &amp; Heat</div><div class="mval" id="colValPower">85%</div><div class="mbar"><div id="colBarPower" style="width:85%;background:var(--gold)"></div></div></div>
+      <div class="mbox"><div class="mlbl">❤️ Health &amp; Morale</div><div class="mval" id="colValMorale">85%</div><div class="mbar"><div id="colBarMorale" style="width:85%;background:#fb923c"></div></div></div>
+    </div>
+
+    <div class="grid-main">
+      <div class="panel">
+        <div class="ap-bar">
+          <span class="pill-tag" style="color:var(--gold);border-color:var(--gold)">⚡ Emergency Actions: <strong id="colApText">2</strong> / 4</span>
+          <div class="ctrl-row" style="margin:0">
+            <button class="tool-btn active" id="colTool-0" onclick="triggerOrSelectColTool(0)">🧹 Brush Solar (1)</button>
+            <button class="tool-btn" id="colTool-1" onclick="triggerOrSelectColTool(1)">⛏️ Ice Boost (1)</button>
+            <button class="tool-btn" id="colTool-2" onclick="triggerOrSelectColTool(2)">🔧 Seal Base (1)</button>
+            <button class="tool-btn" id="colTool-3" onclick="triggerOrSelectColTool(3)">🥔 Feast (2)</button>
+          </div>
+        </div>
+        <canvas id="colonyCanvas" width="740" height="350"></canvas>
+        <div class="dilemma-box" id="colDilemmaBox">
+          <div style="font-weight:800;color:var(--gold);margin-bottom:3px" id="colDilemmaTitle">⚖️ Commander Tradeoff</div>
+          <div id="colDilemmaText" style="font-size:.82rem"></div>
+          <div class="supply-banner" id="colDilemmaSupplies"></div>
+          <div class="choice-list" id="colDilemmaChoices"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ctrl-row" style="margin-top:0;justify-content:space-between">
+          <span class="pill-tag">🕒 Crew Work Hours: <strong id="hrUsed" style="color:var(--accent)">100 / 100 hrs</strong></span>
+          <span class="pill-tag" id="colonyChip-1">Rebalance Shifts!</span>
+        </div>
+        <div class="lever-row"><div><strong>⛏️ Ice Mining &amp; O₂</strong></div><div style="display:flex;align-items:center;gap:5px"><input type="range" id="hrMine" min="0" max="50" value="38" oninput="updateColonyHours('hrMine')"><strong id="valHrMine">38</strong></div></div>
+        <div class="lever-row"><div><strong>🌱 Greenhouse Crops</strong></div><div style="display:flex;align-items:center;gap:5px"><input type="range" id="hrCrop" min="0" max="50" value="36" oninput="updateColonyHours('hrCrop')"><strong id="valHrCrop">36</strong></div></div>
+        <div class="lever-row"><div><strong>🔧 Dust Cleaning &amp; Repairs</strong></div><div style="display:flex;align-items:center;gap:5px"><input type="range" id="hrMaint" min="0" max="50" value="8" oninput="updateColonyHours('hrMaint')"><strong id="valHrMaint">8</strong></div></div>
+        <div class="lever-row"><div><strong>🤝 Medical &amp; Rest</strong></div><div style="display:flex;align-items:center;gap:5px"><input type="range" id="hrRest" min="0" max="50" value="18" oninput="updateColonyHours('hrRest')"><strong id="valHrRest">18</strong></div></div>
+
+        <div class="ctrl-row" style="margin-top:6px">
+          <button class="btn-cyan" id="colUsePartBtn" onclick="useColonyPart()" style="flex:1">🔩 Spend Crate (+18% Pwr, 0% Dust)</button>
+          <button class="btn-bio" id="colUseMedBtn" onclick="useColonyMed()" style="flex:1">🩺 Spend Medkit (+18% Health)</button>
+        </div>
+        <div class="advisor-note" id="colAdvisor">⚠️ Each living astronaut gives 25 real work hours per Mars Day! Default shifts neglect Dust Cleaning &amp; Repairs and will collapse during the Mars Day 36–60 Dust Storm unless rebalanced. Click buildings directly on the map to spend Emergency Actions!</div>
+        <div class="feedback" id="colResultBanner"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== INTRO BRIEFING MODAL ==================== -->
+<div class="overlay open" id="introOverlay">
+  <div class="theater">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;flex-wrap:wrap">
+      <div>
+        <h3 style="margin:0;color:#38bdf8" id="introTitle">Scene 1: Why Mars Tries to Kill You</h3>
+        <div style="font-size:.82rem;color:var(--muted)" id="introCaption">210 days in deep space, then a -68°C desert with 1% CO₂ air.</div>
+      </div>
+      <div class="ctrl-row" style="margin:0">
+        <button id="introVoiceBtn" onclick="toggleIntroVoice()">🔇 Voice: OFF</button>
+        <button onclick="closeIntroMovie()">✕ Close</button>
+      </div>
+    </div>
+    <div class="chapter-row" id="introChapters"></div>
+    <canvas id="introCanvas" width="840" height="270"></canvas>
+    <div class="prog-track"><div class="prog-fill" id="introProgressFill"></div></div>
+    <div class="read-along">
+      <div class="read-along-lbl">🎙️ NASA Flight Director Intro (Read Along &amp; Follow Your Worksheet)</div>
+      <div id="introSpeechText"></div>
+    </div>
+    <div class="ctrl-row" style="justify-content:space-between;margin-top:8px">
+      <div class="ctrl-row" style="margin:0">
+        <button id="introPlayBtn" onclick="toggleIntroPlay()">⏸️ Pause</button>
+        <button class="btn-cyan" id="introNextBtn" onclick="nextIntroScene()">Next Scene ▶</button>
+      </div>
+      <button class="btn-gold" onclick="closeIntroMovie()">🏛️ Enter Chapter 1: Launchpad</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BLACK-BOX FAILURE REPORT MODAL ==================== -->
+<div class="overlay" id="epitaphOverlay">
+  <div class="theater epitaph">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 style="margin:0;color:var(--red)" id="epitaphTitle">💀 MISSION LOST</h3>
+      <button onclick="closeEpitaphModal()">✕ Dismiss</button>
+    </div>
+    <div style="font-size:1.02rem;font-weight:800;color:#fecdd3;margin-bottom:8px" id="epitaphCause"></div>
+    <div class="guide-card" style="border-color:#f97316;background:#160d18">
+      <h4 style="color:var(--gold)">🔬 Black-Box Failure Report (Record on Your Worksheet!)</h4>
+      <div id="epitaphScience" style="color:var(--text)"></div>
+    </div>
+    <div class="ctrl-row" style="justify-content:space-between;margin-top:11px">
+      <button class="btn-primary" id="epitaphRetryModeBtn" onclick="retryFromEpitaph('adjust')">🔧 Return to Launchpad &amp; Redesign</button>
+      <button class="btn-gold" id="epitaphQuickBtn" onclick="retryFromEpitaph('same')">🔄 Retry This Chapter</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== RESET CONFIRMATION MODAL ==================== -->
+<div class="overlay" id="resetOverlay">
+  <div class="theater epitaph" style="max-width:460px">
+    <h3 style="margin:0 0 8px;color:var(--gold)">🔄 Reset Entire Expedition?</h3>
+    <p style="font-size:.84rem;color:var(--muted);margin:0 0 12px">This clears all badges, crew status, trial logs, and failure logs on this browser. Copy your Save Code first if you want a backup!</p>
+    <div class="ctrl-row" style="justify-content:flex-end">
+      <button onclick="closeResetConfirm()">Cancel</button>
+      <button class="btn-warn" onclick="confirmResetAll()">Yes, Reset Expedition</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCIENCE GUIDE MODAL ==================== -->
+<div class="overlay" id="guideOverlay">
+  <div class="theater">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 style="margin:0;color:#38bdf8">📖 Pre-AP Mars Science Guide</h3>
+      <button onclick="closeGuideModal()">✕ Close</button>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-card"><h4>1. Conservation of Mass &amp; Landing Fuel</h4>Every 100 kg saved below the 10,000 kg Mass Cap adds +2.5% Landing Fuel. Heavy rockets hit Mars too fast!</div>
+      <div class="guide-card"><h4>2. Closed-Loop Recycling Math</h4>Open-loop crews burn 19 kg H₂O/day (3,990 kg over 210 days). A 95% Water Recycler cuts loss to 2.1 kg/day.</div>
+      <div class="guide-card"><h4>3. 1% Air &amp; Toxic Perchlorate Dust</h4>Mars's 1% CO₂ air limits chutes to ~44 m/s. Martian soil holds toxic perchlorates (ClO₄⁻) requiring a 4s Airlock Dust Wash.</div>
+      <div class="guide-card"><h4>4. Living Off the Land</h4>Melting buried ice gives drinking water + electrolysis (2H₂O → 2H₂ + O₂) makes O₂. Dry basalt rock and thin 1% CO₂ air cannot.</div>
+      <div class="guide-card"><h4>5. Photosynthesis &amp; Homeostasis</h4>Crops turn CO₂ into food and O₂, but O₂ &gt;89% causes hyperoxia (fire risk) and O₂ &lt;66% causes hypoxia (low oxygen).</div>
+      <div class="guide-card"><h4>6. Real Crew Work Hours</h4>Each living astronaut provides 25 work hours per Mars Day in Ch. 7. Losing a crew member permanently cuts colony labor!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SAVE CODE, REPORT CARD & TEACHER CHECKPOINT MODAL ==================== -->
+<div class="overlay" id="reportOverlay">
+  <div class="theater" style="max-width:820px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div>
+        <h3 style="margin:0;color:var(--gold)">💾 Day 1 → Day 2 Save Code, Mission Log &amp; Graveyard</h3>
+        <div style="font-size:.8rem;color:var(--muted)">Copy your Save Code at the end of Lab Day 1 and paste it on any Chromebook on Lab Day 2!</div>
+      </div>
+      <button onclick="closeReportModal()">✕ Close</button>
+    </div>
+    <div class="ctrl-row">
+      <label class="pill-tag" style="color:var(--text)">👩‍🚀 Student Name: <input id="studentNameInput" placeholder="Full name..." oninput="saveProgress()" class="inp-dark"></label>
+      <label class="pill-tag" style="color:var(--text)">🏫 Period: <input id="studentPeriodInput" placeholder="Period..." oninput="saveProgress()" class="inp-dark" style="width:90px"></label>
+      <button class="btn-bio" onclick="printLabReport()" style="margin-left:auto">🖨️ Print / Save PDF Report</button>
+    </div>
+    <div class="ledger-box" style="margin-top:8px;border-color:var(--accent)">
+      <div style="font-weight:800;color:var(--accent);margin-bottom:4px">🔑 Cross-Device Mission Save Code (Lab Day 1 → Lab Day 2 Handoff)</div>
+      <div class="ctrl-row" style="margin:0">
+        <input id="saveCodeBox" class="inp-dark" style="flex:1;min-width:220px;font-family:monospace;font-size:.73rem" placeholder="Click 'Generate &amp; Copy Code' or paste your Day 1 Save Code here...">
+        <button class="btn-cyan" onclick="generateAndCopySaveCode()">📋 Generate &amp; Copy Code</button>
+        <button class="btn-gold" onclick="importSaveCode()">📥 Load Save Code</button>
+      </div>
+      <div class="feedback" id="saveCodeFeedback"></div>
+    </div>
+    <div class="report-grid" id="reportCardBody"></div>
+    <div class="pill-tag" style="margin:9px 0 5px">💀 Mission Black-Box History (Failures, Hard Landings &amp; Casualties)</div>
+    <div class="feed-box" id="graveyardList" style="max-height:135px">No completed or lost expeditions yet — launch from Pad 39B!</div>
+    <div class="ctrl-row" style="margin-top:10px;padding-top:8px;border-top:1px solid #243f64;justify-content:space-between">
+      <span style="font-size:.77rem;color:var(--muted)">👩‍🏫 Teacher Checkpoint Code (DAY2 or TEACHER):</span>
+      <div class="ctrl-row" style="margin:0">
+        <input id="teacherCodeInput" placeholder="Code..." class="inp-dark" style="width:110px">
+        <button class="btn-cyan" onclick="applyTeacherCode()" style="padding:5px 10px;font-size:.78rem">Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MARS COLONY CHARTER (PRE-AP C-E-R) MODAL ==================== -->
+<div class="overlay" id="charterOverlay">
+  <div class="theater charter">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 style="margin:0;color:var(--gold)">📜 Mars Colony Founder Charter &amp; Pre-AP C-E-R Assessment</h3>
+      <button onclick="closeCharterModal()">✕ Close</button>
+    </div>
+    <div id="charterFormArea">
+      <div class="advisor-note" id="cerTelemetryPrompt" style="margin-bottom:9px"></div>
+      <label style="display:block;font-weight:700;font-size:.81rem;margin-bottom:3px">1. Concept Check — Conservation of Mass &amp; Closed-Loop Recycling (Select the best Claim):</label>
+      <select id="cerClaim" class="sel-dark" style="width:100%;margin-bottom:8px">
+        <option value="">-- Select scientific Claim --</option>
+        <option value="no1">Filling the rocket to 10,000 kg with single-use water and O₂ tanks removes the need for backup power during flight and landing.</option>
+        <option value="ok">Because rocket mass is capped at 10,000 kg and saved Mass Margin adds Landing Fuel, missions need 95% closed-loop recycling, living off the land with buried ice, and storm backup power.</option>
+        <option value="no2">Mars's thick carbon dioxide atmosphere lets parachutes safely land heavy rockets without using brake rockets.</option>
+      </select>
+      <label style="display:block;font-weight:700;font-size:.81rem;margin-bottom:3px">2. Concept Check — Learning from Failures (Select the strongest Evidence):</label>
+      <select id="cerEvidence" class="sel-dark" style="width:100%;margin-bottom:8px">
+        <option value="">-- Select Evidence --</option>
+        <option value="no1">Running a Nuclear Generator during clear Mars Day 1 midday prevented nighttime battery drops without overheating the cabin.</option>
+        <option value="no2">Planting 110 m² of crops gave the safest oxygen levels and removed the need for batteries at night.</option>
+        <option value="ok">Open-loop tanks ran dry before Day 130, overweight ships lacked Landing Fuel, crops pushing O₂ &gt;89% created hyperoxia fire risk, and dust storms froze solar-only bases.</option>
+      </select>
+      <label style="display:block;font-weight:700;font-size:.81rem;margin-bottom:3px">3. Concept Check — How Crops, Ice &amp; Power Work Together (Select the clearest Reasoning):</label>
+      <select id="cerReasoning" class="sel-dark" style="width:100%;margin-bottom:8px">
+        <option value="">-- Select scientific Reasoning --</option>
+        <option value="ok">Photosynthesis turns crew CO₂ into food and safe 66–89% O₂, melting buried ice + electrolysis supplies water and O₂, and batteries + storm-scheduled Nuclear Generators keep heaters on when dust cuts sunlight ~80%.</option>
+        <option value="no1">Electrolysis turns dry basalt rock directly into breathable air and liquid water when heated by solar panels.</option>
+        <option value="no2">Skipping zero-gravity exercise preserves crew strength and increases work hours on Mars by lowering oxygen use.</option>
+      </select>
+      <label style="display:block;font-weight:700;font-size:.81rem;margin-bottom:3px">4. Written Pre-AP C-E-R (Cite at least 2 numbers from YOUR mission above — prints on your Lab Report):</label>
+      <textarea id="cerWrittenInput" class="cer-box" placeholder="Claim, Evidence (cite your launch mass, landing speed, Bio-Dome failed trial hour, or Mars Day 36–60 dust storm lowest power), and Reasoning..." oninput="saveProgress()"></textarea>
+      <div class="ctrl-row" style="justify-content:space-between">
+        <button class="btn-bio" onclick="checkCER()">✅ Verify C-E-R &amp; Sign Colony Charter</button>
+        <button class="btn-gold" onclick="printLabReport()">🖨️ Print / Save PDF Lab Report</button>
+      </div>
+      <div class="feedback" id="cerFeedback"></div>
+    </div>
+    <div class="hidden" id="charterCertArea" style="padding:14px;border-radius:14px;background:linear-gradient(135deg,#122923,#1f1712);border:2px solid var(--gold);text-align:center">
+      <h2 style="margin:0 0 6px;color:var(--gold)">🏆 MARS COLONY FOUNDER CERTIFICATE</h2>
+      <div id="certSummary" style="font-size:.88rem;line-height:1.5;color:#eef6ff"></div>
+      <div class="ctrl-row" style="justify-content:center;margin-top:10px">
+        <button class="btn-gold" onclick="printLabReport()">🖨️ Print / Save PDF Lab Report</button>
+        <button class="btn-cyan" onclick="editCerWritten()">✏️ Edit Written C-E-R</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="printReportSheet"></div>
+<div class="toast" id="toastBanner">🏆 Badge Unlocked!</div>
+
+<script>
+/* ==========================================================================
+   0. TEACHER PLAYTEST / DEV SKIP SWITCH (Set to false before student release!)
+   ========================================================================== */
+const DEV_SKIP_ENABLED = true;
+
+/* ==========================================================================
+   1. AUDIO (DEFAULT MUTED FOR CHROMEBOOKS) & UTILITIES
+   ========================================================================== */
+let soundOn = false, audioCtx = null;
+function ensureAudio(){
+  if(!soundOn) return null;
+  if(!audioCtx){ const AC = window.AudioContext || window.webkitAudioContext; if(AC) audioCtx = new AC(); }
+  if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+  return audioCtx;
+}
+function playTone(freq, dur=0.1, type='sine', vol=0.06){
+  const ctx = ensureAudio(); if(!ctx) return;
+  try{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, ctx.currentTime);
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
+  }catch(e){}
+}
+function toggleSound(){
+  soundOn = !soundOn;
+  document.getElementById('soundBtn').textContent = soundOn ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+  if(soundOn) playTone(520,0.08);
+}
+function showToast(msg){
+  const t = document.getElementById('toastBanner');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(showToast._tid);
+  showToast._tid = setTimeout(()=>t.classList.remove('show'), 3600);
+}
+function roundRect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+  if(fill) ctx.fill(); if(stroke) ctx.stroke();
+}
+
+/* ==========================================================================
+   2. ROLE SUPERPOWERS, SITE PROFILES & PERSISTENT CAMPAIGN STATE
+   ========================================================================== */
+const ROLE_PERKS = {
+  Botanist:  '🌱 +18% Colony food & crop crisis help',
+  Engineer:  '🔧 Free ship/base fixes & -18% dust wear',
+  Medic:     '🩺 -18% Cosmic Ray wear & free medical aid',
+  Geologist: '🌋 +30px radar, faster in Jagged Rocks, +20% ice',
+  Pilot:     '🧭 +10% Landing Fuel, Wind Stabilizer, +16% walk'
+};
+const SITE_PROFILES = {
+  'SE Terrace': { name:'SE Glacier & Lava-Tube Terrace', ice:1.05, sun:0.95, dust:1.00, shield:true,  toxic:false, tierBonus:0,  summary:'💧 1.05× Ice | ☀️ 0.95× Sun | 🌪️ 1.00× Dust | 🛡️ Lava-Tube Radiation Cover' },
+  'NW Mesa':    { name:'NW High Basalt Mesa',           ice:0.52, sun:1.18, dust:1.35, shield:false, toxic:false, tierBonus:15, summary:'💧 0.52× Ice (WATER SHORTAGE!) | ☀️ 1.18× Sun | 🌪️ 1.35× Wind Dust | ☢️ Exposed' },
+  'NE Gully':   { name:'NE Steep Perchlorate Gully',    ice:0.86, sun:0.88, dust:1.22, shield:false, toxic:true,  tierBonus:15, summary:'💧 0.86× Ice | ☀️ 0.88× Sun | ☣️ Toxic Perchlorate Dust | ☢️ Exposed' },
+  'SW Canyon':  { name:'SW Deep Shadow Canyon',         ice:0.80, sun:0.58, dust:0.68, shield:true,  toxic:false, tierBonus:15, summary:'💧 0.80× Ice | ☀️ 0.58× Sun (LOW SUNLIGHT!) | 🌪️ 0.68× Dust | 🛡️ Canyon Cover' }
+};
+
+function defaultExpState(){
+  return {
+    crew: [
+      { name:'Maya', role:'Botanist',  hp:100, alive:true },
+      { name:'Leo',  role:'Engineer',  hp:100, alive:true },
+      { name:'Jun',  role:'Medic',     hp:100, alive:true },
+      { name:'Zara', role:'Pilot',     hp:100, alive:true }
+    ],
+    launchMass: 4350,
+    water:800, food:1000, o2:400, shield:650, parts:3, meds:2,
+    equip:{ waterRec:false, o2Regen:false, fabLab:false, rtgCore:false, battBank:true, hydroPod:false, iceDrill:false, evaSuit:false, roverKit:false, autoMed:false, holoDeck:false },
+    fitness:100, morale:88, edlFuel:85,
+    landingGrade:'none', landingVy:null, landingFuelLeft:null, landingAttempts:0, precisionRewarded:false,
+    evaTempEnd:null,
+    siteKey:'SE Terrace',
+    bioSpec:{ crops:60, solar:40, batt:70, rtgMode:'off', rtgOn:false },
+    roverTowPenalty:false, quartersStripped:0,
+    openLoopFailDay:null, openLoopFailRes:null
+  };
+}
+let exp = defaultExpState();
+let bioTrialsLog = [];
+
+function livingCrew(){ return exp.crew.filter(c=>c.alive); }
+function hasLivingRole(r){ return exp.crew.some(c=>c.alive && c.role===r); }
+function roleStatusLabel(r){
+  const had = exp.crew.find(c=>c.role===r);
+  if(!had) return 'Not on Crew';
+  return had.alive ? had.name+' Alive' : had.name+' (LOST 💀)';
+}
+function damageCrewMember(idx, dmg, reason, context='trail'){
+  const c = exp.crew[idx];
+  if(!c || !c.alive) return false;
+  c.hp = Math.max(0, c.hp - dmg);
+  if(c.hp <= 0){
+    c.alive = false; c.hp = 0;
+    playTone(150,0.32,'sawtooth',0.08);
+    const msg = '💀 '+c.name+' ('+c.role+') lost: '+reason;
+    showToast(msg); recordAttempt(msg);
+    if(context==='trail') addTrailFeed(msg);
+    renderManifestStrip();
+    if(livingCrew().length === 0){
+      triggerEpitaph(context, 'ALL CREW LOST', 'Last surviving astronaut ('+c.name+') was lost on the mission.', 'Pack Medkits, Radiation Shielding, and Closed-Loop Recycling so your crew survives!');
+      return true;
+    }
+    return true;
+  }
+  renderManifestStrip();
+  return false;
+}
+function damageRandomLivingCrew(dmg, reason, context='trail'){
+  const aliveIdx = exp.crew.map((c,i)=>c.alive?i:-1).filter(i=>i>=0);
+  if(!aliveIdx.length) return false;
+  return damageCrewMember(aliveIdx[Math.floor(Math.random()*aliveIdx.length)], dmg, reason, context);
+}
+function damageAllLivingCrew(dmg, reason, context='trail'){
+  let wipe = false;
+  for(let i=0;i<4;i++){ if(exp.crew[i].alive && damageCrewMember(i, dmg, reason, context) && livingCrew().length===0) wipe = true; }
+  return wipe;
+}
+function renderManifestStrip(){
+  const strip = document.getElementById('manifestStrip');
+  if(currentStage===1){ strip.classList.add('hidden'); return; }
+  strip.classList.remove('hidden');
+  document.getElementById('manifestCrew').innerHTML = exp.crew.map(c=>{
+    const cls = !c.alive ? 'crew-chip dead' : c.hp<55 ? 'crew-chip injured' : 'crew-chip';
+    return '<span class="'+cls+'">'+(c.alive?(c.hp<55?'🟡 ':'🟢 '):'💀 ')+c.name+' ('+c.role+(c.alive?' '+Math.round(c.hp)+' HP':' LOST')+')</span>';
+  }).join('');
+  document.getElementById('manifestSupplies').innerHTML =
+    '<span class="res-chip">💧 '+Math.round(exp.water)+' kg</span>'+
+    '<span class="res-chip">💨 '+Math.round(exp.o2)+' kg</span>'+
+    '<span class="res-chip">🍱 '+Math.round(exp.food)+' kg</span>'+
+    '<span class="res-chip">🔩 '+exp.parts+' Crates</span>'+
+    '<span class="res-chip">🩺 '+exp.meds+' Meds</span>'+
+    '<span class="res-chip">⛽ Fuel '+Math.round(exp.edlFuel)+'%</span>'+
+    '<span class="res-chip">📍 '+(exp.siteKey||'Unassigned')+'</span>';
+}
+
+/* ==========================================================================
+   3. 7-CHAPTER NAVIGATION, BADGES & MODALS
+   ========================================================================== */
+const STAGE_DEFS = [
+  { id:1, theme:'nasa',      placard:'CAPE CANAVERAL • LAUNCHPAD 39B',       short:'1. Launchpad',  sub:'Mass = Landing Fuel' },
+  { id:2, theme:'spaceship', placard:'ARES-IV SPACESHIP • DEEP SPACE',       short:'2. Spaceship',  sub:'210-Day Flight' },
+  { id:3, theme:'landing',   placard:'LANDING CAPSULE • MARS ENTRY',         short:'3. Landing',    sub:'Wind & Brake Rockets' },
+  { id:4, theme:'spacewalk', placard:'JEZERO ZONE • DAY 1 SPACEWALK',        short:'4. Spacewalk',  sub:'Cargo & Dust Wash' },
+  { id:5, theme:'rover',     placard:'JEZERO FLOOR • CRATER ROVER',          short:'5. Rover',      sub:'Radar & Site Pick' },
+  { id:6, theme:'biodome',   placard:'PRESSURIZED BIO-DOME • 48-HR TEST',    short:'6. Bio-Dome',   sub:'Build Points & Storm' },
+  { id:7, theme:'colony',    placard:'JEZERO BASE ALPHA • 100 MARS DAYS',    short:'7. Colony',     sub:'100 Mars Days' }
+];
+let currentStage = 1, unlockedStage = 1;
+
+function renderStageNav(){
+  const nav = document.getElementById('stageNav'); nav.innerHTML = '';
+  STAGE_DEFS.forEach(st=>{
+    const locked = st.id > unlockedStage, done = st.id < unlockedStage || (st.id===7 && cerVerified), active = st.id === currentStage;
+    const b = document.createElement('button');
+    b.id = 'stage-btn-' + st.id;
+    b.className = 'stage-btn' + (active?' active':'') + (done?' done':'') + (locked?' locked':'');
+    const icon = locked ? (DEV_SKIP_ENABLED ? '⏭️' : '🔒') : done ? '✅' : '▶';
+    b.innerHTML = '<div class="st-top"><span>'+st.short+'</span><span>'+icon+'</span></div><div class="st-sub">'+(locked?(DEV_SKIP_ENABLED?'Dev-Jump (Rolled Carryover)':'Complete Ch. '+(st.id-1)+' first'):st.sub)+'</div>';
+    b.onclick = ()=>goToStage(st.id);
+    nav.appendChild(b);
+  });
+}
+function goToStage(n){
+  if(n > unlockedStage){
+    if(DEV_SKIP_ENABLED){ devJumpToStage(n); return true; }
+    playTone(190,0.12,'sawtooth',0.07);
+    showToast('🔒 Locked! Complete Chapter ' + unlockedStage + ' first to continue the Mars Trail.');
+    return false;
+  }
+  stopAllActiveSims(n);
+  currentStage = n;
+  for(let i=1;i<=7;i++) document.getElementById('stage-'+i).classList.toggle('active', i===n);
+  const def = STAGE_DEFS[n-1];
+  document.body.dataset.theme = def.theme;
+  document.getElementById('themePlacard').textContent = def.placard;
+  renderStageNav(); renderManifestStrip(); playTone(480,0.06);
+  if(n===1){ syncVabDomFromExp(); drawVabCanvas(); }
+  if(n===2){ syncTrailWearUI(); syncTrailMedBtn(); drawTrailCanvas(); }
+  if(n===3){ document.getElementById('edlFuelCard').textContent=Math.round(exp.edlFuel)+'%'; syncEdlPilotUI(); drawEdlCanvas(); }
+  if(n===4){ refreshEvaCrewSelect(); renderEvaPodList(); updateEvaHUD(); drawEvaCanvas(); }
+  if(n===5){ updateRoverHUD(); updateSitePreviewCard(); drawRoverCanvas(); }
+  if(n===6){
+    document.getElementById('bioSiteBadge').textContent=exp.siteKey;
+    document.getElementById('bioSunBadge').textContent=Math.round(SITE_PROFILES[exp.siteKey].sun*100)+'%';
+    syncBioRtgLabel(); clampBioSlidersToBudget(); renderBioLogTable(); updateBiosphere();
+  }
+  if(n===7){ updateColonyCarryBanner(); if(!col.running) initColonyRun(); updateColonyHours(); updateColonyHUD(); }
+  saveProgress();
+  return true;
+}
+function unlockNextStage(nextN, btnId){
+  unlockedStage = Math.max(unlockedStage, nextN);
+  renderStageNav();
+  if(btnId){ const btn = document.getElementById(btnId); if(btn){ btn.classList.remove('hidden'); btn.classList.add('btn-next-ready'); } }
+  saveProgress();
+}
+
+const badges = new Array(8).fill(false);
+const badgeNames = [
+  'Rocket Mass & Recycling Strategist','Deep-Space Survivor (210 Days)','Mars Landing Ace','Spacewalk & Dust Wash Responder',
+  'Jezero Rover Geologist','Bio-Dome & Power Architect','Dust Storm Forecaster','Mars Colony Founder (100 Mars Days!)'
+];
+let attemptHistory = [], lastFailureContext = 'trail';
+function awardBadge(idx, silent=false){
+  if(idx<0 || idx>7 || badges[idx]) return;
+  badges[idx] = true;
+  const el = document.getElementById('badge-'+idx); if(el) el.classList.add('earned');
+  updateSurvivalScore();
+  if(!silent){ playTone(660,0.1,'triangle',0.08); setTimeout(()=>playTone(880,0.15,'triangle',0.08),100); showToast('🏆 Badge Unlocked: ' + badgeNames[idx]); saveProgress(); }
+}
+function updateSurvivalScore(){
+  const n = badges.filter(Boolean).length, pct = Math.round((n/8)*100);
+  document.getElementById('scoreFill').style.width = pct + '%';
+  document.getElementById('scoreText').textContent = pct + '%';
+  const ranks = ['Mars Cadet','Flight Specialist','Orbital Navigator','Surface Pioneer','Mars Colony Founder'];
+  document.getElementById('statusBadge').textContent = n>=8?ranks[4]:n>=6?ranks[3]:n>=4?ranks[2]:n>=2?ranks[1]:ranks[0];
+}
+function recordAttempt(msg){ attemptHistory.unshift('Log #'+(attemptHistory.length+1)+': '+msg); if(attemptHistory.length>26) attemptHistory.pop(); saveProgress(); }
+function triggerEpitaph(context, title, cause, science){
+  lastFailureContext = context;
+  document.getElementById('epitaphTitle').textContent = '💀 ' + title;
+  document.getElementById('epitaphCause').textContent = cause;
+  document.getElementById('epitaphScience').innerHTML = science;
+  document.getElementById('epitaphRetryModeBtn').textContent = context === 'colony' ? '🔧 Rebalance Colony Shifts' : '🔧 Return to Launchpad & Redesign';
+  document.getElementById('epitaphOverlay').classList.add('open');
+  playTone(170,0.28,'sawtooth',0.08); setTimeout(()=>playTone(130,0.34,'sawtooth',0.07),180);
+}
+function closeEpitaphModal(){ document.getElementById('epitaphOverlay').classList.remove('open'); }
+function retryFromEpitaph(how){
+  closeEpitaphModal();
+  if(lastFailureContext==='edl'){ if(how==='same') startEdlGame(); else goToStage(1); }
+  else if(lastFailureContext==='eva'){ if(how==='same'){ resetEvaForRetry(); goToStage(4); } else goToStage(1); }
+  else if(lastFailureContext==='colony'){ if(how==='same') startColonySim(); else goToStage(7); }
+  else { if(how==='same') launchMarsTrail(false); else goToStage(1); }
+}
+function openGuideModal(){ document.getElementById('guideOverlay').classList.add('open'); }
+function closeGuideModal(){ document.getElementById('guideOverlay').classList.remove('open'); }
+function openResetConfirm(){ document.getElementById('resetOverlay').classList.add('open'); }
+function closeResetConfirm(){ document.getElementById('resetOverlay').classList.remove('open'); }
+function confirmResetAll(){ closeResetConfirm(); resetAllProgress(); }
+
+/* ==========================================================================
+   4. INTRO BRIEFING MOVIE (MUTED BY DEFAULT)
+   ========================================================================== */
+const introScenes = [
+  { short:'Why Mars Kills', title:'Scene 1: Why Mars Tries to Kill You', caption:'Every kg, injury, and site choice carries across all 7 chapters!', dur:9,
+    speech:'Welcome to The Mars Trail. Every supply, crew injury, and base location choice carries across all seven chapters. Saving rocket weight on Earth gives you vital Landing Fuel on Mars!' },
+  { short:'10,000 kg Mass Cap', title:'Scene 2: Closed-Loop vs. Open-Loop', caption:'Open-loop bottled supplies run dry mid-flight unless you pack recyclers!', dur:9,
+    speech:'Your rocket caps at ten thousand kilograms. Single-use Open-Loop tanks drain dry halfway to Mars. Pack Closed-Loop water and air recyclers while saving mass for Landing Fuel.' },
+  { short:'Spacewalk & Site', title:'Scene 3: Day 1 Spacewalk & Crater Site', caption:'Run the 4-second Airlock Dust Wash, then survey all 4 crater zones!', dur:9,
+    speech:'After landing, haul drop pods during your Day 1 Spacewalk and wash toxic perchlorate dust in the airlock. Next, drive your rover with underground radar to pick a base site.' },
+  { short:'Bio-Dome & 100 Days', title:'Scene 4: 48-Hr Storm Test & 100 Mars Days', caption:'Log your Bio-Dome trials, survive the Dust Storm, and finish your Pre-AP C-E-R!', dur:9,
+    speech:'Inside your Bio-Dome, test crops, solar, batteries, and Nuclear Generator backup across a 48-hour dust storm. Then keep your surviving crew alive for one hundred Mars Days!' }
+];
+const introMovie = { open:true, scene:0, elapsed:0, playing:true, sceneDone:false, voiceOn:false };
+function renderIntroChapters(){
+  const row=document.getElementById('introChapters'); row.innerHTML='';
+  introScenes.forEach((sc,idx)=>{ const b=document.createElement('button'); b.className='chap-pill'+(idx===introMovie.scene?' active':''); b.textContent=(idx+1)+'. '+sc.short; b.onclick=()=>selectIntroScene(idx); row.appendChild(b); });
+}
+function speakIntroScene(idx){
+  if(!('speechSynthesis'in window)) return;
+  try{ window.speechSynthesis.cancel(); if(!introMovie.voiceOn||!introMovie.open)return; const u=new SpeechSynthesisUtterance(introScenes[idx].speech); u.rate=0.95; window.speechSynthesis.speak(u); }catch(e){}
+}
+function selectIntroScene(idx){ introMovie.scene=Math.max(0,Math.min(introScenes.length-1,idx)); introMovie.elapsed=0; introMovie.playing=true; introMovie.sceneDone=false; syncIntroUI(); speakIntroScene(introMovie.scene); }
+function syncIntroUI(){
+  const sc=introScenes[introMovie.scene];
+  document.getElementById('introTitle').textContent=sc.title; document.getElementById('introCaption').textContent=sc.caption;
+  document.getElementById('introSpeechText').textContent=sc.speech; document.getElementById('introVoiceBtn').textContent=introMovie.voiceOn?'🔊 Voice: ON':'🔇 Voice: OFF';
+  const pb=document.getElementById('introPlayBtn'), nb=document.getElementById('introNextBtn');
+  pb.textContent=introMovie.sceneDone?'🔁 Replay Scene':(introMovie.playing?'⏸️ Pause':'▶️ Play');
+  nb.textContent=introMovie.scene<introScenes.length-1?'Next Scene ▶':'🏛️ Enter Launchpad';
+  nb.classList.toggle('btn-next-ready',introMovie.sceneDone);
+  document.getElementById('introProgressFill').style.width=Math.min(100,(introMovie.elapsed/sc.dur)*100)+'%';
+  renderIntroChapters();
+}
+function toggleIntroVoice(){ introMovie.voiceOn=!introMovie.voiceOn; if(!introMovie.voiceOn&&'speechSynthesis'in window)window.speechSynthesis.cancel(); else speakIntroScene(introMovie.scene); syncIntroUI(); }
+function toggleIntroPlay(){ if(introMovie.sceneDone){selectIntroScene(introMovie.scene);return;} introMovie.playing=!introMovie.playing; if(!introMovie.playing&&'speechSynthesis'in window)window.speechSynthesis.pause(); if(introMovie.playing&&'speechSynthesis'in window)window.speechSynthesis.resume(); syncIntroUI(); }
+function nextIntroScene(){ if(introMovie.scene<introScenes.length-1)selectIntroScene(introMovie.scene+1); else closeIntroMovie(); }
+function openIntroMovie(){ introMovie.open=true; document.getElementById('introOverlay').classList.add('open'); selectIntroScene(0); }
+function closeIntroMovie(){ introMovie.open=false; introMovie.playing=false; if('speechSynthesis'in window)window.speechSynthesis.cancel(); document.getElementById('introOverlay').classList.remove('open'); }
+function drawIntroCanvas(tSec){
+  const c=document.getElementById('introCanvas'); if(!c||!introMovie.open)return;
+  const ctx=c.getContext('2d'), W=840, H=270, s=introMovie.scene;
+  const grad=ctx.createRadialGradient(420,130,30,420,130,420); grad.addColorStop(0,'#112244'); grad.addColorStop(1,'#050a14');
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+  for(let i=0;i<36;i++){ ctx.fillStyle='rgba(255,255,255,'+(0.3+0.4*Math.sin(tSec+i))+')'; ctx.fillRect((i*73)%W,(i*47)%H,2,2); }
+  if(s===0){
+    ctx.beginPath(); ctx.arc(135,130,38,0,Math.PI*2); ctx.fillStyle='#2563eb'; ctx.fill();
+    ctx.beginPath(); ctx.arc(705,130,34,0,Math.PI*2); ctx.fillStyle='#ea580c'; ctx.fill();
+    ctx.strokeStyle='#38bdf8'; ctx.lineWidth=2.5; ctx.setLineDash([8,6]); ctx.beginPath(); ctx.moveTo(182,130); ctx.quadraticCurveTo(420,24,662,130); ctx.stroke(); ctx.setLineDash([]);
+    const p=(tSec*0.18)%1, sx=182+(662-182)*p, sy=130-Math.sin(p*Math.PI)*52;
+    ctx.fillStyle='#fbbf24'; ctx.beginPath(); ctx.moveTo(sx+15,sy); ctx.lineTo(sx-11,sy-7); ctx.lineTo(sx-11,sy+7); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#0c182c'; ctx.strokeStyle='#38bdf8'; roundRect(ctx,235,142,370,84,10,true,true);
+    ctx.textAlign='center'; ctx.fillStyle='#fbbf24'; ctx.font='bold 13.5px Segoe UI'; ctx.fillText('2-Day Pre-AP Mars Survival Lab',420,168);
+    ctx.fillStyle='#dbeafe'; ctx.font='12px Segoe UI'; ctx.fillText('Mass Margin = Landing Fuel • Injuries & Deaths Persist',420,190);
+    ctx.fillStyle='#34d399'; ctx.font='bold 11.5px Segoe UI'; ctx.fillText('Use Save Codes (MT4:...) to continue on Day 2!',420,210);
+    ctx.fillStyle='#93c5fd'; ctx.font='bold 12.5px Segoe UI'; ctx.fillText('EARTH (LAUNCHPAD)',135,198); ctx.fillStyle='#fdba74'; ctx.fillText('MARS (1% CO₂ Air)',705,198);
+  } else if(s===1){
+    ctx.fillStyle='#0d182b'; ctx.strokeStyle='#fb7185'; ctx.lineWidth=2; roundRect(ctx,40,28,360,210,14,true,true);
+    ctx.strokeStyle='#34d399'; roundRect(ctx,440,28,360,210,14,true,true);
+    ctx.textAlign='center'; ctx.font='bold 14px Segoe UI';
+    ctx.fillStyle='#fb7185'; ctx.fillText('OPEN-LOOP: 19 kg H₂O/day (No Recyclers)',220,58);
+    ctx.fillStyle='#34d399'; ctx.fillText('CLOSED-LOOP: 2.1 kg H₂O/day + Margin',620,58);
+    const drain=Math.max(0,1-((tSec*0.22)%1));
+    ctx.fillStyle='#1b2c44'; ctx.fillRect(80,126,280,22); ctx.fillStyle='#fb7185'; ctx.fillRect(80,126,280*drain,22);
+    ctx.fillStyle='#fecdd3'; ctx.font='12.5px Segoe UI'; ctx.fillText('3,990 kg needed -> Drains dry by Day ~115!',220,188);
+    ctx.fillStyle='#1b2c44'; ctx.fillRect(480,126,280,22); ctx.fillStyle='#34d399'; ctx.fillRect(480,126,245,22);
+    ctx.fillStyle='#a7f3d0'; ctx.fillText('Survives 210 Days + Extra Landing Fuel!',620,188);
+  } else if(s===2){
+    const cards=[{t:'4. Spacewalk',d:'4s Dust Wash & -68°C Freeze',c:'#fbbf24'},{t:'5. Site Choice',d:'Ice/Sun/Dust Carry Over',c:'#f97316'},{t:'6. Bio-Dome',d:'66–89% Safe O₂ Envelope',c:'#34d399'}];
+    cards.forEach((k,i)=>{ const x=55+i*250; ctx.fillStyle='#0c172a'; ctx.strokeStyle=k.c; ctx.lineWidth=2; roundRect(ctx,x,55,220,155,12,true,true); ctx.fillStyle=k.c; ctx.font='bold 15px Segoe UI'; ctx.textAlign='center'; ctx.fillText(k.t,x+110,115); ctx.fillStyle='#eef6ff'; ctx.font='12.5px Segoe UI'; ctx.fillText(k.d,x+110,152); });
+  } else {
+    const ch=['1. Pad','2. 210d','3. Land','4. Walk','5. Rover','6. Dome','7. 100d'];
+    ch.forEach((lbl,i)=>{ const x=24+i*114; ctx.fillStyle='#0c172a'; ctx.strokeStyle=i<4?'#38bdf8':'#fbbf24'; ctx.lineWidth=2; roundRect(ctx,x,78,104,105,11,true,true); ctx.fillStyle='#fbbf24'; ctx.font='bold 12px Segoe UI'; ctx.textAlign='center'; ctx.fillText(lbl,x+52,122); ctx.fillStyle='#9ab5d4'; ctx.font='10.5px Segoe UI'; ctx.fillText(i<4?'LAB DAY 1':'LAB DAY 2',x+52,150); });
+  }
+}
+
+/* ==========================================================================
+   5. STAGE 1: LAUNCHPAD & ROCKET PACKING
+   ========================================================================== */
+const equipCatalog = [
+  { id:'waterRec', name:'95% H₂O Recycler',   mass:1450, icon:'💧 Rec',   desc:'Cuts flight H₂O loss 19.0 → 2.1 kg/d' },
+  { id:'o2Regen',  name:'O₂ Air Recycler',    mass:1350, icon:'💨 O₂',    desc:'Cuts flight O₂ loss 4.6 → 0.72 kg/d' },
+  { id:'fabLab',   name:'3D Base Printer',    mass:1350, icon:'🏗️ Print', desc:'+20 Bio-Dome Build Pts & -18% dust wear' },
+  { id:'rtgCore',  name:'Nuclear Generator',  mass:1750, icon:'☢️ Gen',   desc:'4.0 kW storm power (heats clear dome!)' },
+  { id:'battBank', name:'Extra Battery Pack', mass:950,  icon:'🔋 Batt',  desc:'+8 Build Pts & ship power backup' },
+  { id:'hydroPod', name:'Indoor Farm Pod',    mass:1100, icon:'🌱 Farm',  desc:'-15% crop power & +20% Colony food' },
+  { id:'iceDrill', name:'Thermal Ice Drill',  mass:1250, icon:'⛏️ Drill', desc:'+30% Colony ice water & O₂ mining' },
+  { id:'evaSuit',  name:'Upgraded Spacesuit', mass:850,  icon:'👨‍🚀 Suit', desc:'+25% Spacewalk speed, -40% O₂, -50% dust' },
+  { id:'roverKit', name:'Rover Solar & Radar',mass:850,  icon:'🛞 Rover', desc:'-45% Rover drain & +30px radar range' },
+  { id:'autoMed',  name:'Auto-Med Bay',       mass:1050, icon:'🩺 Doc',   desc:'Medkits +45 HP & -18% Cosmic Ray wear' },
+  { id:'holoDeck', name:'Zero-G Game Lounge', mass:1150, icon:'🎭 Game',  desc:'+Flight morale (0 Mars survival value!)' }
+];
+const equipPacked = { waterRec:false, o2Regen:false, fabLab:false, rtgCore:false, battBank:true, hydroPod:false, iceDrill:false, evaSuit:false, roverKit:false, autoMed:false, holoDeck:false };
+let testedOpenLoopTrap = false;
+const launchAnim = { active:false, t:0, isTrap:false };
+
+function calcEdlFuel(mass, hasPilot){
+  const margin = Math.max(0, 10000 - mass);
+  return Math.min(115, Math.round(38 + (margin / 100) * 2.5 + (hasPilot ? 10 : 0)));
+}
+function renderEquipGrid(){
+  const g=document.getElementById('equipGrid'); g.innerHTML='';
+  equipCatalog.forEach(eq=>{
+    const on=!!equipPacked[eq.id], b=document.createElement('button');
+    b.className='equip-btn'+(on?' active':'');
+    b.innerHTML='<div class="equip-top"><span>'+(on?'✅ ':'')+eq.name+'</span><span class="mass-tag">'+eq.mass+' kg</span></div><div class="equip-desc">'+eq.desc+'</div>';
+    b.onclick=()=>{ equipPacked[eq.id]=!equipPacked[eq.id]; playTone(on?340:560,0.07); renderEquipGrid(); recalcOutfitter(); };
+    g.appendChild(b);
+  });
+}
+function checkCrewRoles(){
+  const roles=[0,1,2,3].map(i=>document.getElementById('crewRole-'+i).value), w=document.getElementById('crewRoleWarn');
+  roles.forEach((r,i)=>{ const p=document.getElementById('rolePerk-'+i); if(p) p.textContent=ROLE_PERKS[r]||''; });
+  if(new Set(roles).size<4){ w.style.display='block'; w.textContent='⚠️ Duplicate roles! Picking 4 distinct specialists unlocks extra emergency fixes.'; }
+  else w.style.display='none';
+}
+function randomizeCrewNames(){
+  const pool=['Maya','Leo','Jun','Zara','Elena','Tariq','Nadia','Sam','Kira','Mateo','Hana','Owen'].sort(()=>Math.random()-0.5);
+  for(let i=0;i<4;i++) document.getElementById('crewName-'+i).value=pool[i];
+  playTone(540,0.08); drawVabCanvas();
+}
+function syncVabDomFromExp(){
+  for(let i=0;i<4;i++){
+    if(exp.crew[i]){
+      document.getElementById('crewName-'+i).value = exp.crew[i].name;
+      document.getElementById('crewRole-'+i).value = exp.crew[i].role;
+    }
+  }
+  Object.keys(equipPacked).forEach(k=>{ equipPacked[k] = !!exp.equip[k]; });
+  document.getElementById('slWater').value = Math.max(200, Math.min(2400, Math.round(exp.water/100)*100));
+  document.getElementById('slFood').value  = Math.max(300, Math.min(1800, Math.round(exp.food/100)*100));
+  document.getElementById('slO2').value    = Math.max(200, Math.min(1200, Math.round(exp.o2/100)*100));
+  document.getElementById('selShield').value = String(exp.shield>=1250?1250:exp.shield>=650?650:0);
+  document.getElementById('slParts').value = Math.max(0, Math.min(7, exp.parts));
+  document.getElementById('slMeds').value  = Math.max(0, Math.min(6, exp.meds));
+  renderEquipGrid(); checkCrewRoles(); recalcOutfitter();
+}
+function getOutfitterLoadout(){
+  let mass=0; equipCatalog.forEach(e=>{ if(equipPacked[e.id]) mass+=e.mass; });
+  const water=+document.getElementById('slWater').value, food=+document.getElementById('slFood').value,
+        o2=+document.getElementById('slO2').value, shield=+document.getElementById('selShield').value,
+        parts=+document.getElementById('slParts').value, meds=+document.getElementById('slMeds').value;
+  mass += water + food + o2 + shield + parts*130 + meds*80;
+  const roles=[0,1,2,3].map(i=>document.getElementById('crewRole-'+i).value);
+  return { mass, water, food, o2, shield, parts, meds, equip:{...equipPacked}, edlFuel:calcEdlFuel(mass,roles.includes('Pilot')) };
+}
+function recalcOutfitter(){
+  const ld=getOutfitterLoadout();
+  document.getElementById('valWater').textContent=ld.water; document.getElementById('valFood').textContent=ld.food;
+  document.getElementById('valO2').textContent=ld.o2; document.getElementById('valParts').textContent=ld.parts;
+  document.getElementById('valMeds').textContent=ld.meds;
+  const over=ld.mass>10000;
+  document.getElementById('massText').textContent=ld.mass.toLocaleString()+' / 10,000 kg'+(over?' (+'+(ld.mass-10000)+' OVER!)':'');
+  document.getElementById('massText').style.color=over?'var(--red)':'var(--bio)';
+  const fp=document.getElementById('edlFuelPreview');
+  fp.textContent=over?'0% (OVERWEIGHT)':ld.edlFuel+'%';
+  fp.style.color=ld.edlFuel<62?'var(--red)':ld.edlFuel<78?'var(--gold)':'var(--bio)';
+  const fill=document.getElementById('massBarFill'); fill.style.width=Math.min(100,(ld.mass/10000)*100)+'%'; fill.classList.toggle('over',over);
+  const btn=document.getElementById('launchShipBtn'); btn.disabled=over; btn.textContent=over?'⚠️ Over 10,000 kg Cap!':'🚀 Ignite & Launch!';
+
+  const wRate = ld.equip.waterRec ? 2.1 : 19.0;
+  const oRate = ld.equip.o2Regen  ? 0.72 : 4.6;
+  const fRate = 3.9;
+  document.getElementById('vabLedgerGrid').innerHTML =
+    '<div class="ledger-cell"><strong style="color:#38bdf8">💧 Water: '+wRate+' kg/d</strong><div style="color:var(--muted)">Base ×210d = '+Math.round(wRate*210)+' kg<br>Packed: '+ld.water+' kg (+15% if 0-G ex.)</div></div>'+
+    '<div class="ledger-cell"><strong style="color:#34d399">💨 O₂: '+oRate+' kg/d</strong><div style="color:var(--muted)">Base ×210d = '+Math.round(oRate*210)+' kg<br>Packed: '+ld.o2+' kg (+15% if 0-G ex.)</div></div>'+
+    '<div class="ledger-cell"><strong style="color:#a3e635">🍱 Food: '+fRate+' kg/d</strong><div style="color:var(--muted)">Base ×210d = '+Math.round(fRate*210)+' kg<br>Packed: '+ld.food+' kg (Normal Rations)</div></div>';
+
+  const adv=document.getElementById('vabAdviceNote');
+  if(!ld.equip.waterRec||!ld.equip.o2Regen){ adv.textContent='⚠️ Missing Closed-Loop Recycler(s)! Check the Supply Calculator—open-loop tanks drain dry before Day 210!'; adv.style.borderColor='var(--red)'; }
+  else if(ld.edlFuel<65){ adv.textContent='⚠️ Heavy rocket ('+ld.mass+' kg) leaves only '+ld.edlFuel+'% Landing Fuel! Trim weight below ~8,900 kg for safer Mars braking.'; adv.style.borderColor='var(--gold)'; }
+  else { adv.textContent='✅ Closed-Loop recyclers active & '+ld.edlFuel+'% Landing Fuel! Double-check you packed buffers for deep-space emergencies.'; adv.style.borderColor='var(--bio)'; }
+  drawVabCanvas();
+}
+function applyOpenLoopTrap(){
+  testedOpenLoopTrap=true;
+  Object.keys(equipPacked).forEach(k=>{ equipPacked[k]=false; });
+  document.getElementById('slWater').value=2400; document.getElementById('slFood').value=1400;
+  document.getElementById('slO2').value=1000; document.getElementById('selShield').value='0';
+  document.getElementById('slParts').value=0; document.getElementById('slMeds').value=0;
+  renderEquipGrid(); recalcOutfitter(); startLaunchAnim(true);
+}
+function startLaunchAnim(isTrap=false){
+  if(launchAnim.active) return;
+  const ld=getOutfitterLoadout();
+  if(!isTrap&&ld.mass>10000){ showToast('⚠️ Rocket exceeds 10,000 kg Mass Cap!'); return; }
+  launchAnim.active=true; launchAnim.t=0; launchAnim.isTrap=isTrap;
+  playTone(130,0.4,'sawtooth',0.07); setTimeout(()=>playTone(220,0.45,'sawtooth',0.05),220);
+}
+function drawVabCanvas(){
+  const c=document.getElementById('vabCanvas'); if(!c)return;
+  const ctx=c.getContext('2d'), W=440, H=350;
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#06132b'); sky.addColorStop(0.62,'#102c5e'); sky.addColorStop(0.84,'#b45309'); sky.addColorStop(1,'#0b1a33');
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+  for(let i=0;i<24;i++){ ctx.fillStyle='rgba(255,255,255,0.6)'; ctx.fillRect((i*67)%W,(i*37)%155,2,2); }
+  ctx.fillStyle='#0b2545'; ctx.fillRect(0,290,W,22); ctx.fillStyle='#1e293b'; ctx.fillRect(0,312,W,38);
+  ctx.fillStyle='#475569'; roundRect(ctx,125,298,190,16,4,true,false);
+  ctx.strokeStyle='#64748b'; ctx.lineWidth=3; ctx.strokeRect(72,50,38,248);
+  for(let y=62;y<295;y+=32){ ctx.beginPath(); ctx.moveTo(72,y); ctx.lineTo(110,y+22); ctx.moveTo(110,y); ctx.lineTo(72,y+22); ctx.stroke(); }
+  const armRetract=launchAnim.active?Math.min(1,launchAnim.t*2.4):0;
+  ctx.strokeStyle='#94a3b8'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(110,102); ctx.lineTo(185-armRetract*68,102); ctx.stroke();
+
+  const liftY=launchAnim.active?Math.pow(Math.max(0,launchAnim.t-0.35),2)*300:0;
+  const rx=215, ry=46-liftY;
+  if(launchAnim.active){
+    ctx.fillStyle='#fde047'; ctx.beginPath(); ctx.moveTo(rx-16,ry+240); ctx.lineTo(rx,ry+305+Math.random()*22); ctx.lineTo(rx+16,ry+240); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(241,245,249,0.55)'; for(let i=0;i<8;i++){ ctx.beginPath(); ctx.arc(rx-44+i*12,306-Math.random()*14,12+Math.random()*10,0,Math.PI*2); ctx.fill(); }
+  }
+  ctx.fillStyle='#f8fafc'; roundRect(ctx,rx-26,ry+42,52,196,6,true,false);
+  ctx.beginPath(); ctx.moveTo(rx,ry); ctx.quadraticCurveTo(rx+26,ry+20,rx+26,ry+44); ctx.lineTo(rx-26,ry+44); ctx.quadraticCurveTo(rx-26,ry+20,rx,ry); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#e2e8f0'; roundRect(ctx,rx-40,ry+124,13,112,4,true,false); roundRect(ctx,rx+27,ry+124,13,112,4,true,false);
+  ctx.fillStyle='#dc2626'; ctx.fillRect(rx-26,ry+44,52,8); ctx.fillRect(rx-40,ry+130,13,6); ctx.fillRect(rx+27,ry+130,13,6);
+  ctx.fillStyle='#334155'; ctx.fillRect(rx-18,ry+238,14,10); ctx.fillRect(rx+4,ry+238,14,10);
+  ctx.fillStyle='#1d4ed8'; ctx.font='bold 10px Segoe UI'; ctx.textAlign='center'; ctx.fillText('NASA',rx,ry+66); ctx.fillStyle='#dc2626'; ctx.fillText('ARES-IV',rx,ry+78);
+
+  ctx.fillStyle='#091529'; ctx.strokeStyle='#38bdf8'; ctx.lineWidth=2; roundRect(ctx,rx+44,ry+14,154,194,10,true,true);
+  const packedMods=equipCatalog.filter(eq=>equipPacked[eq.id]);
+  ctx.fillStyle='#38bdf8'; ctx.font='bold 10px Segoe UI'; ctx.textAlign='left';
+  ctx.fillText('PACKED: '+packedMods.length+' / '+equipCatalog.length+' ITEMS',rx+52,ry+31);
+  for(let i=0;i<5;i++){
+    const eq=packedMods[i], yy=ry+41+i*19;
+    ctx.fillStyle=eq?'#064e3b':'#132238'; roundRect(ctx,rx+52,yy,138,16,4,true,false);
+    ctx.fillStyle=eq?'#6ee7b7':'#64748b'; ctx.font='bold 9.5px Segoe UI';
+    ctx.fillText(eq?(i===4&&packedMods.length>5?'+ '+(packedMods.length-4)+' more':'✅ '+eq.icon):'— Empty Slot —',rx+56,yy+11);
+  }
+  const ld=getOutfitterLoadout();
+  ctx.fillStyle='#9db6d6'; ctx.font='9.5px Segoe UI';
+  ctx.fillText('H₂O '+ld.water+' | O₂ '+ld.o2+' | Food '+ld.food,rx+51,ry+150);
+  ctx.fillText('🔩 '+ld.parts+' Crates → +'+(ld.parts*6)+' Build Pts',rx+51,ry+168);
+  ctx.fillStyle=ld.edlFuel<65?'#fb7185':'#fde047'; ctx.font='bold 10px Segoe UI';
+  ctx.fillText('⛽ Landing Fuel: '+ld.edlFuel+'%',rx+51,ry+188);
+  ctx.fillStyle='#eef6ff'; ctx.font='bold 11px Segoe UI'; ctx.fillText('LAUNCHPAD 39B • CAPE CANAVERAL',12,20);
+}
+
+/* ==========================================================================
+   6. STAGE 2: 210-DAY FLIGHT (COSMIC RAY WEAR + 6 EMERGENCIES)
+   ========================================================================== */
+const trailEventsPool = [
+  { id:'cme', title:'☀️ Intense Solar Proton Flare!', desc:'High-energy solar radiation slams into the spacecraft hull!',
+    makeOpts:()=>{
+      const noSh=exp.shield<650, hasMed=hasLivingRole('Medic'), hasKit=exp.meds>0;
+      return [
+        { lbl:'🛡️ Shelter Inside Radiation Shield', fx:exp.shield>=1250?'[Heavy Vault: 0 HP Lost]':'[Water-Wall: -10 HP All]',
+          lockedReason:noSh?'🔒 LOCKED: Packed 0 kg Shield on Launchpad!':'',
+          fn:()=>{ if(exp.shield>=1250) addTrailFeed('🛡️ Heavy Vault blocked 100% of solar protons!'); else { addTrailFeed('🛡️ Water-Wall absorbed blast (-10 HP living crew).'); damageAllLivingCrew(10,'Solar Radiation','trail'); } } },
+        { lbl:'🩺 Emergency Medical Protocol'+(exp.equip.autoMed?' (Auto-Med!)':''), fx:exp.equip.autoMed?'[Auto-Med Bay: 0 HP Lost]':hasMed?'[Medic Free: -10 HP 1 Crew]':'[Cost: -1 Medkit -> -16 HP All]',
+          lockedReason:(!exp.equip.autoMed&&!hasMed&&!hasKit)?'🔒 LOCKED: Need Auto-Med Bay, Living Medic ('+roleStatusLabel('Medic')+'), or 1 Medkit':'',
+          fn:()=>{ if(exp.equip.autoMed) addTrailFeed('🩺 Auto-Med Bay treated radiation immediately (0 HP lost)!'); else if(hasMed){ addTrailFeed('🩺 Medic treated crew (-10 HP).'); damageRandomLivingCrew(10,'Solar Sickness','trail'); } else { exp.meds--; addTrailFeed('🩺 Used 1 Medkit (-16 HP all crew).'); damageAllLivingCrew(16,'Solar Sickness','trail'); } } },
+        { lbl:'⚠️ Brace Unshielded in Cabin (Exposed!)', fx:'[Danger: -44 HP 1 Crew & -20 HP All]', lockedReason:'',
+          fn:()=>{ addTrailFeed('☢️ Exposed cabin! Severe radiation burns!'); if(!damageRandomLivingCrew(44,'Lethal Solar Flare','trail')) damageAllLivingCrew(20,'Radiation Sickness','trail'); } }
+      ];
+    }
+  },
+  { id:'co2', title:'💨 CO₂ Air Filter Clogged!', desc:'Toxic cabin CO₂ spiked to 3.1%! Crew will black out without an immediate fix.',
+    makeOpts:()=>{
+      const hasEng=hasLivingRole('Engineer'), hasPart=exp.parts>0;
+      return [
+        { lbl:'🔧 Engineer Emergency Bypass', fx:'[Free w/ Engineer: 0 Loss!]', lockedReason:!hasEng?'🔒 LOCKED: Requires Living Engineer ('+roleStatusLabel('Engineer')+')':'',
+          fn:()=>{ addTrailFeed('🔧 Crew Engineer bypassed the clogged CO₂ valve cleanly!'); } },
+        { lbl:'🔩 Replace Filter w/ 1 Spare Crate', fx:'[Cost: -1 🔩 Crate -> 0 O₂ Lost]', lockedReason:!hasPart?'🔒 LOCKED: Need 1 🔩 Spare Crate (0 left!)':'',
+          fn:()=>{ exp.parts--; addTrailFeed('🔩 Replaced CO₂ filter cleanly (-1 Crate).'); } },
+        { lbl:'⚠️ Vent Cabin Air to Purge CO₂', fx:'[Fallback: -220 kg O₂ & -34 HP 1 Crew]', lockedReason:'',
+          fn:()=>{ exp.o2=Math.max(0,exp.o2-220); addTrailFeed('💨 Vented cabin! Lost 220 kg O₂ & injured crew.'); damageRandomLivingCrew(34,'Hypoxia Collapse','trail'); } }
+      ];
+    }
+  },
+  { id:'micro', title:'☄️ Tiny Meteoroid Hull Leak!', desc:'A speeding dust grain punched a whistling leak in the water wall!',
+    makeOpts:()=>{
+      const hasPart=exp.parts>0, hasPil=hasLivingRole('Pilot');
+      return [
+        { lbl:'🔩 Bolt Titanium Patch (1 Spare Crate)', fx:'[Cost: -1 🔩 Crate -> Hull +6%, 0 Loss]', lockedReason:!hasPart?'🔒 LOCKED: Need 1 🔩 Spare Crate (0 left!)':'',
+          fn:()=>{ exp.parts--; trail.hull=Math.min(100,trail.hull+6); addTrailFeed('🔩 Sealed hull leak (-1 Crate).'); } },
+        { lbl:'🧭 Pilot Quick-Spin & Foam Seal', fx:'[Pilot Bonus: -10% Hull, -90 kg H₂O]', lockedReason:!hasPil?'🔒 LOCKED: Requires Living Pilot ('+roleStatusLabel('Pilot')+')':'',
+          fn:()=>{ trail.hull-=10; exp.water=Math.max(0,exp.water-90); addTrailFeed('🧭 Pilot rotated ship out of debris (-10% Hull, -90 kg H₂O).'); } },
+        { lbl:'⚠️ Emergency Outside Patch', fx:'[Exposed: -26% Hull, -260 kg H₂O, -38 HP 1 Crew]', lockedReason:'',
+          fn:()=>{ trail.hull-=26; exp.water=Math.max(0,exp.water-260); addTrailFeed('⚠️ Depressurized patch! Lost 260 kg Water & -26% Hull.'); damageRandomLivingCrew(38,'Decompression Trauma','trail'); } }
+      ];
+    }
+  },
+  { id:'pump', title:'💧 Water Recycler Pump Jammed!', desc:'Mineral buildup locked up the closed-loop water recovery pump!',
+    makeOpts:()=>{
+      const hasEng=hasLivingRole('Engineer'), hasPart=exp.parts>0;
+      return [
+        { lbl:'🔧 Engineer Flush & Rebuild Pump', fx:'[Free w/ Engineer: 0 Water Lost!]', lockedReason:!hasEng?'🔒 LOCKED: Requires Living Engineer ('+roleStatusLabel('Engineer')+')':'',
+          fn:()=>{ addTrailFeed('🔧 Engineer cleared pump buildup in 20 minutes!'); } },
+        { lbl:'🔩 Swap Spare Pump Assembly', fx:'[Cost: -1 🔩 Crate -> 0 Water Lost]', lockedReason:!hasPart?'🔒 LOCKED: Need 1 🔩 Spare Crate (0 left!)':'',
+          fn:()=>{ exp.parts--; addTrailFeed('🔩 Installed spare pump (-1 Crate).'); } },
+        { lbl:'⚠️ Switch to Reserve Water Tanks', fx:'[Fallback: -320 kg Water & -20 HP 1 Crew]', lockedReason:'',
+          fn:()=>{ exp.water=Math.max(0,exp.water-320); addTrailFeed('💧 Bypassed recycler (-320 kg Water)!'); damageRandomLivingCrew(20,'Dehydration Stress','trail'); } }
+      ];
+    }
+  },
+  { id:'short', title:'⚡ Main Bus Power Surge!', desc:'A solar panel regulator sparked, draining ship batteries and heaters!',
+    makeOpts:()=>{
+      const hasBatt=exp.equip.battBank||exp.equip.rtgCore, hasPart=exp.parts>0;
+      return [
+        { lbl:'🔋 Reroute to Extra Battery / Nuclear Generator', fx:'[0 Loss! +6% Power]', lockedReason:!hasBatt?'🔒 LOCKED: Packed neither Extra Battery Pack nor Nuclear Generator!':'',
+          fn:()=>{ trail.power=Math.min(100,trail.power+6); addTrailFeed('🔋 Backup power bus absorbed the surge cleanly!'); } },
+        { lbl:'🔩 Replace Circuit Board (1 Spare Crate)', fx:'[Cost: -1 🔩 Crate -> -6% Power]', lockedReason:!hasPart?'🔒 LOCKED: Need 1 🔩 Spare Crate (0 left!)':'',
+          fn:()=>{ exp.parts--; trail.power=Math.max(5,trail.power-6); addTrailFeed('🔩 Swapped burnt regulator (-1 Crate).'); } },
+        { lbl:'⚠️ Shut Down Cabin Heaters for 18 Hours', fx:'[Cold Shock: -24% Power & -22 HP All Crew]', lockedReason:'',
+          fn:()=>{ trail.power=Math.max(5,trail.power-24); addTrailFeed('🥶 Cabin froze during reboot (-24% Power, -22 HP all crew).'); damageAllLivingCrew(22,'Hypothermia','trail'); } }
+      ];
+    }
+  },
+  { id:'fever', title:'🧠 Deep-Space Cabin Fatigue', desc:'Earth is a tiny dot and 28-minute radio delay is wearing down crew focus!',
+    makeOpts:()=>[
+      { lbl:'🎭 Zero-G Game Lounge / Fresh Sprout Night', fx:exp.equip.holoDeck?'[Game Lounge: +18% Morale!]':'[Indoor Farm Greens: +12% Morale]',
+        lockedReason:(!exp.equip.holoDeck&&!exp.equip.hydroPod)?'🔒 LOCKED: Packed neither Game Lounge nor Indoor Farm Pod!':'',
+        fn:()=>{ exp.morale=Math.min(100,exp.morale+(exp.equip.holoDeck?18:12)); addTrailFeed('🎉 Crew morale surged!'); } },
+      { lbl:'🍱 Double Ration Feast Night', fx:'[Cost: -130 kg Food -> +10% Morale]', lockedReason:exp.food<180?'🔒 LOCKED: Food too low (<180 kg)!':'',
+        fn:()=>{ exp.food-=130; exp.morale=Math.min(100,exp.morale+10); addTrailFeed('🍱 Double rations boosted morale (-130 kg Food).'); } },
+      { lbl:'⚠️ Push Strict Silent Routine', fx:'[No Supply Cost: -18% Morale & -12% Fitness]', lockedReason:'',
+        fn:()=>{ exp.morale=Math.max(10,exp.morale-18); exp.fitness=Math.max(40,exp.fitness-12); addTrailFeed('😐 Cabin stress climbed (-18% Morale, -12% Fitness).'); } }
+    ]
+  }
+];
+
+const trail = { running:false, paused:false, speed:1, day:0, acc:0, isTrap:false, waterMax:1400, foodMax:1400, o2Max:800, power:100, hull:100, eventOpen:false, usedEvents:[], won:false, flashAlert:'' };
+
+function calcTrailDailyWear(){
+  const rations = document.getElementById('trailRations') ? document.getElementById('trailRations').value : 'normal';
+  const exOn = !document.getElementById('trailExercise') || document.getElementById('trailExercise').value === 'on';
+  let wear = exp.shield >= 1250 ? 0.07 : exp.shield >= 650 ? 0.13 : 0.24;
+  if(!exOn) wear += 0.09;
+  if(hasLivingRole('Medic')) wear *= 0.82;
+  if(exp.equip.autoMed) wear *= 0.82;
+  if(rations === 'filling') wear = Math.max(0.04, wear - 0.02);
+  if(rations === 'bare') wear += 0.70;
+  return wear;
+}
+function syncTrailWearUI(){
+  const el = document.getElementById('trailWearVal'); if(!el) return;
+  const w = calcTrailDailyWear();
+  el.textContent = '-' + w.toFixed(2) + ' HP/day';
+  el.style.color = w >= 0.22 ? 'var(--red)' : w >= 0.13 ? 'var(--gold)' : 'var(--bio)';
+}
+function syncTrailMedBtn(){
+  const btn = document.getElementById('trailHealBtn');
+  const injured = livingCrew().some(c=>Math.round(c.hp)<100);
+  const heal = exp.equip.autoMed ? 45 : 30;
+  btn.disabled = exp.meds<=0 || !injured;
+  btn.textContent = exp.meds<=0 ? '🩺 0 Medkits Left (LOCKED)' : !injured ? '🩺 Crew Already at 100 HP' : '🩺 Spend 1 Medkit (+'+heal+' HP Most Injured | Left: '+exp.meds+')';
+}
+function useTrailMedkit(){
+  if(exp.meds<=0) return;
+  const alive = livingCrew().sort((a,b)=>a.hp-b.hp);
+  if(!alive.length || Math.round(alive[0].hp)>=100) return;
+  const heal = exp.equip.autoMed ? 45 : 30;
+  exp.meds--; alive[0].hp = Math.min(100, alive[0].hp+heal);
+  addTrailFeed('🩺 Treated '+alive[0].name+' (+'+heal+' HP → '+Math.round(alive[0].hp)+' HP).');
+  playTone(620,0.1); renderManifestStrip(); syncTrailMedBtn(); drawTrailCanvas();
+}
+function addTrailFeed(msg){
+  const box=document.getElementById('trailFeed'), d=document.createElement('div'); d.className='feed-item';
+  d.textContent='Day '+trail.day+': '+msg; box.prepend(d); while(box.children.length>26) box.removeChild(box.lastChild);
+}
+function toggleTrailSpeed(){ trail.speed=trail.speed===1?2:1; document.getElementById('trailSpeedBtn').textContent='⏩ Speed: '+trail.speed+'×'; }
+function toggleTrailPause(){ if(!trail.running)return; trail.paused=!trail.paused; document.getElementById('trailPauseBtn').textContent=trail.paused?'▶️ Resume':'⏸️ Pause'; }
+
+function launchMarsTrail(isTrap=false){
+  const ld=getOutfitterLoadout();
+  if(!isTrap&&ld.mass>10000){ showToast('⚠️ Rocket over 10,000 kg Mass Cap!'); return; }
+  exp.crew = [0,1,2,3].map(i=>({ name:document.getElementById('crewName-'+i).value||('Crew '+(i+1)), role:document.getElementById('crewRole-'+i).value, hp:100, alive:true }));
+  exp.launchMass=ld.mass; exp.water=ld.water; exp.food=ld.food; exp.o2=ld.o2; exp.shield=ld.shield; exp.parts=ld.parts; exp.meds=ld.meds;
+  exp.equip={...ld.equip}; exp.fitness=100; exp.morale=88; exp.edlFuel=ld.edlFuel;
+  exp.landingGrade='none'; exp.landingVy=null; exp.landingFuelLeft=null; exp.landingAttempts=0; exp.precisionRewarded=false;
+  exp.roverTowPenalty=false; exp.quartersStripped=0;
+
+  trail.isTrap=isTrap; trail.running=true; trail.paused=false; trail.won=false;
+  trail.speed=isTrap?3:1; document.getElementById('trailSpeedBtn').textContent='⏩ Speed: '+(trail.speed===1?1:2)+'×';
+  trail.day=0; trail.acc=0; trail.waterMax=Math.max(1000,ld.water); trail.foodMax=Math.max(1000,ld.food); trail.o2Max=Math.max(600,ld.o2);
+  trail.power=ld.equip.rtgCore||ld.equip.battBank?100:74; trail.hull=100; trail.usedEvents=[]; trail.eventOpen=false; trail.flashAlert='';
+  document.getElementById('trailEventBox').classList.remove('open');
+  document.getElementById('trailFeed').innerHTML='';
+  addTrailFeed(isTrap?'🧪 Lab Demo: Open-Loop Failure launched (0 recyclers, 0 shield)!':'🚀 Trajectory locked! Mass '+ld.mass+' kg → '+Math.round(exp.edlFuel)+'% Landing Fuel.');
+  if(!isTrap && testedOpenLoopTrap && ld.equip.waterRec && ld.equip.o2Regen) awardBadge(0);
+  renderManifestStrip(); syncTrailWearUI(); syncTrailMedBtn(); drawTrailCanvas();
+}
+
+function stepTrailDay(){
+  trail.day++;
+  const rations=document.getElementById('trailRations').value, exOn=document.getElementById('trailExercise').value==='on';
+  const rMult=rations==='filling'?1.22:rations==='bare'?0.62:1.0, exMult=exOn?1.15:1.0;
+  const crewScale=Math.max(0.25,livingCrew().length/4);
+  exp.water=Math.max(0, exp.water-(exp.equip.waterRec?2.1:19.0)*exMult*crewScale);
+  exp.o2   =Math.max(0, exp.o2-(exp.equip.o2Regen?0.72:4.6)*exMult*crewScale);
+  exp.food =Math.max(0, exp.food-3.9*rMult*crewScale);
+
+  // Continuous daily Cosmic Ray & Microgravity HP attrition
+  const dailyWear = calcTrailDailyWear();
+  if(damageAllLivingCrew(dailyWear, rations==='bare'?'Starvation & Spaceflight Wear':'Cosmic Rays & 0-G Wear', 'trail')) return;
+  if(trail.day===10) addTrailFeed('☢️ Cosmic rays & 0-G wear averaging -'+dailyWear.toFixed(2)+' HP/day (shielding, exercise & Medic lower wear).');
+  if(exp.equip.holoDeck) exp.morale=Math.min(100,exp.morale+0.2);
+  if(!exOn){ exp.fitness=Math.max(45,exp.fitness-0.34); }
+
+  if(!trail.isTrap && [28,60,95,130,165,192].includes(trail.day)){
+    const avail=trailEventsPool.filter(e=>!trail.usedEvents.includes(e.id));
+    if(avail.length){
+      const ev=avail[Math.floor(Math.random()*avail.length)];
+      trail.usedEvents.push(ev.id); trail.eventOpen=true; trail.paused=true; trail.flashAlert=ev.id;
+      document.getElementById('trailEventTitle').textContent=ev.title;
+      document.getElementById('trailEventDesc').textContent=ev.desc;
+      document.getElementById('trailEventSupplies').innerHTML =
+        '<strong>Available:</strong> 💧 '+Math.round(exp.water)+' kg | 💨 '+Math.round(exp.o2)+' kg | 🔩 '+exp.parts+' Crates | 🩺 '+exp.meds+' Meds | '+
+        livingCrew().map(c=>c.name+'('+c.role+' '+Math.round(c.hp)+' HP)').join(', ');
+      const ch=document.getElementById('trailEventChoices'); ch.innerHTML='';
+      ev.makeOpts().forEach(o=>{
+        const btn=document.createElement('button'), isLocked=!!o.lockedReason;
+        btn.className='choice-btn'+(isLocked?' choice-locked':''); btn.disabled=isLocked;
+        btn.innerHTML='<span class="ch-main">'+o.lbl+'</span><span class="ch-fx">'+(isLocked?o.lockedReason:o.fx)+'</span>';
+        if(!isLocked){
+          btn.onclick=()=>{ o.fn(); trail.eventOpen=false; trail.paused=false; trail.flashAlert=''; document.getElementById('trailEventBox').classList.remove('open'); playTone(560,0.08); renderManifestStrip(); syncTrailWearUI(); syncTrailMedBtn(); drawTrailCanvas(); };
+        }
+        ch.appendChild(btn);
+      });
+      document.getElementById('trailEventBox').classList.add('open'); playTone(460,0.12);
+    }
+  }
+
+  let deadReason=null, deadSci='', failRes=null;
+  if(exp.water<=0){ failRes='Water (H₂O)'; deadReason='Drinking & Cooling Water Ran Dry on Day '+trail.day+'!'; deadSci='Without the <strong>95% Water Recycler</strong>, 4 crew burn 19 kg/day (3,990 kg total), exceeding the 2,400 kg max tank! Pack Closed-Loop Recycling on the Launchpad.'; }
+  else if(exp.o2<=0){ failRes='Oxygen (O₂)'; deadReason='Cabin Oxygen Ran Out on Day '+trail.day+'!'; deadSci='Pack the <strong>O₂ Air Recycler</strong> (cuts burn from 4.6 → 0.72 kg/day) plus a buffer for leaks.'; }
+  else if(exp.food<=0){ failRes='Food'; deadReason='Crew Starved on Day '+trail.day+'!'; deadSci='4 crew burn 3.9 kg/day (819 kg over 210 days). Pack ≥1,000 kg Food for emergencies & Mars arrival.'; }
+  else if(trail.power<=0||trail.hull<=0){ failRes='Power/Hull'; deadReason='Spaceship Power / Hull Lost on Day '+trail.day+'!'; deadSci='Pack <strong>Spare Crates</strong> and an <strong>Extra Battery Pack / Nuclear Generator</strong>.'; }
+  else if(livingCrew().length===0){ failRes='Crew'; deadReason='All Crew Lost by Day '+trail.day+'!'; deadSci='Pack Radiation Shielding, Medkits, and 4 distinct specialists!'; }
+
+  if(deadReason){
+    trail.running=false;
+    if(trail.isTrap){ exp.openLoopFailDay=trail.day; exp.openLoopFailRes=failRes; }
+    recordAttempt((trail.isTrap?'[Open-Loop Demo] ':'')+'Lost Day '+trail.day+' — '+deadReason);
+    triggerEpitaph('trail','ARES-IV LOST ON DAY '+trail.day, deadReason, deadSci);
+    drawTrailCanvas(); return;
+  }
+  renderManifestStrip(); syncTrailWearUI(); syncTrailMedBtn();
+
+  if(trail.day>=210){
+    trail.running=false; trail.won=true; awardBadge(1);
+    if(exp.equip.waterRec&&exp.equip.o2Regen) awardBadge(0);
+    exp.edlFuel = calcEdlFuel(exp.launchMass, hasLivingRole('Pilot'));
+    addTrailFeed('🎉 MARS ORBIT REACHED! Surviving '+livingCrew().length+'/4 crew, '+Math.round(exp.water)+' kg H₂O, '+Math.round(exp.o2)+' kg O₂, '+Math.round(exp.edlFuel)+'% Landing Fuel!');
+    document.getElementById('edlStatusPill').textContent='✅ Arrived Day 210 with '+Math.round(exp.edlFuel)+'% Landing Fuel & '+livingCrew().length+'/4 living crew! Press 🔥 Start Mars Landing.';
+    playTone(760,0.18,'triangle');
+    renderManifestStrip(); unlockNextStage(3,'nextBtn-stage-2');
+    showToast('🔓 Chapter 3 Unlocked! Carrying '+Math.round(exp.water)+' kg H₂O & '+Math.round(exp.edlFuel)+'% Landing Fuel!');
+  }
+}
+function tickTrail(dt){ if(!trail.running||trail.paused||trail.eventOpen)return; trail.acc+=dt; const d=trail.speed>=3?0.028:trail.speed===2?0.095:0.185; if(trail.acc>=d){trail.acc=0;stepTrailDay();} }
+
+function drawTrailCanvas(tSec=performance.now()/1000){
+  const c=document.getElementById('trailCanvas'); if(!c)return;
+  const ctx=c.getContext('2d'), W=760, H=360;
+  ctx.fillStyle='#0b121c'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#030712'; ctx.fillRect(24,12,W-48,154);
+  for(let i=0;i<36;i++){ ctx.fillStyle='rgba(255,255,255,'+(0.35+0.35*Math.sin(tSec+i))+')'; ctx.fillRect(28+((i*89)%(W-56)),16+((i*47)%144),2,2); }
+  const prog=Math.min(1,trail.day/210);
+  ctx.beginPath(); ctx.arc(92,90,Math.max(10,25-prog*13),0,Math.PI*2); ctx.fillStyle='#2563eb'; ctx.fill();
+  ctx.beginPath(); ctx.arc(658,90,14+prog*22,0,Math.PI*2); ctx.fillStyle='#ea580c'; ctx.fill();
+  ctx.strokeStyle='#38bdf8'; ctx.setLineDash([6,5]); ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(122,90); ctx.quadraticCurveTo(380,26,618,90); ctx.stroke(); ctx.setLineDash([]);
+  const sx=122+(618-122)*prog, sy=90-Math.sin(prog*Math.PI)*32;
+  ctx.fillStyle='#fbbf24'; ctx.beginPath(); ctx.moveTo(sx+13,sy); ctx.lineTo(sx-9,sy-7); ctx.lineTo(sx-9,sy+7); ctx.closePath(); ctx.fill();
+  if(trail.flashAlert){ ctx.fillStyle='rgba(239,68,68,0.18)'; ctx.fillRect(24,12,W-48,154); }
+  ctx.strokeStyle='#334c6e'; ctx.lineWidth=9; ctx.strokeRect(20,9,W-40,160);
+
+  ctx.fillStyle='#151f2e'; ctx.fillRect(0,174,W,186);
+  const drawRack=(x,lbl,on)=>{ ctx.fillStyle='#0c1421'; ctx.strokeStyle=on?'#34d399':'#fb7185'; ctx.lineWidth=2; roundRect(ctx,x,186,115,42,6,true,true); ctx.fillStyle=on?'#34d399':'#fb7185'; ctx.beginPath(); ctx.arc(x+13,200,4,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#eef6ff'; ctx.font='bold 10px Segoe UI'; ctx.textAlign='left'; ctx.fillText(lbl,x+22,204); ctx.fillStyle=on?'#6ee7b7':'#fda4af'; ctx.fillText(on?'CLOSED LOOP ON':'OPEN LOOP ⚠️',x+10,221); };
+  drawRack(16,'H₂O Recycler',!!exp.equip.waterRec); drawRack(138,'O₂ Air Recycler',!!exp.equip.o2Regen);
+
+  const bars=[{l:'💧 H₂O',v:Math.round(exp.water),p:exp.water/trail.waterMax,c:'#38bdf8'},{l:'💨 O₂',v:Math.round(exp.o2),p:exp.o2/trail.o2Max,c:'#34d399'},{l:'🍱 Food',v:Math.round(exp.food),p:exp.food/trail.foodMax,c:'#a3e635'},{l:'⚡ Pwr',v:Math.round(trail.power)+'%',p:trail.power/100,c:'#fbbf24'},{l:'🛡️ Hull',v:Math.round(trail.hull)+'%',p:trail.hull/100,c:'#fb923c'}];
+  bars.forEach((b,i)=>{ const x=265+i*96, y=186; ctx.fillStyle='#09111d'; roundRect(ctx,x,y,90,42,6,true,false); ctx.fillStyle='#eef6ff'; ctx.font='bold 10px Segoe UI'; ctx.fillText(b.l+' '+b.v,x+6,y+15); ctx.fillStyle='#1e2f4a'; ctx.fillRect(x+6,y+24,78,9); ctx.fillStyle=b.p<0.25?'#ef4444':b.c; ctx.fillRect(x+6,y+24,78*Math.max(0,Math.min(1,b.p)),9); });
+
+  exp.crew.forEach((cr,i)=>{
+    const x=18+i*182, y=242;
+    ctx.fillStyle=cr.alive?'#0d1626':'#1f0d13'; ctx.strokeStyle=!cr.alive?'#ef4444':cr.hp<45?'#fbbf24':'#2f4d78'; ctx.lineWidth=1.5;
+    roundRect(ctx,x,y,172,104,9,true,true);
+    const sx2=x+24, sy2=y+42+(cr.alive?Math.sin(tSec*2+i)*2:0);
+    ctx.fillStyle=!cr.alive?'#475569':cr.hp<45?'#f59e0b':'#38bdf8'; roundRect(ctx,sx2-9,sy2-6,18,21,5,true,false);
+    ctx.fillStyle='#f8fafc'; ctx.beginPath(); ctx.arc(sx2,sy2-12,8,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#0284c7'; ctx.fillRect(sx2-5,sy2-15,10,5);
+    ctx.fillStyle=cr.alive?'#fff':'#fda4af'; ctx.font='bold 12px Segoe UI'; ctx.fillText(cr.name,x+45,y+23);
+    ctx.fillStyle='#9db6d6'; ctx.font='10.5px Segoe UI'; ctx.fillText(cr.role,x+45,y+39);
+    ctx.fillStyle=!cr.alive?'#fb7185':cr.hp<45?'#fbbf24':'#34d399'; ctx.font='bold 11.5px Segoe UI';
+    ctx.fillText(cr.alive?'HP: '+Math.round(cr.hp):'💀 LOST',x+45,y+59);
+    ctx.fillStyle='#9db6d6'; ctx.font='10px Segoe UI';
+    ctx.fillText(i===0?('Fitness: '+Math.round(exp.fitness)+'%'):i===1?('Crates: '+exp.parts+' | Meds: '+exp.meds):i===2?('Land Fuel: '+Math.round(exp.edlFuel)+'%'):(exp.shield>=650?'🛡️ Shielded':'☢️ No Shield'),x+12,y+90);
+  });
+  document.getElementById('trailDayText').textContent=trail.day;
+  document.getElementById('trailDistText').textContent=Math.round((trail.day/210)*225);
+}
+
+/* ==========================================================================
+   7. STAGE 3: MARS LANDING ("7 MINUTES OF TERROR")
+   ========================================================================== */
+const edlKeys = { up:false, left:false, right:false };
+const edl = { running:false, landed:false, won:false, alt:12000, vy:152, vx:0, wind:3.2, windPhase:0, x:350, tilt:0, fuel:78, heat:24, chuteState:'ready', padX:350, padW:96 };
+
+function syncEdlPilotUI(){
+  const el = document.getElementById('edlPilotStatus'); if(!el) return;
+  if(hasLivingRole('Pilot')){
+    el.textContent = '🧭 Pilot Wind Stabilizer ACTIVE (Auto-Level + 70% Wind Cancel + Landing Guide +10% Fuel)';
+    el.style.color = 'var(--bio)';
+  } else {
+    el.textContent = '⚠️ No Living Pilot ('+roleStatusLabel('Pilot')+') — Manual Tilt & Full Crosswind Drift!';
+    el.style.color = 'var(--gold)';
+  }
+}
+function startEdlGame(){
+  const pilotOk = hasLivingRole('Pilot');
+  exp.landingAttempts = (exp.landingAttempts||0) + 1;
+  edl.running=true; edl.landed=false; edl.alt=12000; edl.vy=152;
+  edl.wind = (Math.random()<0.5?-1:1)*(2.6+Math.floor(Math.random()*5)*0.6); edl.windPhase = Math.random()*6.28;
+  edl.vx=(Math.random()-0.5)*(pilotOk?7:15); edl.x=350+(Math.random()-0.5)*(pilotOk?70:135); edl.tilt=0;
+  edl.fuel = exp.edlFuel || 72; edl.heat=25; edl.chuteState='ready';
+  syncEdlPilotUI();
+  document.getElementById('edlChuteBtn').disabled=false;
+  document.getElementById('edlChuteBtn').textContent='🪂 Open Parachute (SPACE)';
+  playTone(500,0.12);
+}
+function nudgeEdl(dir){ if(edl.running) edl.tilt=Math.max(-35,Math.min(35,edl.tilt+dir*6)); }
+function pulseEdlThrust(){
+  if(!edl.running||edl.fuel<=0) return;
+  const pilotOk = hasLivingRole('Pilot');
+  edl.vy=Math.max(-6,edl.vy-8.5); edl.vx+=Math.sin(edl.tilt*Math.PI/180)*3.2;
+  edl.fuel=Math.max(0,edl.fuel-(pilotOk?3.2:3.9)); playTone(180,0.08,'sawtooth',0.05);
+}
+function deployEdlChute(){
+  if(!edl.running||edl.chuteState!=='ready') return;
+  if(edl.alt>7500){ edl.chuteState='shredded'; playTone(150,0.2,'sawtooth'); showToast('💥 Pulled >7,500 m! Hypersonic air shredded your parachute!'); }
+  else if(edl.alt<3400){ edl.chuteState='shredded'; playTone(150,0.2,'sawtooth'); showToast('💥 Pulled <3,400 m! Too late for parachute inflation!'); }
+  else { edl.chuteState='deployed'; playTone(620,0.14,'triangle'); showToast('🪂 Parachute Open (~44 m/s max drag)! Fire Brake Rockets below 3.4 km!'); }
+  document.getElementById('edlChuteBtn').disabled=true;
+}
+function tickEdl(dt){
+  if(!edl.running) return;
+  const pilotOk = hasLivingRole('Pilot');
+  const steerL = keysDown['a']||keysDown['arrowleft']||edlKeys.left;
+  const steerR = keysDown['d']||keysDown['arrowright']||edlKeys.right;
+  const tiltRate = pilotOk ? 44 : 38;
+  if(steerL) edl.tilt=Math.max(-35,edl.tilt-tiltRate*dt);
+  if(steerR) edl.tilt=Math.min(35,edl.tilt+tiltRate*dt);
+  if(!steerL && !steerR && pilotOk){ edl.tilt *= Math.max(0, 1 - 2.6*dt); if(Math.abs(edl.tilt)<0.4) edl.tilt=0; }
+
+  edl.vx += Math.sin(edl.tilt*Math.PI/180)*(pilotOk?16:12)*dt;
+  if((keysDown['w']||keysDown['arrowup']||edlKeys.up)&&edl.fuel>0){
+    edl.vy = Math.max(-6, edl.vy - (pilotOk?46:42)*dt);
+    edl.vx += Math.sin(edl.tilt*Math.PI/180)*26*dt;
+    edl.fuel = Math.max(0, edl.fuel-(pilotOk?15.5:18.5)*dt);
+  }
+  edl.vy += 13.8*dt;
+  if(edl.chuteState==='deployed'){ if(edl.vy>44) edl.vy-=(edl.vy-43)*2.2*dt; }
+  else if(edl.alt>7000){ edl.vy=Math.max(76,edl.vy-16*dt); }
+
+  if(edl.alt<8000){
+    edl.windPhase += dt*1.3;
+    const gust = edl.wind + Math.sin(edl.windPhase)*1.1;
+    edl.vx += gust * (edl.chuteState==='deployed'?0.52:0.26) * (pilotOk?0.30:1.0) * dt;
+  }
+  if(edl.alt>6000&&Math.abs(edl.tilt)>18) edl.heat+=32*dt; else edl.heat=Math.max(20,edl.heat-10*dt);
+  if(edl.heat>=100){
+    edl.running=false; recordAttempt('Mars Landing Burned Up — Heat shield tilted >18°');
+    triggerEpitaph('edl','HEAT SHIELD FAILURE','Capsule Burned Up at '+Math.round(edl.alt)+' m!','Keep capsule tilt within ±18° during upper-atmosphere plasma entry!');
+    return;
+  }
+  edl.alt -= edl.vy*dt*8.0; edl.x += edl.vx*dt*1.9; edl.vx *= Math.max(0, 1-(pilotOk?1.5:0.95)*dt);
+  edl.x = Math.max(40,Math.min(655,edl.x));
+  if(edl.alt<=0){
+    edl.alt=0; edl.running=false; edl.landed=true;
+    const onPad = Math.abs(edl.x-edl.padX)<=edl.padW/2;
+    if(onPad && edl.vy<=2.8){
+      edl.won=true; exp.landingGrade='precision'; exp.landingVy=Number(edl.vy.toFixed(1)); exp.landingFuelLeft=Math.round(edl.fuel);
+      let crateNote = '';
+      if(!exp.precisionRewarded){ exp.parts+=1; exp.precisionRewarded=true; crateNote=' Salvaged <strong>+1 🔩 Spare Crate</strong>!'; }
+      awardBadge(2); playTone(760,0.2,'triangle');
+      document.getElementById('edlStatusPill').innerHTML='✅ <strong>PRECISION LANDING</strong> at '+edl.vy.toFixed(1)+' m/s ('+Math.round(edl.fuel)+'% fuel left)!'+crateNote+' Ready for Day 1 Spacewalk!';
+      document.getElementById('edlStatusPill').style.borderColor='var(--bio)';
+      renderManifestStrip(); unlockNextStage(4,'nextBtn-stage-3');
+      showToast('🎯 Precision Landing ('+edl.vy.toFixed(1)+' m/s)!'+(crateNote?' +1 Spare Crate!':''));
+    } else if(onPad && edl.vy<=4.8){
+      edl.won=true; exp.landingGrade='hard'; exp.landingVy=Number(edl.vy.toFixed(1)); exp.landingFuelLeft=Math.round(edl.fuel);
+      const lostW=Math.round(exp.water*0.22), lostF=Math.round(exp.food*0.22);
+      exp.water=Math.max(100,exp.water-lostW); exp.food=Math.max(100,exp.food-lostF);
+      damageRandomLivingCrew(32,'Hard Landing Impact','edl');
+      awardBadge(2); playTone(420,0.2,'triangle');
+      document.getElementById('edlStatusPill').innerHTML='⚠️ <strong>HARD LANDING</strong> at '+edl.vy.toFixed(1)+' m/s! Cargo damaged (-'+lostW+' kg H₂O, -'+lostF+' kg Food) & crew hit (-32 HP).';
+      document.getElementById('edlStatusPill').style.borderColor='var(--gold)';
+      recordAttempt('Hard Landing ('+edl.vy.toFixed(1)+' m/s) — -22% Cargo & -32 HP impact');
+      renderManifestStrip(); unlockNextStage(4,'nextBtn-stage-3');
+      showToast('⚠️ Hard Landing! Cargo damaged (-22%) & crew injured (-32 HP)!');
+    } else {
+      recordAttempt('Crashed at '+edl.vy.toFixed(1)+' m/s '+(onPad?'too fast':'off pad')+' (Fuel '+Math.round(exp.edlFuel)+'%)');
+      triggerEpitaph('edl','LANDER CRASHED ON MARS','Hit Jezero Surface at '+edl.vy.toFixed(1)+' m/s'+(onPad?' (Need ≤ 4.8 m/s!)':' (Missed 96px Landing Pad!)'),
+        'Mars air is only <strong>1% of Earth\'s density</strong> so parachutes cap around ~44 m/s! Need more Landing Fuel? Return to Chapter 1 Launchpad and trim rocket mass below 8,800 kg!');
+    }
+  }
+}
+function drawEdlCanvas(){
+  const c=document.getElementById('landerCanvas'); if(!c)return;
+  const ctx=c.getContext('2d'), W=740, H=370;
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0b0d1b'); g.addColorStop(0.55,'#5e2012'); g.addColorStop(1,'#b44b1e');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#45170c'; ctx.beginPath(); ctx.moveTo(0,326); ctx.lineTo(100,262); ctx.lineTo(220,295); ctx.lineTo(350,255); ctx.lineTo(485,295); ctx.lineTo(615,258); ctx.lineTo(740,300); ctx.lineTo(740,370); ctx.lineTo(0,370); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#5c1e0e'; ctx.fillRect(0,326,W,44);
+  ctx.fillStyle='#34d399'; ctx.fillRect(edl.padX-edl.padW/2,322,edl.padW,8);
+  ctx.fillStyle='#fde047'; ctx.beginPath(); ctx.arc(edl.padX-edl.padW/2+5,321,4,0,Math.PI*2); ctx.arc(edl.padX+edl.padW/2-5,321,4,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#a7f3d0'; ctx.font='bold 10.5px Segoe UI'; ctx.textAlign='center'; ctx.fillText('JEZERO PAD ('+edl.padW+'px)',edl.padX,344);
+
+  ctx.fillStyle='rgba(8,12,22,0.82)'; ctx.fillRect(W-46,48,46,274);
+  const alt2y=a=>54+(1-Math.min(1,a/12000))*262;
+  ctx.fillStyle='rgba(52,211,153,0.34)'; ctx.fillRect(W-42,alt2y(7500),38,alt2y(3400)-alt2y(7500));
+  ctx.fillStyle='rgba(251,191,36,0.28)'; ctx.fillRect(W-42,alt2y(3400),38,alt2y(0)-alt2y(3400));
+  ctx.fillStyle='#6ee7b7'; ctx.font='bold 8.5px Segoe UI'; ctx.textAlign='center'; ctx.fillText('CHUTE',W-23,alt2y(5450));
+  ctx.fillStyle='#fde047'; ctx.fillText('BRAKE',W-23,alt2y(1700));
+  ctx.fillStyle='#fff'; ctx.fillRect(W-44,alt2y(edl.alt)-2,42,4);
+
+  const ly=62+(1-Math.min(1,edl.alt/12000))*244, pilotOk=hasLivingRole('Pilot');
+  if(pilotOk && (edl.running||!edl.landed)){
+    const projX = Math.max(40,Math.min(655, edl.x + edl.vx*1.4));
+    const onTgt = Math.abs(projX-edl.padX)<=edl.padW/2;
+    ctx.strokeStyle = onTgt ? 'rgba(52,211,153,0.68)' : 'rgba(56,189,248,0.58)';
+    ctx.lineWidth=1.8; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(edl.x, ly+14); ctx.lineTo(projX, 322); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(projX, 322, 6, 0, Math.PI*2); ctx.stroke();
+  }
+  const firing=(keysDown['w']||keysDown['arrowup']||edlKeys.up)&&edl.running&&edl.fuel>0;
+  ctx.save(); ctx.translate(edl.x,ly); ctx.rotate(edl.tilt*Math.PI/180);
+  if(edl.alt>7000&&edl.running){ ctx.strokeStyle='rgba(251,146,60,0.85)'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(0,10,20,0.15*Math.PI,0.85*Math.PI); ctx.stroke(); }
+  if(edl.chuteState==='deployed'){ ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(-10,-10); ctx.lineTo(-27,-42); ctx.moveTo(10,-10); ctx.lineTo(27,-42); ctx.stroke(); ctx.fillStyle='#f97316'; ctx.beginPath(); ctx.arc(0,-42,27,Math.PI,0); ctx.fill(); }
+  if(firing){ ctx.fillStyle='#fde047'; ctx.beginPath(); ctx.moveTo(-7,12); ctx.lineTo(0,33+Math.random()*10); ctx.lineTo(7,12); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle='#e2e8f0'; ctx.beginPath(); ctx.moveTo(0,-14); ctx.lineTo(14,12); ctx.lineTo(-14,12); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#f97316'; ctx.fillRect(-14,10,28,4); ctx.restore();
+
+  ctx.fillStyle='rgba(10,8,12,0.88)'; ctx.fillRect(0,0,W,46);
+  ctx.textAlign='left'; ctx.fillStyle='#fb923c'; ctx.font='bold 11.5px Segoe UI';
+  const windStr = 'Wind: '+Math.abs(edl.wind).toFixed(1)+' m/s '+(edl.wind>0?'→':'←')+(pilotOk?' (🧭 Stabilizer -70%)':'');
+  ctx.fillText('Alt: '+Math.round(edl.alt)+' m | Speed: '+edl.vy.toFixed(1)+' m/s (≤2.8 Prec) | Fuel: '+Math.round(edl.fuel)+'% | '+windStr, 10, 20);
+  const winOpen=edl.alt<=7500&&edl.alt>=3400&&edl.chuteState==='ready';
+  ctx.fillStyle=edl.chuteState==='deployed'?'#34d399':edl.chuteState==='shredded'?'#f87171':winOpen?'#fbbf24':'#cbd5e1';
+  ctx.font='bold 11px Segoe UI';
+  const msg=edl.chuteState==='deployed'?'🪂 Chute Active (~44 m/s limit — Fight wind w/ A/D & Fire Brake Rockets!)':edl.chuteState==='shredded'?'💥 CHUTE SHREDDED! Fire Brake Rockets early below 4,500 m!':winOpen?'🟢 PARACHUTE WINDOW OPEN (7.5–3.4 km) — Press SPACE now!':'Keep tilt ±18° | Heat: '+Math.round(edl.heat)+'%';
+  ctx.fillText(msg,10,39);
+  if(!edl.running&&!edl.landed){ ctx.fillStyle='rgba(8,6,10,0.62)'; ctx.fillRect(0,46,W-46,H-46); ctx.fillStyle='#eef6ff'; ctx.font='bold 17px Segoe UI'; ctx.textAlign='center'; ctx.fillText('Click "🔥 Start Mars Landing" to enter Mars\'s atmosphere!',(W-46)/2,195); }
+}
+
+/* ==========================================================================
+   8. STAGE 4: DAY 1 SPACEWALK & 4s AIRLOCK DUST WASH (LARGE JAGGED ROCKS)
+   ========================================================================== */
+const eva = {
+  running:false, crewIdx:0, timer:68, suitO2:100, dust:0, deconLeft:0,
+  x:110, y:185, target:null, carrying:null, won:false,
+  devils:[{x:280,y:85,vy:84},{x:465,y:275,vy:-92}],
+  jaggedRocks:[
+    {x:195,y:125,w:96,h:108,rocks:[[16,24],[48,16],[78,34],[26,64],[58,56],[82,78],[32,92],[66,94]]},
+    {x:368,y:202,w:108,h:104,rocks:[[18,22],[54,18],[88,30],[28,58],[62,54],[92,72],[38,88],[74,88]]},
+    {x:515,y:112,w:102,h:112,rocks:[[20,24],[56,18],[84,38],[24,62],[58,60],[86,82],[34,94],[72,96]]}
+  ],
+  pods:[]
+};
+function initEvaPods(){
+  eva.pods = [
+    { id:'core',  label:'🔋 Rover Core (REQUIRED)', x:310, y:74,  required:true,  saved:false, type:'core', val:1 },
+    { id:'water', label:'💧 +240 kg Water Pod',      x:315, y:305, required:false, saved:false, type:'water',val:240 },
+    { id:'parts', label:'🔩 +2 Spare Crates Pod',    x:495, y:72,  required:false, saved:false, type:'parts',val:2 },
+    { id:'food',  label:'🍱 +220 kg Food Pod',       x:535, y:298, required:false, saved:false, type:'food', val:220 },
+    { id:'med',   label:'🩺 +1 Medkit & +150 O₂',    x:660, y:185, required:false, saved:false, type:'med',  val:1 }
+  ];
+}
+function resetEvaForRetry(){
+  eva.running=false; eva.timer=68; eva.suitO2=100; eva.dust=0; eva.deconLeft=0;
+  eva.x=110; eva.y=185; eva.target=null; eva.carrying=null;
+  document.getElementById('evaStartBtn').disabled=false;
+  document.getElementById('evaStartBtn').textContent='👨‍🚀 Start Spacewalk!';
+  updateEvaHUD();
+}
+function refreshEvaCrewSelect(){
+  const sel=document.getElementById('evaCrewSel'); sel.innerHTML='';
+  exp.crew.forEach((c,i)=>{ if(c.alive){ const opt=document.createElement('option'); opt.value=i; opt.textContent=c.name+' ('+c.role+' '+Math.round(c.hp)+' HP)'; sel.appendChild(opt); } });
+  if(sel.options.length) eva.crewIdx = +sel.value;
+}
+function startEvaMission(){
+  if(eva.running) return;
+  refreshEvaCrewSelect(); if(!livingCrew().length) return;
+  eva.crewIdx = +document.getElementById('evaCrewSel').value;
+  eva.running=true; eva.timer=68; eva.suitO2=100; eva.dust=0; eva.deconLeft=0;
+  eva.x=110; eva.y=185; eva.target=null; eva.carrying=null;
+  if(!eva.pods.length) initEvaPods();
+  document.getElementById('evaStartBtn').disabled=true;
+  document.getElementById('evaStartBtn').textContent='⏳ Spacewalk Active';
+  document.getElementById('evaStatusMsg').textContent='Spacewalk Underway! Click/Tap or use WASD to grab the 🔋 Rover Core + 2+ Cargo Pods. Avoid Jagged Rocks & dust devils!';
+  playTone(540,0.12); updateEvaHUD();
+}
+function evaInAirlock(){ return Math.hypot(eva.x-110, eva.y-185) <= 46; }
+function applySavedPod(pod){
+  pod.saved=true; eva.carrying=null;
+  if(pod.type==='water') exp.water+=pod.val;
+  else if(pod.type==='food') exp.food+=pod.val;
+  else if(pod.type==='parts') exp.parts+=pod.val;
+  else if(pod.type==='med'){ exp.meds+=1; exp.o2+=150; }
+  playTone(740,0.14,'triangle'); showToast('✅ Secured '+pod.label+' into Lander!');
+  renderManifestStrip(); renderEvaPodList(); updateEvaHUD();
+}
+function startEvaDecon(){
+  if(!eva.running || !evaInAirlock()){ showToast('Return inside the green Airlock circle to run the 4.0s Dust Wash!'); return; }
+  if(eva.deconLeft>0) return;
+  if(eva.dust<25){
+    eva.dust=0; eva.suitO2=100;
+    if(eva.carrying) applySavedPod(eva.carrying);
+    else showToast('🚿 Suit already clean! (0% Dust, 100% O₂)');
+    updateEvaHUD(); return;
+  }
+  eva.deconLeft = 4.0; eva.target = null; playTone(520,0.12,'sine');
+  showToast('🚿 Airlock Dust Wash running (4.0s)... Sunset timer still ticks!');
+  updateEvaHUD();
+}
+function rushAirlockUnscrubbed(){
+  if(!eva.running || !evaInAirlock() || !eva.carrying) return;
+  eva.deconLeft = 0; applySavedPod(eva.carrying);
+  eva.dust = Math.max(0, eva.dust-25); eva.suitO2=100;
+  damageAllLivingCrew(18,'Toxic Perchlorate Dust Inside Cabin','eva');
+  recordAttempt('Spacewalk Rush Unscrubbed — All crew took -18 HP perchlorate exposure');
+  showToast('☣️ Tracked toxic perchlorates inside! All living crew took -18 HP!');
+  updateEvaHUD();
+}
+function finishEvaStage(){
+  const coreOk = eva.pods.some(p=>p.required && p.saved), count = eva.pods.filter(p=>p.saved).length;
+  if(!coreOk || count<3){ showToast('Recover 🔋 Rover Core + at least 2 more cargo pods (3 total) first!'); return; }
+  if(!evaInAirlock() || eva.dust>=25){ showToast('Return to the Airlock and wash dust <25% before closing the hatch!'); return; }
+  eva.running=false; eva.won=true; eva.deconLeft=0;
+  exp.evaTempEnd = Math.round(-18-(1-Math.max(0,eva.timer)/68)*50);
+  awardBadge(3);
+  document.getElementById('day1CodeBtn').classList.remove('hidden');
+  unlockNextStage(5,'nextBtn-stage-4');
+  showToast('🎉 Lab Day 1 Complete! Copy your Save Code or launch Lab Day 2 Rover!');
+}
+function renderEvaPodList(){
+  document.getElementById('evaPodList').innerHTML = eva.pods.map(p=>'<div class="feed-item" style="color:'+(p.saved?'#6ee7b7':(p.required?'#fde047':'#9db6d6'))+'">'+(p.saved?'✅ SECURED: ':'⬜ SCATTERED: ')+p.label+'</div>').join('');
+}
+function updateEvaHUD(){
+  const temp=Math.round(-18-(1-Math.max(0,eva.timer)/68)*50);
+  document.getElementById('evaTimerVal').textContent=Math.max(0,Math.ceil(eva.timer))+'s ('+temp+'°C)';
+  document.getElementById('evaO2Val').textContent=Math.round(eva.suitO2)+'%';
+  document.getElementById('evaDustVal').textContent=Math.round(eva.dust)+'%';
+  document.getElementById('evaDeconVal').textContent=eva.deconLeft>0?('Washing... '+eva.deconLeft.toFixed(1)+'s'):(eva.dust>=25?'Needed (4.0s)':'Clean ✅');
+  const savedCount=eva.pods.filter(p=>p.saved).length, coreSaved=eva.pods.some(p=>p.required&&p.saved);
+  document.getElementById('evaPodsVal').textContent=savedCount+' / 5'+(coreSaved?' (Core ✅)':' (Need Core!)');
+  document.getElementById('evaRushBtn').classList.toggle('hidden', !(eva.running&&evaInAirlock()&&eva.carrying&&eva.dust>=25));
+  document.getElementById('evaFinishBtn').disabled = !(coreSaved && savedCount>=3 && evaInAirlock() && eva.dust<25 && eva.deconLeft<=0);
+}
+
+const evaCanvas=document.getElementById('evaCanvas');
+evaCanvas.addEventListener('pointerdown',e=>{
+  if(!eva.running || eva.deconLeft>0) return;
+  const r=evaCanvas.getBoundingClientRect();
+  eva.target={ x:(e.clientX-r.left)*(evaCanvas.width/r.width), y:(e.clientY-r.top)*(evaCanvas.height/r.height) };
+});
+
+function tickEva(dt){
+  if(currentStage!==4 || !eva.running) return;
+  const actor = exp.crew[eva.crewIdx];
+  if(!actor || !actor.alive){ resetEvaForRetry(); refreshEvaCrewSelect(); return; }
+  eva.timer = Math.max(0, eva.timer - dt);
+  eva.devils.forEach(dv=>{ dv.y += dv.vy*dt; if(dv.y<40||dv.y>320) dv.vy*=-1; });
+
+  if(eva.deconLeft > 0){
+    eva.deconLeft = Math.max(0, eva.deconLeft - dt);
+    eva.suitO2 = Math.min(100, eva.suitO2 + 20*dt);
+    if(eva.deconLeft <= 0){
+      eva.dust = 0; eva.suitO2 = 100; playTone(680,0.12,'triangle');
+      if(eva.carrying) applySavedPod(eva.carrying);
+      else showToast('🚿 Dust Wash complete (0% Dust, 100% O₂)!');
+    }
+    updateEvaHUD(); return;
+  }
+
+  const inRocks = eva.jaggedRocks.some(s=>eva.x>=s.x&&eva.x<=s.x+s.w&&eva.y>=s.y&&eva.y<=s.y+s.h);
+  const rockSlow = inRocks ? (actor.role==='Geologist'?0.68:0.46) : 1.0;
+  const roleSpeed = (actor.role==='Pilot'?1.16:1.0)*(exp.equip.evaSuit?1.25:1.0);
+  const spd = 158 * roleSpeed * (0.72+(exp.fitness/100)*0.28) * (eva.carrying?0.74:1.0) * rockSlow * dt;
+  let dx=0, dy=0;
+  if(keysDown['w']||keysDown['arrowup']) dy-=1; if(keysDown['s']||keysDown['arrowdown']) dy+=1;
+  if(keysDown['a']||keysDown['arrowleft']) dx-=1; if(keysDown['d']||keysDown['arrowright']) dx+=1;
+  if(dx!==0||dy!==0){ eva.target=null; const l=Math.hypot(dx,dy); eva.x+=(dx/l)*spd; eva.y+=(dy/l)*spd; }
+  else if(eva.target){ const mx=eva.target.x-eva.x, my=eva.target.y-eva.y, dist=Math.hypot(mx,my); if(dist>4){ eva.x+=(mx/dist)*Math.min(dist,spd); eva.y+=(my/dist)*Math.min(dist,spd); } else eva.target=null; }
+  eva.x=Math.max(24,Math.min(696,eva.x)); eva.y=Math.max(24,Math.min(336,eva.y));
+
+  const suitMult = exp.equip.evaSuit ? 0.60 : 1.0;
+  const o2Drain = (inRocks ? (actor.role==='Geologist'?7.0:14.0) : 3.0) * suitMult * dt;
+  if(!evaInAirlock()){
+    eva.suitO2 = Math.max(0, eva.suitO2 - o2Drain);
+    eva.dust = Math.min(100, eva.dust + (exp.equip.evaSuit?1.0:1.9)*dt);
+  } else {
+    eva.suitO2 = Math.min(100, eva.suitO2 + 18*dt);
+    if(eva.carrying && eva.dust<25) applySavedPod(eva.carrying);
+  }
+  eva.devils.forEach(dv=>{ if(Math.hypot(eva.x-dv.x,eva.y-dv.y)<29){ eva.dust=Math.min(100,eva.dust+40*dt); eva.x+=(eva.x<dv.x?-62:62)*dt; } });
+  if(!eva.carrying){
+    const hit=eva.pods.find(p=>!p.saved && Math.hypot(p.x-eva.x,p.y-eva.y)<25);
+    if(hit){ eva.carrying=hit; playTone(520,0.09); showToast('📦 Picked up '+hit.label+'! Return to Airlock.'); }
+  }
+  if((eva.suitO2<=0 || eva.timer<=0) && !evaInAirlock()){
+    if(damageCrewMember(eva.crewIdx, 20*dt, eva.timer<=0?'Froze at -68°C Sunset':'Suit Oxygen Exhausted', 'eva')){
+      resetEvaForRetry(); refreshEvaCrewSelect();
+    }
+  }
+  updateEvaHUD();
+}
+function drawEvaCanvas(tSec=performance.now()/1000){
+  const ctx=evaCanvas.getContext('2d'), W=720, H=360;
+  const dark=1-Math.max(0,eva.timer)/68;
+  ctx.fillStyle=dark>0.7?'#1a090d':'#33130c'; ctx.fillRect(0,0,W,H);
+  eva.jaggedRocks.forEach(s=>{
+    const hit=eva.x>=s.x&&eva.x<=s.x+s.w&&eva.y>=s.y&&eva.y<=s.y+s.h;
+    ctx.fillStyle=hit?'rgba(127,29,29,0.52)':'rgba(24,10,8,0.88)';
+    ctx.strokeStyle=hit?'#f87171':'#9a3412'; ctx.lineWidth=hit?2.5:1.8;
+    roundRect(ctx,s.x,s.y,s.w,s.h,12,true,true);
+    s.rocks.forEach(([rx,ry],idx)=>{
+      const cx=s.x+rx, cy=s.y+ry, sz=6+(idx%3)*2.5;
+      ctx.fillStyle=idx%2===0?'#573326':'#3f2119'; ctx.strokeStyle='#7c2d12'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(cx,cy-sz); ctx.lineTo(cx+sz*0.95,cy-sz*0.1); ctx.lineTo(cx+sz*0.55,cy+sz*0.85); ctx.lineTo(cx-sz*0.8,cy+sz*0.65); ctx.lineTo(cx-sz*0.9,cy-sz*0.3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+    ctx.fillStyle=hit?'#fecdd3':'#fdba74'; ctx.font='bold 9.5px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('JAGGED ROCKS',s.x+s.w/2,s.y+s.h/2-2);
+    ctx.fillStyle=hit?'#fda4af':'#fb923c'; ctx.font='bold 8.5px Segoe UI'; ctx.fillText('SLOW • -O₂',s.x+s.w/2,s.y+s.h/2+10);
+  });
+  ctx.beginPath(); ctx.arc(110,185,46,0,Math.PI*2); ctx.fillStyle='rgba(52,211,153,0.16)'; ctx.fill(); ctx.strokeStyle='#34d399'; ctx.lineWidth=2.5; ctx.stroke();
+  ctx.fillStyle='#e2e8f0'; roundRect(ctx,40,162,36,46,6,true,false);
+  ctx.fillStyle='#6ee7b7'; ctx.font='bold 10.5px Segoe UI'; ctx.textAlign='center'; ctx.fillText('AIRLOCK DUST WASH',110,245);
+  if(eva.target){ ctx.strokeStyle='#38bdf8'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(eva.target.x,eva.target.y,7+Math.sin(tSec*8)*2,0,Math.PI*2); ctx.stroke(); }
+  eva.pods.forEach(p=>{
+    if(p.saved || eva.carrying===p) return;
+    ctx.fillStyle=p.required?'#fbbf24':'#38bdf8'; roundRect(ctx,p.x-13,p.y-13,26,26,6,true,false);
+    ctx.fillStyle='#050a14'; ctx.font='bold 11px Segoe UI'; ctx.fillText(p.required?'🔋':'📦',p.x,p.y+4);
+    ctx.fillStyle='#eef6ff'; ctx.font='9.5px Segoe UI'; ctx.fillText(p.label.split(' ')[1],p.x,p.y+24);
+  });
+  eva.devils.forEach(dv=>{
+    ctx.beginPath(); ctx.arc(dv.x,dv.y,22+Math.sin(tSec*8)*3,0,Math.PI*2); ctx.fillStyle='rgba(251,146,60,0.34)'; ctx.fill();
+    ctx.strokeStyle='#fbbf24'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(dv.x,dv.y,14,(tSec*5)%6,(tSec*5)%6+4); ctx.stroke();
+  });
+  ctx.fillStyle='#f8fafc'; ctx.beginPath(); ctx.arc(eva.x,eva.y,11,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=eva.dust>=25?'#fb923c':'#38bdf8'; ctx.fillRect(eva.x-6,eva.y-5,12,7);
+  if(eva.carrying){ ctx.fillStyle='#fde047'; ctx.fillRect(eva.x-7,eva.y-20,14,10); }
+  if(eva.deconLeft>0){
+    ctx.fillStyle='rgba(6,78,59,0.92)'; roundRect(ctx,160,12,410,30,7,true,false);
+    ctx.fillStyle='#a7f3d0'; ctx.font='bold 12px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('🚿 AIRLOCK DUST WASH RUNNING... '+eva.deconLeft.toFixed(1)+'s remaining',365,31);
+  } else if(evaInAirlock() && eva.carrying && eva.dust>=25){
+    ctx.fillStyle='rgba(127,29,29,0.92)'; roundRect(ctx,125,12,480,30,7,true,false);
+    ctx.fillStyle='#fecdd3'; ctx.font='bold 11.5px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('⚠️ TOXIC DUST ('+Math.round(eva.dust)+'%) — Press SPACE for 4s Dust Wash (or Rush In Dirty)!',365,31);
+  }
+}
+
+/* ==========================================================================
+   9. STAGE 5: JEZERO CRATER ROVER SCOUT
+   ========================================================================== */
+const roverZones = [
+  { key:'NW Mesa',    name:'NW Basalt Mesa',       ice:'0.52× (Dry!)', sun:'1.18× High', rad:'Exposed',      perc:'Low' },
+  { key:'NE Gully',   name:'NE Perchlorate Gully', ice:'0.86× Briny',  sun:'0.88× Med',  rad:'Exposed',      perc:'☣️ Toxic High' },
+  { key:'SW Canyon',  name:'SW Shadow Canyon',     ice:'0.80× Trace',  sun:'0.58× Poor!',rad:'Canyon Cover', perc:'Low' },
+  { key:'SE Terrace', name:'SE Glacier Terrace',   ice:'1.05× Rich!',  sun:'0.95× Strong',rad:'🛡️ Lava-Tube',perc:'Low' }
+];
+const outcrops = [{z:0,x:145,y:95},{z:0,x:245,y:135},{z:1,x:465,y:90},{z:1,x:590,y:135},{z:2,x:140,y:255},{z:2,x:255,y:295},{z:3,x:475,y:245},{z:3,x:600,y:290}];
+const boulderHazards = [{x:175,y:130,r:32},{x:515,y:120,r:32},{x:195,y:245,r:32},{x:535,y:265,r:32}];
+const chargeRidges = [{x:350,y:95,r:28},{x:350,y:265,r:28}];
+const rover = { x:350, y:180, dir:0, batt:100, target:null, scanned:new Set(), radarPulse:0, siteConfirmed:false, tracks:[] };
+const roverCanvas = document.getElementById('roverCanvas');
+roverCanvas.addEventListener('pointerdown',e=>{
+  const r=roverCanvas.getBoundingClientRect();
+  rover.target={ x:(e.clientX-r.left)*(roverCanvas.width/r.width), y:(e.clientY-r.top)*(roverCanvas.height/r.height) };
+});
+
+function scanNearbyOutcrop(){
+  const rMult = exp.equip.roverKit ? 0.55 : 1.0;
+  rover.radarPulse=1.0; rover.batt=Math.max(0,rover.batt-4.5*rMult); playTone(660,0.1,'sine');
+  const radius = (hasLivingRole('Geologist')?125:95) + (exp.equip.roverKit?30:0);
+  let found=0;
+  outcrops.forEach((o,idx)=>{ if(Math.hypot(o.x-rover.x,o.y-rover.y)<=radius && !rover.scanned.has(idx)){ rover.scanned.add(idx); found++; } });
+  if(found>0) playTone(780,0.12,'triangle');
+  updateRoverHUD();
+}
+function allFourZonesScanned(){ return [0,1,2,3].every(z=>outcrops.some((o,oi)=>o.z===z && rover.scanned.has(oi))); }
+function updateRoverHUD(){
+  const n=rover.scanned.size, all4=allFourZonesScanned();
+  document.getElementById('roverScanCount').textContent=n+' / 8';
+  document.getElementById('roverBattText').textContent=Math.round(rover.batt)+'%';
+  document.getElementById('roverBattText').style.color=rover.batt<25?'var(--red)':'var(--bio)';
+  const btn=document.getElementById('confirmSiteBtn'), ready=rover.siteConfirmed||(n>=7&&all4);
+  btn.disabled=!ready; btn.textContent=ready?'📍 Establish Base Here!':'🔍 Scan 7+ & All 4 Zones ('+n+'/7)';
+  const tb=document.getElementById('roverSurveyTable'); tb.innerHTML='';
+  roverZones.forEach((z,zi)=>{
+    const sc=outcrops.some((o,oi)=>o.z===zi&&rover.scanned.has(oi));
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td><strong>'+z.name+'</strong></td><td>'+(sc?z.ice:'?')+'</td><td>'+(sc?z.sun:'?')+'</td><td>'+(sc?z.rad:'?')+'</td><td>'+(sc?z.perc:'?')+'</td>';
+    tb.appendChild(tr);
+  });
+}
+function updateSitePreviewCard(){
+  const s=document.getElementById('detSiteSel').value, card=document.getElementById('sitePreviewCard');
+  if(!s){ card.innerHTML='<strong>Site Tradeoff Preview:</strong> Scan rocks in all 4 zones, then pick a site to inspect its Ice, Sun, Dust, and Radiation traits!'; return; }
+  const p=SITE_PROFILES[s];
+  card.innerHTML='<strong>'+p.name+':</strong> '+p.summary+(s==='SE Terrace'?' <span style="color:var(--bio)">(Best Balanced Site)</span>':' <span style="color:var(--gold)">(Hard Mode — +15 Tier Bonus!)</span>');
+}
+function tickRover(dt){
+  if(currentStage!==5) return;
+  if(rover.radarPulse>0) rover.radarPulse=Math.max(0,rover.radarPulse-dt*1.8);
+  let dx=0, dy=0;
+  if(keysDown['w']||keysDown['arrowup']) dy-=1; if(keysDown['s']||keysDown['arrowdown']) dy+=1;
+  if(keysDown['a']||keysDown['arrowleft']) dx-=1; if(keysDown['d']||keysDown['arrowright']) dx+=1;
+  let moved=false; const stepSpd = 185*dt;
+  if(dx!==0||dy!==0){ rover.target=null; const l=Math.hypot(dx,dy); rover.x+=(dx/l)*stepSpd; rover.y+=(dy/l)*stepSpd; rover.dir=Math.atan2(dy,dx); moved=true; }
+  else if(rover.target){ const mx=rover.target.x-rover.x, my=rover.target.y-rover.y, dist=Math.hypot(mx,my); if(dist>4){ rover.x+=(mx/dist)*Math.min(dist,stepSpd); rover.y+=(my/dist)*Math.min(dist,stepSpd); rover.dir=Math.atan2(my,mx); moved=true; } else rover.target=null; }
+  rover.x=Math.max(24,Math.min(676,rover.x)); rover.y=Math.max(24,Math.min(336,rover.y));
+  const onRidge=chargeRidges.some(r=>Math.hypot(rover.x-r.x,rover.y-r.y)<=r.r);
+  const onBoulders=boulderHazards.some(b=>Math.hypot(rover.x-b.x,rover.y-b.y)<=b.r);
+  const rDrainMult = exp.equip.roverKit ? 0.55 : 1.0;
+  if(onRidge) rover.batt=Math.min(100,rover.batt+18*dt);
+  else if(moved){ rover.batt=Math.max(0,rover.batt-(onBoulders?9.0:2.5)*rDrainMult*dt); rover.tracks.push({x:rover.x,y:rover.y}); if(rover.tracks.length>55) rover.tracks.shift(); }
+  if(rover.batt<=0){
+    if(exp.parts>0){ exp.parts--; showToast('🔋 Rover drained! Used -1 🔩 Spare Crate to recharge!'); }
+    else { exp.roverTowPenalty=true; showToast('⚠️ Rover drained w/ 0 Crates! Colony starting Power -12%!'); }
+    rover.batt=65; renderManifestStrip();
+  }
+  document.getElementById('roverBattText').textContent=Math.round(rover.batt)+'%';
+}
+function drawRoverCanvas(){
+  const ctx=roverCanvas.getContext('2d'), W=700, H=360;
+  ctx.fillStyle='#29130f'; ctx.fillRect(0,0,350,180); ctx.fillStyle='#3b1d0d'; ctx.fillRect(350,0,350,180);
+  ctx.fillStyle='#1f0c09'; ctx.fillRect(0,180,350,180); ctx.fillStyle='#331710'; ctx.fillRect(350,180,350,180);
+  ctx.strokeStyle='rgba(56,189,248,0.28)'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(410,335); ctx.quadraticCurveTo(540,260,680,295); ctx.stroke();
+  ctx.fillStyle='#09050a'; ctx.beginPath(); ctx.ellipse(545,212,24,11,0,0,Math.PI*2); ctx.fill();
+  boulderHazards.forEach(b=>{ ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fillStyle='rgba(15,10,10,0.55)'; ctx.fill(); ctx.fillStyle='#a8a29e'; ctx.font='9px Segoe UI'; ctx.textAlign='center'; ctx.fillText('BOULDERS',b.x,b.y+3); });
+  chargeRidges.forEach(r=>{ ctx.beginPath(); ctx.arc(r.x,r.y,r.r,0,Math.PI*2); ctx.fillStyle='rgba(250,204,21,0.22)'; ctx.fill(); ctx.strokeStyle='#fde047'; ctx.lineWidth=2; ctx.stroke(); ctx.fillStyle='#fde047'; ctx.font='bold 9.5px Segoe UI'; ctx.textAlign='center'; ctx.fillText('☀️ CHARGE',r.x,r.y+3); });
+  ctx.fillStyle='#fdba74'; ctx.font='bold 11.5px Segoe UI'; ctx.textAlign='left';
+  ctx.fillText('NW Basalt Mesa',14,22); ctx.fillText('NE Perchlorate Gully',366,22);
+  ctx.fillText('SW Shadow Canyon',14,200); ctx.fillText('SE Glacier & Lava-Tube',366,200);
+  ctx.fillStyle='rgba(124,45,18,0.65)'; rover.tracks.forEach(tr=>{ ctx.fillRect(tr.x-4,tr.y-2,3,3); ctx.fillRect(tr.x+2,tr.y+2,3,3); });
+  if(rover.target){ ctx.strokeStyle='#38bdf8'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(rover.target.x,rover.target.y,8,0,Math.PI*2); ctx.stroke(); }
+  outcrops.forEach((o,idx)=>{ const sc=rover.scanned.has(idx); ctx.beginPath(); ctx.arc(o.x,o.y,13,0,Math.PI*2); ctx.fillStyle=sc?(o.z===3?'#34d399':'#38bdf8'):'#9a3412'; ctx.fill(); ctx.strokeStyle='#fde047'; ctx.lineWidth=sc?2.5:1.5; ctx.stroke(); ctx.fillStyle='#fff'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='center'; ctx.fillText(sc?'✓':'?',o.x,o.y+4); });
+  if(rover.radarPulse>0){ ctx.beginPath(); ctx.arc(rover.x,rover.y,(1-rover.radarPulse)*((hasLivingRole('Geologist')?125:95)+(exp.equip.roverKit?30:0)),0,Math.PI*2); ctx.strokeStyle='rgba(56,189,248,'+rover.radarPulse+')'; ctx.lineWidth=2.5; ctx.stroke(); }
+  ctx.save(); ctx.translate(rover.x,rover.y); ctx.rotate(rover.dir); ctx.fillStyle='#1e293b'; [-11,0,11].forEach(wx=>{ ctx.fillRect(wx-3,-13,6,4); ctx.fillRect(wx-3,9,6,4); });
+  ctx.fillStyle='#f8fafc'; roundRect(ctx,-14,-9,28,18,4,true,false); ctx.fillStyle='#f59e0b'; ctx.fillRect(-10,-6,12,12); ctx.fillStyle='#38bdf8'; ctx.fillRect(8,-4,7,8); ctx.restore();
+}
+function checkRoverDeduction(){
+  const s=document.getElementById('detSiteSel').value, i=document.getElementById('detIsruSel').value, fb=document.getElementById('roverFeedback');
+  if(!s||!i){ fb.className='feedback bad'; fb.textContent='Choose both a Colony Site and a Living Off the Land method first!'; return; }
+  if(i!=='Ice Melt + Electrolysis'){ fb.className='feedback bad'; fb.textContent='❌ Dry basalt rock has no liquid water, and 1% CO₂ Mars air has almost no moisture—choose Melt Buried Ice + Electrolysis!'; playTone(210,0.12,'sawtooth'); return; }
+  exp.siteKey = s; rover.siteConfirmed=true; awardBadge(4); saveProgress(); renderManifestStrip();
+  fb.className='feedback ok';
+  fb.textContent = (s==='SE Terrace'?'✅ Optimal SE Terrace locked! ':'⚠️ Hard Mode Site ('+s+') locked! Its traits carry into Ch. 6 & Ch. 7! ')+'Enter Bio-Dome Lab!';
+  unlockNextStage(6,'nextBtn-stage-5');
+  showToast('📍 Base Site Locked: '+s+'!');
+}
+
+/* ==========================================================================
+   10. STAGE 6: BIO-DOME 48-HR CERTIFICATION LAB (FULL 0–48h SWEEP & LOG)
+   ========================================================================== */
+let bioHoverHour=null;
+const bioTest = { running:false, hasTested:false, hour:0, certified:false, failMsg:null, failHour:null };
+
+function calcMaxBioUnits(){
+  const base=62, crateU=exp.parts*6, fabU=exp.equip.fabLab?20:0, battU=exp.equip.battBank?8:0;
+  const tankU=Math.min(8,Math.floor((exp.water+exp.o2)/250)), stripU=(exp.quartersStripped||0)*12;
+  return base+crateU+fabU+battU+tankU+stripU;
+}
+function getBioUnits(crops, solar, batt, rtgMode){
+  const rtgCost = rtgMode === 'off' ? 0 : (exp.equip.rtgCore ? 6 : 9);
+  return Math.round(crops*0.38 + solar*0.48 + batt*0.36 + rtgCost);
+}
+function syncBioRtgLabel(){
+  const sel=document.getElementById('bioRtgMode');
+  const kw=exp.equip.rtgCore?4.0:3.2, cost=exp.equip.rtgCore?6:9;
+  sel.options[0].text='☢️ Nuclear Gen: OFF (0 Pts)';
+  sel.options[1].text='☢️ Nuclear Gen: Storm-Auto ('+kw+' kW Mars Day 2, '+cost+' Pts)';
+  sel.options[2].text='☢️ Nuclear Gen: Always-ON ('+kw+' kW 24/7 Heat Risk!, '+cost+' Pts)';
+  const sb=document.getElementById('bioStripBtn'), left=2-(exp.quartersStripped||0);
+  sb.disabled=left<=0;
+  sb.textContent=left>0?'🔧 Strip Bunks (+12 Pts, -16% Morale) ['+left+']':'🔧 Bunks Stripped Max (0 left)';
+}
+function clampBioSlidersToBudget(changedId){
+  const maxU=calcMaxBioUnits(), rtgMode=document.getElementById('bioRtgMode').value;
+  if(changedId){
+    const el=document.getElementById(changedId);
+    while(getBioUnits(+document.getElementById('bioCrops').value,+document.getElementById('bioSolar').value,+document.getElementById('bioBatt').value,rtgMode)>maxU && +el.value>+el.min){ el.value=+el.value-5; }
+  } else {
+    while(getBioUnits(+document.getElementById('bioCrops').value,+document.getElementById('bioSolar').value,+document.getElementById('bioBatt').value,rtgMode)>maxU){
+      const sb=document.getElementById('bioSolar'); if(+sb.value>15){ sb.value=+sb.value-5; continue; }
+      const bb=document.getElementById('bioBatt'); if(+bb.value>20){ bb.value=+bb.value-5; continue; }
+      const cb=document.getElementById('bioCrops'); if(+cb.value>20){ cb.value=+cb.value-5; continue; }
+      break;
+    }
+  }
+}
+function changeBioRtgMode(){
+  clampBioSlidersToBudget();
+  bioTest.running=false; bioTest.hasTested=false; bioTest.certified=false; bioTest.failMsg=null; bioTest.failHour=null;
+  document.getElementById('bioStartTestBtn').disabled=false;
+  updateBiosphere();
+}
+function stripCrewQuarters(){
+  if((exp.quartersStripped||0)>=2) return;
+  exp.quartersStripped=(exp.quartersStripped||0)+1;
+  syncBioRtgLabel(); updateBiosphere();
+  showToast('🔧 Stripped crew bunks for +12 Build Points (-16% Ch. 7 Morale)!');
+}
+
+function computeBio48h(){
+  const crops=+document.getElementById('bioCrops').value, solar=+document.getElementById('bioSolar').value, batt=+document.getElementById('bioBatt').value;
+  const rtgMode=document.getElementById('bioRtgMode').value, sunMult=SITE_PROFILES[exp.siteKey].sun;
+  const crewFactor=Math.max(0.25,livingCrew().length/4);
+  const pts=[]; let curBatt=batt*0.64, o2=76, temp=76;
+  let failHour=null, failMsg=null, shortFail=null;
+  let sol1Ok=true, o2Ok=true, stormOk=true;
+
+  for(let h=0;h<=48;h++){
+    const inStorm=h>=24, lh=h%24;
+    const sunCurve=(lh<=12)?Math.sin((lh/12)*Math.PI):0;
+    const solarOut=solar*sunMult*sunCurve*(inStorm?0.22:1.0);
+    const rtgActive=(rtgMode==='always')||(rtgMode==='storm'&&inStorm);
+    const rtgOut=rtgActive?(exp.equip.rtgCore?4.0:3.2):0;
+    const cropLoad=crops*(exp.equip.hydroPod?0.024:0.029);
+    const demand=(lh<=12?2.1:(inStorm?4.5:3.5))+cropLoad;
+    curBatt=Math.max(0,Math.min(batt,curBatt+solarOut+rtgOut-demand));
+    const battPct=(curBatt/Math.max(1,batt))*100;
+    const ledOk=(solarOut+rtgOut+curBatt)>=demand*0.86;
+    const o2Prod=(crops/70)*2.55*(ledOk?1.0:0.25);
+    o2=Math.max(5,Math.min(100,o2+o2Prod-2.45*crewFactor));
+
+    if(battPct<=16) temp=Math.max(5,temp-18);
+    else if(!inStorm&&rtgActive&&sunCurve>0.42) temp=Math.min(100,temp+4.5);
+    else temp+=(79+sunCurve*6-temp)*0.44;
+
+    const pt={ h, o2:Math.round(o2), batt:Math.round(battPct), temp:Math.round(temp), inStorm, sunCurve };
+    pts.push(pt);
+    if(pt.batt<32){ if(!inStorm)sol1Ok=false; else stormOk=false; if(failHour===null){ failHour=h; shortFail='Batt '+pt.batt+'% (<32%)'; failMsg='❌ FAILED AT '+h+'h ('+(inStorm?'Mars Day 2 Storm':'Mars Day 1 Night')+'): Battery fell to '+pt.batt+'% (<32%)! Increase Battery/Solar or set Nuclear Gen to Storm-Auto.'; } }
+    if(pt.temp<32){ if(!inStorm)sol1Ok=false; else stormOk=false; if(failHour===null){ failHour=h; shortFail='Freeze Temp '+pt.temp+'%'; failMsg='❌ FAILED AT '+h+'h: Habitat froze ('+pt.temp+'% <32%)! Add Battery & storm power.'; } }
+    if(pt.temp>89){ sol1Ok=false; if(failHour===null){ failHour=h; shortFail='Overheat '+pt.temp+'%'; failMsg='❌ FAILED AT '+h+'h (Clear Midday): Bio-Dome overheated ('+pt.temp+'% >89%)! Switch Nuclear Gen from Always-ON to Storm-Auto.'; } }
+    if(pt.o2>89){ o2Ok=false; if(failHour===null){ failHour=h; shortFail='Hyperoxia O₂ '+pt.o2+'%'; failMsg='❌ FAILED AT '+h+'h: Cabin O₂ hit '+pt.o2+'% (>89% Hyperoxia Fire Risk)! Reduce Crops m².'; } }
+    if(pt.o2<66){ o2Ok=false; if(failHour===null){ failHour=h; shortFail='Hypoxia O₂ '+pt.o2+'%'; failMsg='❌ FAILED AT '+h+'h: Cabin O₂ fell to '+pt.o2+'% (<66% Hypoxia)! Raise Crops m² & power.'; } }
+  }
+  if(pts[48].o2<72){ o2Ok=false; if(failHour===null){ failHour=48; shortFail='Final O₂ '+pts[48].o2+'% (<72%)'; failMsg='❌ FAILED AT 48h: Final O₂ ended at '+pts[48].o2+'% (Need 72–89%)! Raise Crops slightly.'; } }
+  return { pts, failHour, failMsg, shortFail, sol1Ok, o2Ok, stormOk };
+}
+
+function renderBioLogTable(){
+  const tb=document.getElementById('bioLogBody'); if(!tb) return;
+  if(!bioTrialsLog.length){ tb.innerHTML='<tr><td colspan="7" style="color:var(--muted)">No 48-hour tests run yet — click "▶️ Run 48-Hr Bio-Dome Test!" above.</td></tr>'; return; }
+  tb.innerHTML = bioTrialsLog.map(t=>
+    '<tr><td><strong>#'+t.num+'</strong></td><td>'+t.crops+' m²</td><td>'+t.solar+' kW</td><td>'+t.batt+' kWh</td><td>'+t.rtg+'</td><td>'+t.units+'/'+t.maxU+'</td><td style="color:'+(t.pass?'#6ee7b7':'#fda4af')+';font-weight:700">'+t.result+'</td></tr>'
+  ).join('');
+}
+function startBioStressTest(){
+  bioTest.running=true; bioTest.hasTested=true; bioTest.hour=0; bioTest.certified=false; bioTest.failMsg=null; bioTest.failHour=null;
+  document.getElementById('bioStartTestBtn').disabled=true;
+  document.getElementById('bioStatusBanner').className='feedback info';
+  document.getElementById('bioStatusBanner').textContent='⏳ Sweeping full 48-Hr Simulation (Mars Day 1 Clear → Mars Day 2 -78% Dust Storm)...';
+  playTone(540,0.12);
+}
+
+const bioCanvas=document.getElementById('biosphereCanvas');
+bioCanvas.addEventListener('mousemove',e=>{
+  if(!bioTest.hasTested) return;
+  const r=bioCanvas.getBoundingClientRect(), mx=(e.clientX-r.left)*(bioCanvas.width/r.width), padL=60, padR=98, plotW=bioCanvas.width-padL-padR;
+  bioHoverHour=(mx>=padL&&mx<=bioCanvas.width-padR)?Math.max(0,Math.min(48,Math.round(((mx-padL)/plotW)*48))):null;
+  drawBioCanvas();
+});
+bioCanvas.addEventListener('mouseleave',()=>{ bioHoverHour=null; drawBioCanvas(); });
+
+function updateBiosphere(changedId){
+  if(changedId){
+    const maxU=calcMaxBioUnits(), rtgMode=document.getElementById('bioRtgMode').value;
+    if(getBioUnits(+document.getElementById('bioCrops').value,+document.getElementById('bioSolar').value,+document.getElementById('bioBatt').value,rtgMode)>maxU){
+      clampBioSlidersToBudget(changedId);
+      showToast('🏗️ Reached your Build Points budget ('+maxU+' Pts)!');
+    }
+    bioTest.running=false; bioTest.hasTested=false; bioTest.hour=0; bioTest.certified=false; bioTest.failMsg=null; bioTest.failHour=null;
+    document.getElementById('bioStartTestBtn').disabled=false;
+    document.getElementById('bioStatusBanner').className='feedback info';
+    document.getElementById('bioStatusBanner').textContent='👉 Blueprint changed — click "▶️ Run 48-Hr Bio-Dome Test!" to simulate Mars Day 1 & Mars Day 2 Storm.';
+  }
+  const crops=+document.getElementById('bioCrops').value, solar=+document.getElementById('bioSolar').value, batt=+document.getElementById('bioBatt').value;
+  const rtgMode=document.getElementById('bioRtgMode').value, maxU=calcMaxBioUnits(), units=getBioUnits(crops,solar,batt,rtgMode);
+  const partsBonus=(exp.parts*6)+(exp.equip.fabLab?20:0)+(exp.equip.battBank?8:0)+Math.min(8,Math.floor((exp.water+exp.o2)/250))+(exp.quartersStripped||0)*12;
+  document.getElementById('bioBudgetBreakdown').innerHTML='🏗️ Build Points: <strong id="bioUnitsText">'+units+' / '+maxU+'</strong> <span style="color:var(--muted)">(62 Base + '+partsBonus+' from Crates &amp; Hardware)</span>';
+  document.getElementById('valBioCrops').textContent=crops; document.getElementById('valBioSolar').textContent=solar; document.getElementById('valBioBatt').textContent=batt;
+  exp.bioSpec={ crops, solar, batt, rtgMode, rtgOn:rtgMode!=='off' };
+  drawBioCanvas();
+}
+
+function tickBioTest(dt){
+  if(currentStage!==6 || !bioTest.running) return;
+  const res=computeBio48h();
+  bioTest.hour = Math.min(48, bioTest.hour + dt*18);
+  if(res.failHour!==null && bioTest.hour>=res.failHour && bioTest.failHour===null){
+    bioTest.failHour=res.failHour; bioTest.failMsg=res.failMsg;
+    document.getElementById('bioStatusBanner').className='feedback bad';
+    document.getElementById('bioStatusBanner').textContent=res.failMsg+' (Finishing 48-hr plot so you can see full cascade...)';
+    playTone(190,0.16,'sawtooth');
+  }
+  if(bioTest.hour>=48){
+    bioTest.running=false; bioTest.hour=48;
+    document.getElementById('bioStartTestBtn').disabled=false;
+    const crops=+document.getElementById('bioCrops').value, solar=+document.getElementById('bioSolar').value, batt=+document.getElementById('bioBatt').value;
+    const rtgMode=document.getElementById('bioRtgMode').value, maxU=calcMaxBioUnits(), units=getBioUnits(crops,solar,batt,rtgMode);
+    if(res.failHour!==null){
+      bioTest.certified=false; bioTest.failHour=res.failHour; bioTest.failMsg=res.failMsg;
+      document.getElementById('bioStatusBanner').className='feedback bad';
+      document.getElementById('bioStatusBanner').textContent=res.failMsg;
+      bioTrialsLog.unshift({ num:bioTrialsLog.length+1, crops, solar, batt, rtg:rtgMode, units, maxU, pass:false, result:'Fail '+res.failHour+'h: '+res.shortFail });
+      renderBioLogTable(); saveProgress();
+    } else {
+      bioTest.certified=true;
+      document.getElementById('bioStatusBanner').className='feedback ok';
+      document.getElementById('bioStatusBanner').textContent='✅ 48-HOUR BIO-DOME CERTIFIED! Mars Day 1 Clear Night, Safe 66–89% O₂, and Mars Day 2 Storm passed!';
+      bioTrialsLog.unshift({ num:bioTrialsLog.length+1, crops, solar, batt, rtg:rtgMode, units, maxU, pass:true, result:'CERTIFIED ✅ (Final O₂ '+res.pts[48].o2+'%)' });
+      renderBioLogTable(); awardBadge(5); unlockNextStage(7,'nextBtn-stage-6');
+      showToast('🔓 Chapter 7 Unlocked: Certified Bio-Dome Blueprint Carried Forward!');
+    }
+  }
+  drawBioCanvas();
+}
+
+function drawBioCanvas(){
+  const crops=+document.getElementById('bioCrops').value, solar=+document.getElementById('bioSolar').value, batt=+document.getElementById('bioBatt').value;
+  const rtgMode=document.getElementById('bioRtgMode').value, maxU=calcMaxBioUnits(), units=getBioUnits(crops,solar,batt,rtgMode);
+  const res=computeBio48h(), pts=res.pts;
+  const maxDrawH = !bioTest.hasTested ? 0 : bioTest.running ? Math.min(48,Math.floor(bioTest.hour)) : 48;
+  const viewPt = pts[Math.min(48,maxDrawH)];
+  const labels=['1. Mars Day 1 Night','2. 66–89% O₂','3. Mars Day 2 Storm'];
+  [res.sol1Ok, res.o2Ok, res.stormOk].forEach((v,i)=>{
+    const el=document.getElementById('bioTrial-'+i), showPass=bioTest.hasTested&&!bioTest.running&&v;
+    el.textContent=(showPass?'✅ ':'⬜ ')+labels[i];
+    el.style.borderColor=showPass?'var(--bio)':'var(--border)';
+  });
+
+  const ctx=bioCanvas.getContext('2d'), W=1180, H=330;
+  ctx.fillStyle='#061311'; ctx.fillRect(0,0,W,H);
+  const sky=ctx.createLinearGradient(0,0,0,88); sky.addColorStop(0,viewPt.inStorm?'#78350f':'#1f1210'); sky.addColorStop(1,viewPt.inStorm?'#b45309':'#5c1f10');
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,88); ctx.fillStyle='#3b160c'; ctx.fillRect(0,74,W,14);
+  for(let p=0;p<Math.ceil(solar/20);p++){ ctx.fillStyle=viewPt.inStorm?'#9a3412':'#1d4ed8'; ctx.strokeStyle='#93c5fd'; ctx.lineWidth=1.5; roundRect(ctx,60+p*46,50,36,22,3,true,true); }
+  if(rtgMode!=='off'){ ctx.fillStyle='#fde047'; ctx.strokeStyle='#ef4444'; roundRect(ctx,880,48,68,26,5,true,true); ctx.fillStyle='#1f1202'; ctx.font='bold 9.5px Segoe UI'; ctx.textAlign='center'; ctx.fillText(exp.equip.rtgCore?'☢️ 4.0kW':'☢️ 3.2kW',914,65); }
+  ctx.beginPath(); ctx.arc(590,78,140,Math.PI,0); ctx.closePath(); ctx.fillStyle='rgba(16,185,129,0.14)'; ctx.fill(); ctx.strokeStyle='#34d399'; ctx.lineWidth=2.5; ctx.stroke();
+  const rows=Math.round((crops/110)*8);
+  for(let c=0;c<rows;c++){ const cx=468+c*31; ctx.fillStyle='#a855f7'; ctx.fillRect(cx,46,21,3); ctx.fillStyle='#22c55e'; ctx.beginPath(); ctx.arc(cx+10,64,8,0,Math.PI*2); ctx.fill(); }
+  ctx.fillStyle='#d1fae5'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='left';
+  ctx.fillText('Site: '+exp.siteKey+' ('+Math.round(SITE_PROFILES[exp.siteKey].sun*100)+'% Sun) | Crew: '+livingCrew().length+'/4 | Build Points: '+units+'/'+maxU,16,18);
+
+  const padL=60, padR=98, padT=102, padB=28, plotW=W-padL-padR, plotH=H-padT-padB;
+  ctx.fillStyle='#061019'; ctx.fillRect(0,88,W,H-88);
+  ctx.fillStyle='rgba(30,58,138,0.18)'; ctx.fillRect(padL+(12/48)*plotW,padT,(12/48)*plotW,plotH);
+  ctx.fillStyle='rgba(180,83,9,0.18)'; ctx.fillRect(padL+(24/48)*plotW,padT,(24/48)*plotW,plotH);
+  ctx.fillStyle='rgba(30,58,138,0.22)'; ctx.fillRect(padL+(36/48)*plotW,padT,(12/48)*plotW,plotH);
+  ctx.fillStyle='#fde68a'; ctx.font='bold 10px Segoe UI'; ctx.textAlign='center';
+  ctx.fillText('☀️ MARS DAY 1 CLEAR (0–24h)',padL+(12/48)*plotW,padT+12); ctx.fillText('🌪️ MARS DAY 2 DUST STORM (-78% SUN, 24–48h)',padL+(36/48)*plotW,padT+12);
+
+  const y32=H-padB-0.32*plotH, y89=H-padB-0.89*plotH;
+  ctx.fillStyle='rgba(239,68,68,0.16)'; ctx.fillRect(padL,y32,plotW,H-padB-y32); ctx.fillRect(padL,padT,plotW,y89-padT);
+  ctx.strokeStyle='#fb7185'; ctx.setLineDash([6,4]); ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(padL,y32); ctx.lineTo(W-padR,y32); ctx.moveTo(padL,y89); ctx.lineTo(W-padR,y89); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='#fb7185'; ctx.font='bold 10px Segoe UI'; ctx.textAlign='left';
+  ctx.fillText('🔥 >89% O₂ / TEMP DANGER',padL+8,y89-4); ctx.fillText('🚨 <32% FREEZE / BATTERY / HYPOXIA',padL+8,y32+13);
+
+  ctx.strokeStyle='#29466e'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(padL,padT); ctx.lineTo(padL,H-padB); ctx.lineTo(W-padR,H-padB); ctx.stroke();
+  ctx.fillStyle='#9db6d6'; ctx.font='10.5px Segoe UI'; ctx.textAlign='center';
+  for(let h=0;h<=48;h+=6) ctx.fillText(h+'h',padL+(h/48)*plotW,H-9);
+  ctx.textAlign='right'; ctx.font='9.5px Segoe UI';
+  for(let pct=0;pct<=100;pct+=25){
+    const yy=H-padB-(pct/100)*plotH;
+    ctx.fillStyle='#64748b'; ctx.fillText(pct+'%',padL-7,yy+3);
+    if(pct>0&&pct<100){ ctx.strokeStyle='rgba(41,70,110,0.32)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(W-padR,yy); ctx.stroke(); }
+  }
+
+  if(!bioTest.hasTested){
+    [{v:pts[0].o2,c:'#34d399'},{v:pts[0].batt,c:'#38bdf8'},{v:pts[0].
